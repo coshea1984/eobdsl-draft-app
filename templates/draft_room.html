@@ -59,13 +59,82 @@
                 </tbody>
             </table>
             
-            <!-- Team Formation Preview -->
+            <!-- Championship Manager Formation Display -->
             {% if current_participant %}
-            <div style="margin-top: 15px;">
-                <div style="font-size: 11px; font-weight: bold; margin-bottom: 5px;">Your Formation</div>
-                <div class="formation-pitch" style="width: 150px; height: 200px; font-size: 8px;"></div>
-                <div style="text-align: center; margin-top: 5px;">
-                    <a href="{{ url_for('team_analysis', room_id=room.id, participant_id=current_participant.id) }}" class="cm-button" style="font-size: 10px;">Full Analysis</a>
+            <div class="cm-formation-container">
+                <div class="cm-formation-header">Your Squad</div>
+                
+                <!-- Tactical Formation Display -->
+                <div class="cm-tactical-display">
+                    <div class="cm-pitch">
+                        <!-- Goalkeeper -->
+                        <div class="cm-position gk-zone">
+                            <div class="cm-player-slot" data-position="GK">
+                                <div class="cm-player-number">1</div>
+                                <div class="cm-player-name">GK</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Defense -->
+                        <div class="cm-position def-zone">
+                            <div class="cm-player-slot" data-position="DEF">
+                                <div class="cm-player-number">2</div>
+                                <div class="cm-player-name">RB</div>
+                            </div>
+                            <div class="cm-player-slot" data-position="DEF">
+                                <div class="cm-player-number">3</div>
+                                <div class="cm-player-name">CB</div>
+                            </div>
+                            <div class="cm-player-slot" data-position="DEF">
+                                <div class="cm-player-number">4</div>
+                                <div class="cm-player-name">CB</div>
+                            </div>
+                            <div class="cm-player-slot" data-position="DEF">
+                                <div class="cm-player-number">5</div>
+                                <div class="cm-player-name">LB</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Midfield -->
+                        <div class="cm-position mid-zone">
+                            <div class="cm-player-slot" data-position="MID">
+                                <div class="cm-player-number">6</div>
+                                <div class="cm-player-name">RM</div>
+                            </div>
+                            <div class="cm-player-slot" data-position="MID">
+                                <div class="cm-player-number">7</div>
+                                <div class="cm-player-name">CM</div>
+                            </div>
+                            <div class="cm-player-slot" data-position="MID">
+                                <div class="cm-player-number">8</div>
+                                <div class="cm-player-name">CM</div>
+                            </div>
+                            <div class="cm-player-slot" data-position="MID">
+                                <div class="cm-player-number">9</div>
+                                <div class="cm-player-name">LM</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Attack -->
+                        <div class="cm-position att-zone">
+                            <div class="cm-player-slot" data-position="FWD">
+                                <div class="cm-player-number">10</div>
+                                <div class="cm-player-name">ST</div>
+                            </div>
+                            <div class="cm-player-slot" data-position="FWD">
+                                <div class="cm-player-number">11</div>
+                                <div class="cm-player-name">ST</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Squad Summary -->
+                <div class="cm-squad-summary">
+                    <div class="cm-squad-stats">
+                        <span>Players: {{ current_participant.picks | length }}/15</span>
+                        <span>Formation: 4-4-2</span>
+                    </div>
                 </div>
             </div>
             {% endif %}
@@ -155,8 +224,8 @@
                         <tr class="player-row" data-position="{{ player.position }}" data-league="{{ player.league }}">
                             <td>
                                 <div style="font-weight: bold; font-size: 11px;">{{ player.name }}</div>
-                                <div style="font-size: 9px; color: #666;">{{ player.team }} ({{ player.age }})</div>
-                                <div style="font-size: 9px; color: #999;">£{{ "%.1f" | format(player.market_value) }}M</div>
+                                <div style="font-size: 9px; color: #666;">{{ player.team.name if player.team else 'Unknown Team' }}</div>
+                                <div style="font-size: 9px; color: #999;">£{{ "%.1f" | format(player.fpl_price or 0) }}M | {{ player.total_points or 0 }} pts</div>
                             </td>
                             <td class="pos-{{ player.position.lower() }}" style="text-align: center; font-weight: bold;">
                                 {{ player.position }}
@@ -280,13 +349,47 @@ function toggleAutoRefresh() {
     }
 }
 
-// Initialize formation preview
+// Player pick functionality
 document.addEventListener('DOMContentLoaded', function() {
-    const formationPitch = document.querySelector('.formation-pitch');
-    if (formationPitch && window.TacticalManager) {
-        const tacticalManager = new TacticalManager();
-        tacticalManager.renderFormation(formationPitch, '4-4-2');
-    }
+    // Handle player pick buttons
+    document.querySelectorAll('.player-pick-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const playerId = this.dataset.playerId;
+            const roomId = {{ room.id }};
+            
+            // Disable button during request
+            this.disabled = true;
+            this.textContent = 'Picking...';
+            
+            fetch('/make_pick', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    room_id: roomId,
+                    player_id: playerId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Refresh page to show updated draft
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to make pick'));
+                    this.disabled = false;
+                    this.textContent = 'Pick';
+                }
+            })
+            .catch(error => {
+                console.error('Error making pick:', error);
+                alert('Network error making pick');
+                this.disabled = false;
+                this.textContent = 'Pick';
+            });
+        });
+    });
 });
 </script>
 
@@ -419,6 +522,109 @@ document.addEventListener('DOMContentLoaded', function() {
 
 .btn-text {
     font-size: 10px;
+}
+
+/* Championship Manager Formation Styling */
+.cm-formation-container {
+    margin-top: 15px;
+    background: linear-gradient(135deg, #1a365d 0%, #2c5aa0 100%);
+    border: 2px solid #8b9dc3;
+    border-radius: 8px;
+    padding: 10px;
+    color: white;
+}
+
+.cm-formation-header {
+    text-align: center;
+    font-weight: bold;
+    font-size: 11px;
+    margin-bottom: 10px;
+    color: #f0f9ff;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+
+.cm-tactical-display {
+    background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+    border: 2px solid white;
+    border-radius: 6px;
+    padding: 8px;
+    position: relative;
+    height: 180px;
+    overflow: hidden;
+}
+
+.cm-pitch {
+    height: 100%;
+    position: relative;
+    background-image: 
+        linear-gradient(90deg, rgba(255,255,255,0.1) 50%, transparent 50%),
+        linear-gradient(rgba(255,255,255,0.1) 50%, transparent 50%);
+    background-size: 15px 15px;
+}
+
+.cm-pitch::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(255,255,255,0.6);
+}
+
+.cm-position {
+    position: absolute;
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+}
+
+.gk-zone { bottom: 5px; }
+.def-zone { bottom: 40px; }
+.mid-zone { bottom: 100px; }
+.att-zone { bottom: 140px; }
+
+.cm-player-slot {
+    background: #dc2626;
+    border: 2px solid white;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    transition: all 0.2s ease;
+}
+
+.cm-player-slot:hover {
+    transform: scale(1.1);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+}
+
+.cm-player-number {
+    color: white;
+    font-size: 8px;
+    font-weight: bold;
+    line-height: 1;
+}
+
+.cm-player-name {
+    display: none;
+}
+
+.cm-squad-summary {
+    margin-top: 8px;
+    text-align: center;
+}
+
+.cm-squad-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: #cbd5e1;
 }
 
 /* Adjust main content to account for fixed header */

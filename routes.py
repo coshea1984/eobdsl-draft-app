@@ -116,9 +116,16 @@ def draft_room(room_id):
     manager_name = session.get('manager_name', 'Anonymous')
     current_participant = next((p for p in participants if p.name == manager_name), None)
     
-    # Get available players
-    drafted_player_ids = [pick.player_id for pick in picks]
-    available_players = Player.query.filter(~Player.id.in_(drafted_player_ids)).limit(50).all()
+    # Get available players (not yet drafted)
+    drafted_player_ids = [pick.player_id for pick in picks] if picks else []
+    
+    if drafted_player_ids:
+        available_players = Player.query.filter(
+            ~Player.id.in_(drafted_player_ids)
+        ).order_by(Player.total_points.desc()).limit(50).all()
+    else:
+        # No picks yet, show top players
+        available_players = Player.query.order_by(Player.total_points.desc()).limit(50).all()
     
     return render_template('draft_room.html', 
                          room=room, 
