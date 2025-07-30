@@ -16,6 +16,7 @@ from datetime import datetime
 import asyncio
 import subprocess
 import os
+import psycopg2
 
 # Initialize services
 football_api = FootballAPIService()
