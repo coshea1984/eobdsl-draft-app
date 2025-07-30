@@ -99,11 +99,12 @@ Preferred communication style: Simple, everyday language.
 ## Recent Updates (July 30, 2025)
 
 ### EOBDSL Historical Data Integration (July 30, 2025)
-- **Complete Manager Database**: Successfully imported all 9 EOBDSL managers with 5 seasons of historical data
-- **Accurate Championship Tracking**: FC Squirrel (2 titles), Olympique Torch (1), The Spice Boys (1), CTU (1)
+- **JSON Data Import**: Successfully imported accurate EOBDSL data from JSON file with precise championship tracking
+- **Accurate Championship Tracking**: CTU back-to-back champions (2 titles), FC Squirrel (1), Right Touch (1)
+- **Championship Sequence**: FC Squirrel (2021/22) → Right Touch (2022/23) → CTU (2023/24) → CTU (2024/25)
 - **Team Name Consolidation**: Merged all variations (CTU/Much Edu About Nothing, FC Squirrel/LA Squirrels/Team Squirrel, FC Hodspurs/Hodspurs)
-- **Season-by-Season Reconstruction**: Built comprehensive records from CSV data with proper position tracking
-- **CSV Import Pipeline**: Established CSV as preferred format for future EOBDSL data updates
+- **Complete Season Coverage**: 5+ seasons of historical data including current 2024/25 season
+- **Data Format Preference**: JSON format provides most accurate data import without interpretation errors
 
 ### Fresh FPL Data Integration (July 30, 2025)
 - **Real-Time FPL API**: Successfully fetched current 2024-25 season data directly from Fantasy Premier League API

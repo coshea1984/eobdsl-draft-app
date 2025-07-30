@@ -1,0 +1,334 @@
+[
+  {
+    "team": "Average Team",
+    "season_stats": {
+      "2021/2022": {
+        "position": 3
+      },
+      "2022/2023": {
+        "position": 2
+      },
+      "2023/2024": {
+        "position": 2
+      },
+      "2024/2025": {
+        "position": 2
+      },
+      "2025/2026": {
+        "position": 1
+      }
+    },
+    "avg_position": 2.8
+  },
+  {
+    "team": "Penandez",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "Wizards of Woz",
+    "season_stats": {
+      "2021/2022": {
+        "position": 2
+      },
+      "2022/2023": {
+        "position": 4
+      },
+      "2023/2024": {
+        "position": 3
+      },
+      "2024/2025": {
+        "position": 3
+      },
+      "2025/2026": {
+        "position": 3
+      }
+    },
+    "avg_position": 2.4
+  },
+  {
+    "team": "CTU",
+    "season_stats": {
+      "2021/2022": {
+        "position": 5
+      },
+      "2022/2023": {
+        "position": 3
+      },
+      "2023/2024": {
+        "position": 1
+      },
+      "2024/2025": {
+        "position": 1
+      },
+      "2025/2026": {
+        "position": 7
+      }
+    },
+    "avg_position": 5.2
+  },
+  {
+    "team": "FC Hodspurs",
+    "season_stats": {
+      "2021/2022": {
+        "position": 7
+      },
+      "2022/2023": {
+        "position": 6
+      },
+      "2023/2024": {
+        "position": 7
+      },
+      "2024/2025": {
+        "position": 5
+      },
+      "2025/2026": {
+        "position": 2
+      }
+    },
+    "avg_position": 5.6
+  },
+  {
+    "team": "LA Squirrels",
+    "season_stats": {
+      "2021/2022": {
+        "position": 1
+      },
+      "2022/2023": {
+        "position": 7
+      },
+      "2023/2024": {
+        "position": 5
+      },
+      "2024/2025": {
+        "position": 6
+      },
+      "2025/2026": {
+        "position": 4
+      }
+    },
+    "avg_position": 5.4
+  },
+  {
+    "team": "The Spice Boys",
+    "season_stats": {
+      "2021/2022": {
+        "position": 4
+      },
+      "2022/2023": {
+        "position": 8
+      },
+      "2023/2024": {
+        "position": 6
+      },
+      "2024/2025": {
+        "position": 4
+      },
+      "2025/2026": {
+        "position": 6
+      }
+    },
+    "avg_position": 3.4
+  },
+  {
+    "team": "Right Touch",
+    "season_stats": {
+      "2021/2022": {
+        "position": 6
+      },
+      "2022/2023": {
+        "position": 1
+      },
+      "2023/2024": {
+        "position": 8
+      },
+      "2024/2025": {
+        "position": 7
+      },
+      "2025/2026": {
+        "position": 5
+      }
+    },
+    "avg_position": 5.8
+  },
+  {
+    "team": "2021/22",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "The Spice Boys",
+    "season_stats": {},
+    "avg_position": 0.8
+  },
+  {
+    "team": "CTU",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "Team Squirrel",
+    "season_stats": {},
+    "avg_position": -0.6
+  },
+  {
+    "team": "Wizards of Woz",
+    "season_stats": {},
+    "avg_position": 1.8
+  },
+  {
+    "team": "Venk",
+    "season_stats": {},
+    "avg_position": 0.2
+  },
+  {
+    "team": "Right Touch",
+    "season_stats": {},
+    "avg_position": 0.8
+  },
+  {
+    "team": "Penandez",
+    "season_stats": {},
+    "avg_position": -2.2
+  },
+  {
+    "team": "FC Hodspurs",
+    "season_stats": {},
+    "avg_position": 0.4
+  },
+  {
+    "team": "2022/23",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "FC Squirrel",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "CTU",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "Wizards of Woz",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "Venk",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "Olympique Torch",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "FC Hodspurs",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "Right Touch",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "The Spice Boys",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "2023/24",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "FC Squirrel",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "CTU",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "Wizards of Woz",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "FC Hodspurs",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "Right Touch",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "Olympique Torch",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "The Spice Boys",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "Venk",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "2024/25",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "CTU",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "Right Touch",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "Wizards of Woz",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "Olympique Torch",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "The Spice Boys",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "FC Hodspurs",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "FC Squirrel",
+    "season_stats": {},
+    "avg_position": NaN
+  },
+  {
+    "team": "Venk",
+    "season_stats": {},
+    "avg_position": NaN
+  }
+]
