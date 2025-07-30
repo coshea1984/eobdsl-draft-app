@@ -2,6 +2,10 @@
 
 {% block title %}Draft Room - {{ room.name }}{% endblock %}
 
+{% block head %}
+<script src="{{ url_for('static', filename='js/team_colors.js') }}"></script>
+{% endblock %}
+
 {% block page_title %}{{ room.name }}{% endblock %}
 
 {% block content %}
@@ -593,6 +597,12 @@ function showPlayerProfile(playerId) {
             if (modal) {
                 modal.style.display = 'block';
                 modal.style.opacity = '1';
+                
+                // Apply team colors to the modal
+                if (player.team && player.team.name && typeof applyTeamColors === 'function') {
+                    applyTeamColors(player.team.name);
+                }
+                
                 console.log('Modal shown successfully');
             } else {
                 console.error('Modal element not found');
@@ -615,7 +625,10 @@ function showPlayerProfile(playerId) {
 function populatePlayerProfile(player) {
     // Header info
     document.getElementById('profile-player-name').textContent = player.name || 'Unknown Player';
-    document.getElementById('profile-player-team').textContent = (player.team?.name || 'Unknown Team');
+    const teamElement = document.getElementById('profile-player-team');
+    const teamName = player.team?.name || 'Unknown Team';
+    teamElement.textContent = teamName;
+    teamElement.setAttribute('data-team', teamName); // Store team name for color system
     
     // Basic Info
     document.getElementById('profile-position').textContent = player.position || '-';

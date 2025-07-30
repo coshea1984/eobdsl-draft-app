@@ -209,7 +209,7 @@ body {
     box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
 }
 
-/* Player profile modal - enhanced */
+/* Player profile modal - enhanced with team colors */
 .player-profile-modal {
     background: radial-gradient(circle at center, #1a1f2e 0%, #0a0f1c 100%);
     border: 3px solid #ff8c00;
@@ -217,7 +217,20 @@ body {
     box-shadow: 0 0 50px rgba(0,0,0,0.8), 0 0 100px #ff8c0033;
     position: relative;
     overflow: hidden;
+    transition: all 0.3s ease;
 }
+
+/* Team-specific modal styling */
+.player-profile-modal.arsenal { border-color: #DC143C; box-shadow: 0 0 30px #DC143C66; }
+.player-profile-modal.liverpool { border-color: #C8102E; box-shadow: 0 0 30px #C8102E66; }
+.player-profile-modal.chelsea { border-color: #034694; box-shadow: 0 0 30px #03469466; }
+.player-profile-modal.man-city { border-color: #6CABDD; box-shadow: 0 0 30px #6CABDD66; }
+.player-profile-modal.man-utd { border-color: #DA020E; box-shadow: 0 0 30px #DA020E66; }
+.player-profile-modal.spurs { border-color: #132257; box-shadow: 0 0 30px #13225766; }
+.player-profile-modal.newcastle { border-color: #000000; box-shadow: 0 0 30px #00000066; }
+.player-profile-modal.aston-villa { border-color: #670E36; box-shadow: 0 0 30px #670E3666; }
+.player-profile-modal.west-ham { border-color: #7A263A; box-shadow: 0 0 30px #7A263A66; }
+.player-profile-modal.brighton { border-color: #0057B8; box-shadow: 0 0 30px #0057B866; }
 
 .player-profile-modal::before {
     content: '';

@@ -6,6 +6,7 @@
 <script src="{{ url_for('static', filename='js/swos_sounds.js') }}"></script>
 <script src="{{ url_for('static', filename='js/enhanced_swos_effects.js') }}"></script>
 <script src="{{ url_for('static', filename='js/phase_4_enhancements.js') }}"></script>
+<script src="{{ url_for('static', filename='js/team_colors.js') }}"></script>
 {% endblock %}
 
 {% block content %}
@@ -283,6 +284,11 @@ function showPlayerProfile(playerId) {
                 modal.style.display = 'block';
                 modal.style.opacity = '1';
                 
+                // Apply team colors to the modal
+                if (player.team && player.team.name && typeof applyTeamColors === 'function') {
+                    applyTeamColors(player.team.name);
+                }
+                
                 // Initialize tabs - show stats tab by default
                 switchProfileTab('stats');
                 
@@ -301,7 +307,10 @@ function showPlayerProfile(playerId) {
 function populatePlayerProfile(player) {
     // Header info
     document.getElementById('profile-player-name').textContent = player.name || 'Unknown Player';
-    document.getElementById('profile-player-team').textContent = (player.team?.name || 'Unknown Team');
+    const teamElement = document.getElementById('profile-player-team');
+    const teamName = player.team?.name || 'Unknown Team';
+    teamElement.textContent = teamName;
+    teamElement.setAttribute('data-team', teamName); // Store team name for color system
     
     // Basic Info
     document.getElementById('profile-position').textContent = player.position || '-';
