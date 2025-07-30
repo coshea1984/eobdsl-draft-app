@@ -1,0 +1,438 @@
+/* Championship Manager 2001/02 Inspired Styles */
+
+/* Base styles */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'MS Sans Serif', Tahoma, Arial, sans-serif;
+    font-size: 11px;
+    background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                url('https://pixabay.com/get/g5a761ec7ce8f5ba4315c6cbd7092b30a9697bb13128cde2b9895c06387aa4eb55794f02deceafba845f251c18c2e6e0374f6a7fca94e487fa4babd1078bebb5f_1280.jpg');
+    background-size: cover;
+    background-attachment: fixed;
+    color: #000;
+    min-height: 100vh;
+}
+
+/* Main layout container */
+.main-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Left sidebar - Championship Manager blue */
+.sidebar {
+    width: 200px;
+    background: linear-gradient(180deg, #2c5aa0 0%, #1e3f73 100%);
+    border-right: 2px solid #8b9dc3;
+    padding: 0;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+/* Sidebar header */
+.sidebar-header {
+    background: #1a365d;
+    color: #ffd700;
+    padding: 10px;
+    text-align: center;
+    border-bottom: 2px solid #8b9dc3;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.version-info {
+    color: #ffd700;
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+/* Navigation menu */
+.nav-menu {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0;
+}
+
+.nav-menu li {
+    margin: 2px 5px;
+}
+
+.nav-menu a {
+    display: block;
+    color: #ffd700;
+    text-decoration: none;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    font-size: 11px;
+    border-radius: 2px;
+}
+
+.nav-menu a:hover {
+    background: rgba(255, 215, 0, 0.1);
+    border: 1px solid #ffd700;
+}
+
+.nav-menu a.active {
+    background: #ffd700;
+    color: #1a365d;
+    font-weight: bold;
+}
+
+/* Main content area */
+.content {
+    margin-left: 200px;
+    flex: 1;
+    padding: 0;
+}
+
+/* Championship Manager style header */
+.cm-header {
+    background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+    color: white;
+    padding: 12px 20px;
+    border-bottom: 2px solid #7f1d1d;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+/* Content sections */
+.content-section {
+    background: rgba(220, 220, 220, 0.95);
+    margin: 20px;
+    border: 2px solid #999;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.section-header {
+    background: linear-gradient(180deg, #e5e5e5 0%, #d4d4d4 100%);
+    padding: 8px 15px;
+    border-bottom: 1px solid #999;
+    font-weight: bold;
+    color: #333;
+    font-size: 12px;
+}
+
+.section-content {
+    padding: 15px;
+}
+
+/* Championship Manager style tables */
+.cm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    background: white;
+    border: 1px solid #999;
+}
+
+.cm-table th {
+    background: linear-gradient(180deg, #f0f0f0 0%, #d4d4d4 100%);
+    border: 1px solid #999;
+    padding: 4px 6px;
+    text-align: left;
+    font-weight: bold;
+    font-size: 11px;
+    color: #333;
+}
+
+.cm-table td {
+    border: 1px solid #ccc;
+    padding: 3px 6px;
+    vertical-align: middle;
+}
+
+.cm-table tr:nth-child(even) {
+    background: #f8f8f8;
+}
+
+.cm-table tr:hover {
+    background: #e6f3ff;
+}
+
+/* Player position colors */
+.pos-gk { color: #dc2626; font-weight: bold; }
+.pos-def { color: #2563eb; font-weight: bold; }
+.pos-mid { color: #16a34a; font-weight: bold; }
+.pos-fwd { color: #ea580c; font-weight: bold; }
+
+/* Championship Manager style buttons */
+.cm-button {
+    background: linear-gradient(180deg, #f0f0f0 0%, #d4d4d4 100%);
+    border: 2px outset #d4d4d4;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 2px;
+    margin: 2px;
+}
+
+.cm-button:hover {
+    background: linear-gradient(180deg, #e0e0e0 0%, #c4c4c4 100%);
+}
+
+.cm-button:active {
+    border: 2px inset #d4d4d4;
+    background: #c4c4c4;
+}
+
+.cm-button.primary {
+    background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+    color: white;
+    border: 2px outset #3b82f6;
+}
+
+.cm-button.danger {
+    background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+    color: white;
+    border: 2px outset #dc2626;
+}
+
+/* Forms */
+.cm-form {
+    background: white;
+    padding: 15px;
+    border: 2px inset #d4d4d4;
+    margin: 10px 0;
+}
+
+.form-group {
+    margin: 8px 0;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 2px;
+    font-size: 11px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 2px 4px;
+    border: 2px inset #d4d4d4;
+    font-size: 11px;
+    font-family: inherit;
+}
+
+select.form-control {
+    background: white;
+    border: 2px inset #d4d4d4;
+}
+
+/* Draft room specific styles */
+.draft-board {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: 20px;
+    padding: 20px;
+}
+
+.participants-panel,
+.picks-panel,
+.available-panel {
+    background: rgba(255, 255, 255, 0.95);
+    border: 2px solid #999;
+    border-radius: 4px;
+}
+
+/* Formation visualization */
+.formation-pitch {
+    width: 300px;
+    height: 400px;
+    background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+    background-image: 
+        linear-gradient(90deg, rgba(255,255,255,0.1) 50%, transparent 50%),
+        linear-gradient(rgba(255,255,255,0.1) 50%, transparent 50%);
+    background-size: 20px 20px;
+    border: 3px solid white;
+    border-radius: 8px;
+    position: relative;
+    margin: 10px auto;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.formation-pitch::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: white;
+    opacity: 0.8;
+}
+
+.player-position {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background: #dc2626;
+    border: 2px solid white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+/* Status indicators */
+.status-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.status-online { background: #22c55e; }
+.status-offline { background: #6b7280; }
+.status-picking { background: #f59e0b; animation: pulse 1s infinite; }
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Draft pick animations */
+.recent-pick {
+    animation: slideIn 0.5s ease-out;
+    background: #fef3c7 !important;
+}
+
+@keyframes slideIn {
+    from { 
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    to { 
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Responsive design */
+@media (max-width: 1024px) {
+    .sidebar {
+        width: 150px;
+    }
+    
+    .content {
+        margin-left: 150px;
+    }
+    
+    .draft-board {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+    }
+    
+    .content {
+        margin-left: 0;
+    }
+    
+    .main-container {
+        flex-direction: column;
+    }
+}
+
+/* Loading states */
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+}
+
+.loading::after {
+    content: '...';
+    animation: dots 1.5s infinite;
+}
+
+@keyframes dots {
+    0%, 20% { content: '.'; }
+    40% { content: '..'; }
+    60%, 100% { content: '...'; }
+}
+
+/* Error and success messages */
+.alert {
+    padding: 8px 12px;
+    margin: 10px 0;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    font-size: 11px;
+}
+
+.alert-success {
+    background: #d1f5d3;
+    border-color: #baebbd;
+    color: #155724;
+}
+
+.alert-error {
+    background: #f8d7da;
+    border-color: #f5c6cb;
+    color: #721c24;
+}
+
+.alert-warning {
+    background: #fff3cd;
+    border-color: #ffeaa7;
+    color: #856404;
+}
+
+/* Footer buttons (Back/Next style) */
+.footer-buttons {
+    position: fixed;
+    bottom: 0;
+    left: 200px;
+    right: 0;
+    background: linear-gradient(180deg, #e5e5e5 0%, #d4d4d4 100%);
+    border-top: 2px solid #999;
+    padding: 8px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.footer-buttons .cm-button {
+    min-width: 80px;
+}
+
+/* Scrollbar styling for webkit browsers */
+::-webkit-scrollbar {
+    width: 16px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border: 1px solid #999;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #d4d4d4 0%, #b4b4b4 100%);
+    border: 1px solid #999;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #c4c4c4 0%, #a4a4a4 100%);
+}

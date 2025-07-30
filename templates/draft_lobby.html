@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Draft Lobby - Championship Manager{% endblock %}
+
+{% block page_title %}Draft Lobby{% endblock %}
+
+{% block content %}
+<div class="content-section">
+    <div class="section-header">Available Draft Rooms</div>
+    <div class="section-content">
+        
+        <!-- Create New Draft Room -->
+        <div class="cm-form" style="margin-bottom: 20px;">
+            <h4 style="margin-bottom: 15px; color: #333;">Create New Draft</h4>
+            <form method="POST" action="{{ url_for('create_draft') }}">
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <div class="form-group">
+                        <label for="room_name">Draft Room Name:</label>
+                        <input type="text" id="room_name" name="room_name" class="form-control" 
+                               value="Championship Draft {{ range(1000, 9999) | random }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="manager_name">Your Manager Name:</label>
+                        <input type="text" id="manager_name" name="manager_name" class="form-control" 
+                               value="{{ session.get('manager_name', 'Manager ' + range(100, 999) | random | string) }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="max_participants">Maximum Participants:</label>
+                        <select id="max_participants" name="max_participants" class="form-control">
+                            <option value="6">6 Managers</option>
+                            <option value="8" selected>8 Managers</option>
+                            <option value="10">10 Managers</option>
+                            <option value="12">12 Managers</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="text-align: center;">
+                    <button type="submit" class="cm-button primary">Create Draft Room</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Available Rooms -->
+        {% if rooms %}
+        <table class="cm-table">
+            <thead>
+                <tr>
+                    <th>Room Name</th>
+                    <th>Creator</th>
+                    <th>Participants</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for room in rooms %}
+                <tr>
+                    <td><strong>{{ room.name }}</strong></td>
+                    <td>{{ room.creator_name }}</td>
+                    <td>
+                        <span style="{% if room.current_participants == room.max_participants %}color: #dc2626; font-weight: bold;{% endif %}">
+                            {{ room.current_participants }}/{{ room.max_participants }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-indicator status-{% if room.status == 'waiting' %}online{% elif room.status == 'active' %}picking{% else %}offline{% endif %}"></span>
+                        {% if room.status == 'waiting' %}Waiting to Start{% elif room.status == 'active' %}In Progress{% else %}{{ room.status | title }}{% endif %}
+                    </td>
+                    <td>{{ room.created_at.strftime('%H:%M') }}</td>
+                    <td>
+                        {% if room.status == 'waiting' %}
+                            {% if room.current_participants < room.max_participants %}
+                                <a href="{{ url_for('join_draft', room_id=room.id) }}" class="cm-button">Join</a>
+                            {% else %}
+                                <span style="color: #666; font-size: 10px;">Full</span>
+                            {% endif %}
+                        {% elif room.status == 'active' %}
+                            <a href="{{ url_for('draft_room', room_id=room.id) }}" class="cm-button">Spectate</a>
+                        {% else %}
+                            <span style="color: #666; font-size: 10px;">Finished</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="text-align: center; padding: 40px; color: #666;">
+            <h3>No Active Draft Rooms</h3>
+            <p>Create a new draft room to get started!</p>
+        </div>
+        {% endif %}
+        
+        <!-- Quick Join Options -->
+        <div class="cm-form" style="margin-top: 20px;">
+            <h4 style="margin-bottom: 15px; color: #333;">Quick Actions</h4>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                
+                <!-- Auto-join available room -->
+                {% if rooms %}
+                <form method="GET" action="{{ url_for('join_draft', room_id=rooms[0].id if rooms else 1) }}" style="display: inline;">
+                    <button type="submit" class="cm-button">Auto-Join First Available</button>
+                </form>
+                {% endif %}
+                
+                <!-- Create instant draft -->
+                <form method="POST" action="{{ url_for('create_draft') }}" style="display: inline;">
+                    <input type="hidden" name="room_name" value="Instant Draft {{ range(1000, 9999) | random }}">
+                    <input type="hidden" name="manager_name" value="{{ session.get('manager_name', 'Manager ' + range(100, 999) | random | string) }}">
+                    <input type="hidden" name="max_participants" value="8">
+                    <button type="submit" class="cm-button primary">Create & Start Instant Draft</button>
+                </form>
+                
+                <!-- Refresh rooms -->
+                <button onclick="window.location.reload()" class="cm-button">Refresh List</button>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<!-- Draft Room Information -->
+<div class="content-section">
+    <div class="section-header">Draft Information</div>
+    <div class="section-content">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+            
+            <div>
+                <h4 style="color: #333; margin-bottom: 10px;">How Drafts Work</h4>
+                <ul style="font-size: 11px; line-height: 1.4;">
+                    <li><strong>Snake Draft:</strong> Pick order reverses each round (1-2-3...3-2-1)</li>
+                    <li><strong>15 Rounds:</strong> Each manager picks 15 players total</li>
+                    <li><strong>Position Limits:</strong> Build a balanced squad</li>
+                    <li><strong>AI Opponents:</strong> Smart bots fill remaining spots</li>
+                    <li><strong>Real Data:</strong> Current season stats and values</li>
+                    <li><strong>League Adjustments:</strong> Players rated by league strength</li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 style="color: #333; margin-bottom: 10px;">AI Manager Personalities</h4>
+                <ul style="font-size: 11px; line-height: 1.4;">
+                    <li><strong>Aggressive:</strong> Targets high-value attacking players</li>
+                    <li><strong>Conservative:</strong> Builds from defense first</li>
+                    <li><strong>Balanced:</strong> Well-rounded approach to team building</li>
+                    <li><strong>Position-Focused:</strong> Systematically fills each position</li>
+                </ul>
+                
+                <h4 style="color: #333; margin: 15px 0 10px 0;">League Coefficients (2025)</h4>
+                <ul style="font-size: 10px; line-height: 1.3;">
+                    <li>🥇 Premier League: 1.5x multiplier</li>
+                    <li>🥈 Serie A: 1.3x multiplier</li>
+                    <li>🥉 La Liga: 1.4x multiplier</li>
+                    <li>4️⃣ Bundesliga: 1.2x multiplier</li>
+                    <li>5️⃣ Ligue 1: 1.1x multiplier</li>
+                </ul>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-refresh room list every 10 seconds
+setInterval(function() {
+    // Only refresh if not actively creating a draft
+    if (!document.querySelector('form input:focus')) {
+        const currentScrollPosition = window.pageYOffset;
+        fetch(window.location.href)
+            .then(response => response.text())
+            .then(html => {
+                const parser = new DOMParser();
+                const newDoc = parser.parseFromString(html, 'text/html');
+                const newTable = newDoc.querySelector('.cm-table tbody');
+                const currentTable = document.querySelector('.cm-table tbody');
+                
+                if (newTable && currentTable) {
+                    currentTable.innerHTML = newTable.innerHTML;
+                }
+                
+                // Restore scroll position
+                window.scrollTo(0, currentScrollPosition);
+            })
+            .catch(error => console.log('Refresh failed:', error));
+    }
+}, 10000);
+
+// Random room name generation
+document.addEventListener('DOMContentLoaded', function() {
+    const roomNames = [
+        'Championship Draft', 'Premier Fantasy', 'Elite Manager', 'Ultimate Draft',
+        'Fantasy Champions', 'Dream Team', 'Master Draft', 'Legend League'
+    ];
+    
+    const roomNameInput = document.getElementById('room_name');
+    if (roomNameInput) {
+        const randomName = roomNames[Math.floor(Math.random() * roomNames.length)];
+        const randomNum = Math.floor(Math.random() * 9000) + 1000;
+        roomNameInput.value = randomName + ' ' + randomNum;
+    }
+});
+</script>
+{% endblock %}

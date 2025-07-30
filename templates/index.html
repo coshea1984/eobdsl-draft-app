@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Championship Manager 2001/02 - Main Menu{% endblock %}
+
+{% block page_title %}Championship Manager 2001/02{% endblock %}
+
+{% block content %}
+<div class="content-section">
+    <div class="section-header">Setup Game</div>
+    <div class="section-content">
+        
+        <!-- Main Menu Grid - Championship Manager Style -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0;">
+            
+            <!-- Start New Game -->
+            <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/g37eb40fbf8966b60085db4a5b42dd3a8bfb49cdeac27667577dc3ef9d52f85a04230b18e8a317541e2622266aca055f8835d9201873630e7315074f00327670b_1280.jpg'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">Start New Draft</h3>
+                <a href="{{ url_for('draft_lobby') }}" class="cm-button primary" style="font-size: 12px; padding: 8px 16px;">Create Draft Room</a>
+            </div>
+            
+            <!-- Quick Start Game -->
+            <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/g503c93907b096e67f44b7a31226821fdb459b5d8a7d419118425da3bac78c5a3d2b6185d21f7a707bf4ada5cb697e081f871f8e95e30c3d0cbcbc0041371b7f0_1280.jpg'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">Quick Start Draft</h3>
+                <form method="POST" action="{{ url_for('create_draft') }}" style="display: inline;">
+                    <input type="hidden" name="room_name" value="Quick Draft {{ range(1000, 9999) | random }}">
+                    <input type="hidden" name="manager_name" value="Manager {{ range(100, 999) | random }}">
+                    <input type="hidden" name="max_participants" value="8">
+                    <button type="submit" class="cm-button primary" style="font-size: 12px; padding: 8px 16px;">Start Now</button>
+                </form>
+            </div>
+            
+            <!-- Player Search -->
+            <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/gfc48bbd38e104f729b83638dd90823436757b5d5b521b5b6c8bea509374d278c03b336e00fc0e2f508773f7e7e4e897eae3fa357c9bf992f1758ea85d4ee3bec_1280.jpg'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">Player & Staff Search</h3>
+                <a href="{{ url_for('player_search') }}" class="cm-button" style="font-size: 12px; padding: 8px 16px;">Search Database</a>
+            </div>
+            
+            <!-- Team Analysis -->
+            <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/g0a3dfc6df32254325372951ff79a8ec81256f9a83f871f4141aa25a8871655b07d4e080abf934cd8c5fb0c3f3851a7dae9f2db21420657b36ac4b858bdd258f9_1280.jpg'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">Formation Analysis</h3>
+                <button onclick="showFormationDemo()" class="cm-button" style="font-size: 12px; padding: 8px 16px;">View Tactics</button>
+            </div>
+            
+            <!-- Manager Stats -->
+            <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/gd9d081df8c06428529dc5f351533616af59090ef81051721a3037028889a386d1af109056e50bbb103af6e56b13ae740e8979d2e9e7cd7c50cee323029c47b7b_1280.jpg'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">Manager Rankings</h3>
+                <a href="{{ url_for('manager_stats') }}" class="cm-button" style="font-size: 12px; padding: 8px 16px;">View Stats</a>
+            </div>
+            
+            <!-- Update Database -->
+            <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/g5a761ec7ce8f5ba4315c6cbd7092b30a9697bb13128cde2b9895c06387aa4eb55794f02deceafba845f251c18c2e6e0374f6a7fca94e487fa4babd1078bebb5f_1280.jpg'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">Database Update</h3>
+                <form method="POST" action="{{ url_for('refresh_players') }}" style="display: inline;">
+                    <button type="submit" class="cm-button" style="font-size: 12px; padding: 8px 16px;">Refresh Data</button>
+                </form>
+            </div>
+            
+        </div>
+        
+        <!-- System Information -->
+        <div class="cm-form" style="margin-top: 30px;">
+            <h4 style="color: #333; margin-bottom: 10px;">System Information</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 11px;">
+                <div>
+                    <strong>League Coverage:</strong><br>
+                    ✅ Premier League (England)<br>
+                    ✅ Bundesliga (Germany)<br>
+                    ✅ Serie A (Italy)<br>
+                    ✅ La Liga (Spain)<br>
+                    ✅ Ligue 1 (France)
+                </div>
+                <div>
+                    <strong>Features:</strong><br>
+                    ✅ Real-time player data<br>
+                    ✅ AI draft opponents<br>
+                    ✅ Formation analysis<br>
+                    ✅ Transfer adjustments<br>
+                    ✅ League coefficients
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<!-- Formation Demo Modal -->
+<div id="formation-demo" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; border: 3px solid #999; border-radius: 8px; padding: 20px; z-index: 1000; box-shadow: 0 8px 16px rgba(0,0,0,0.5);">
+    <h3 style="text-align: center; margin-bottom: 15px;">Formation Demonstration</h3>
+    <div class="formation-pitch" style="margin: 0 auto;"></div>
+    <div style="text-align: center; margin-top: 15px;">
+        <select id="formation-selector" class="form-control" style="width: 120px; display: inline-block; margin-right: 10px;">
+            <option value="4-4-2">4-4-2</option>
+            <option value="4-3-3">4-3-3</option>
+            <option value="3-5-2">3-5-2</option>
+            <option value="5-3-2">5-3-2</option>
+        </select>
+        <button onclick="closeFormationDemo()" class="cm-button">Close</button>
+    </div>
+</div>
+
+<div id="formation-overlay" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 999;" onclick="closeFormationDemo()"></div>
+
+<script>
+function showFormationDemo() {
+    document.getElementById('formation-demo').style.display = 'block';
+    document.getElementById('formation-overlay').style.display = 'block';
+    
+    // Initialize formation manager for demo
+    const pitch = document.querySelector('#formation-demo .formation-pitch');
+    const tacticalManager = new TacticalManager();
+    tacticalManager.renderFormation(pitch, '4-4-2');
+    
+    // Formation selector
+    document.getElementById('formation-selector').addEventListener('change', function() {
+        tacticalManager.renderFormation(pitch, this.value);
+    });
+}
+
+function closeFormationDemo() {
+    document.getElementById('formation-demo').style.display = 'none';
+    document.getElementById('formation-overlay').style.display = 'none';
+}
+
+// Add some Championship Manager style randomization
+document.addEventListener('DOMContentLoaded', function() {
+    // Random manager name suggestion
+    const quickStartForm = document.querySelector('input[name="manager_name"]');
+    if (quickStartForm) {
+        const names = ['Sir Alex', 'Arsène', 'José', 'Pep', 'Jürgen', 'Carlo', 'Zinedine', 'Antonio'];
+        const surnames = ['Ferguson', 'Wenger', 'Mourinho', 'Guardiola', 'Klopp', 'Ancelotti', 'Zidane', 'Conte'];
+        const randomName = names[Math.floor(Math.random() * names.length)] + ' ' + surnames[Math.floor(Math.random() * surnames.length)];
+        quickStartForm.value = randomName;
+    }
+});
+</script>
+{% endblock %}

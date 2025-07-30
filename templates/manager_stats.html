@@ -1,0 +1,498 @@
+{% extends "base.html" %}
+
+{% block title %}Manager Statistics - Championship Manager{% endblock %}
+
+{% block page_title %}Manager Statistics{% endblock %}
+
+{% block content %}
+<div class="content-section">
+    <div class="section-header">Reputation in England</div>
+    <div class="section-content">
+        
+        <!-- Top Managers Leaderboard -->
+        <table class="cm-table">
+            <thead>
+                <tr>
+                    <th style="width: 40px;">Rank</th>
+                    <th>Manager Name</th>
+                    <th>Team</th>
+                    <th style="width: 80px;">Reputation</th>
+                    <th style="width: 60px;">Drafts</th>
+                    <th style="width: 80px;">Avg Finish</th>
+                    <th style="width: 80px;">Best Finish</th>
+                    <th style="width: 80px;">Total Points</th>
+                    <th style="width: 100px;">Favorite Formation</th>
+                    <th style="width: 80px;">Last Active</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for manager in managers %}
+                <tr {% if current_manager and manager.manager_name == current_manager.manager_name %}class="my-manager"{% endif %}>
+                    <td style="text-align: center; font-weight: bold;">
+                        {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}{{ loop.index }}{% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ manager.manager_name }}</strong>
+                        {% if manager.reputation_points >= 2000 %}
+                        <span style="color: #dc2626; font-size: 10px;">● World Class</span>
+                        {% elif manager.reputation_points >= 1500 %}
+                        <span style="color: #ea580c; font-size: 10px;">● Superb</span>
+                        {% elif manager.reputation_points >= 1200 %}
+                        <span style="color: #f59e0b; font-size: 10px;">● Very Good</span>
+                        {% elif manager.reputation_points >= 1000 %}
+                        <span style="color: #16a34a; font-size: 10px;">● Good</span>
+                        {% else %}
+                        <span style="color: #6b7280; font-size: 10px;">● Fair</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size: 10px;">
+                        {% if manager.drafts_completed > 0 %}
+                            {{ manager.manager_name.split(' ')[0] }} FC
+                        {% else %}
+                            Unemployed
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; font-weight: bold; color: {% if manager.reputation_points >= 1500 %}#dc2626{% elif manager.reputation_points >= 1200 %}#ea580c{% elif manager.reputation_points >= 1000 %}#16a34a{% else %}#6b7280{% endif %};">
+                        {{ manager.reputation_points }}
+                    </td>
+                    <td style="text-align: center;">{{ manager.drafts_completed }}</td>
+                    <td style="text-align: center;">
+                        {% if manager.avg_finish_position %}
+                            {{ "%.1f" | format(manager.avg_finish_position) }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center;">
+                        {% if manager.best_finish %}
+                            {{ manager.best_finish }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center;">{{ manager.total_points_scored }}</td>
+                    <td style="text-align: center; font-size: 10px;">{{ manager.favorite_formation or '-' }}</td>
+                    <td style="text-align: center; font-size: 10px;">
+                        {% if manager.last_active %}
+                            {{ manager.last_active.strftime('%d/%m') }}
+                        {% else %}
+                            Never
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% if not managers %}
+        <div style="text-align: center; padding: 40px; color: #666;">
+            <h3>No Manager Statistics Available</h3>
+            <p>Complete some drafts to appear on the leaderboard!</p>
+        </div>
+        {% endif %}
+        
+    </div>
+</div>
+
+<!-- Current Manager Profile -->
+{% if current_manager %}
+<div class="content-section">
+    <div class="section-header">Your Manager Profile - {{ current_manager.manager_name }}</div>
+    <div class="section-content">
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px;">
+            
+            <!-- Career Statistics -->
+            <div>
+                <h4 style="color: #333; margin-bottom: 15px;">Career Statistics</h4>
+                <table class="cm-table">
+                    <tr>
+                        <td><strong>Current Reputation:</strong></td>
+                        <td style="text-align: right; font-weight: bold; color: {% if current_manager.reputation_points >= 1500 %}#dc2626{% elif current_manager.reputation_points >= 1200 %}#ea580c{% elif current_manager.reputation_points >= 1000 %}#16a34a{% else %}#6b7280{% endif %};">
+                            {{ current_manager.reputation_points }} points
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Drafts Completed:</strong></td>
+                        <td style="text-align: right;">{{ current_manager.drafts_completed }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Average Finish:</strong></td>
+                        <td style="text-align: right;">
+                            {% if current_manager.avg_finish_position %}
+                                {{ "%.1f" | format(current_manager.avg_finish_position) }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Best Finish:</strong></td>
+                        <td style="text-align: right;">
+                            {% if current_manager.best_finish %}
+                                {{ current_manager.best_finish }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Total Points:</strong></td>
+                        <td style="text-align: right;">{{ current_manager.total_points_scored }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Favorite Formation:</strong></td>
+                        <td style="text-align: right;">{{ current_manager.favorite_formation or 'None yet' }}</td>
+                    </tr>
+                </table>
+            </div>
+            
+            <!-- Performance Analysis -->
+            <div>
+                <h4 style="color: #333; margin-bottom: 15px;">Performance Analysis</h4>
+                
+                <!-- Reputation Progress Bar -->
+                <div style="margin-bottom: 15px;">
+                    <label style="font-size: 11px; font-weight: bold;">Reputation Level:</label>
+                    <div style="background: #e5e5e5; border: 1px inset #d4d4d4; height: 20px; position: relative; margin-top: 2px;">
+                        {% set rep_pct = ((current_manager.reputation_points - 800) / 1200) * 100 %}
+                        {% set rep_pct = [0, rep_pct] | max %}
+                        {% set rep_pct = [100, rep_pct] | min %}
+                        <div style="background: linear-gradient(90deg, 
+                            {% if current_manager.reputation_points >= 1500 %}#dc2626{% elif current_manager.reputation_points >= 1200 %}#ea580c{% elif current_manager.reputation_points >= 1000 %}#16a34a{% else %}#6b7280{% endif %} 0%, 
+                            {% if current_manager.reputation_points >= 1500 %}#991b1b{% elif current_manager.reputation_points >= 1200 %}#c2410c{% elif current_manager.reputation_points >= 1000 %}#15803d{% else %}#4b5563{% endif %} 100%); 
+                            height: 100%; width: {{ rep_pct }}%; transition: width 0.3s;"></div>
+                        <div style="position: absolute; top: 2px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: bold; color: white; text-shadow: 1px 1px 1px rgba(0,0,0,0.7);">
+                            {{ current_manager.reputation_points }}/2000
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Performance Metrics -->
+                <div style="font-size: 11px;">
+                    {% if current_manager.drafts_completed > 0 %}
+                    <div style="margin-bottom: 8px;">
+                        <strong>Draft Success Rate:</strong>
+                        {% set success_rate = (current_manager.drafts_completed - (current_manager.avg_finish_position or 5)) / current_manager.drafts_completed * 100 %}
+                        <span style="color: {% if success_rate > 60 %}#16a34a{% elif success_rate > 40 %}#f59e0b{% else %}#dc2626{% endif %};">
+                            {{ "%.0f" | format([0, success_rate] | max) }}%
+                        </span>
+                    </div>
+                    
+                    <div style="margin-bottom: 8px;">
+                        <strong>Points per Draft:</strong>
+                        {{ "%.1f" | format(current_manager.total_points_scored / current_manager.drafts_completed) }}
+                    </div>
+                    
+                    <div style="margin-bottom: 8px;">
+                        <strong>Experience Level:</strong>
+                        {% if current_manager.drafts_completed >= 20 %}Veteran{% elif current_manager.drafts_completed >= 10 %}Experienced{% elif current_manager.drafts_completed >= 5 %}Intermediate{% else %}Novice{% endif %}
+                    </div>
+                    {% else %}
+                    <p style="color: #666; font-style: italic;">Complete your first draft to see performance metrics!</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Achievements and Goals -->
+            <div>
+                <h4 style="color: #333; margin-bottom: 15px;">Achievements</h4>
+                
+                <div style="font-size: 11px; line-height: 1.5;">
+                    {% set achievements = [] %}
+                    
+                    {% if current_manager.drafts_completed >= 1 %}
+                        {% set _ = achievements.append("🎯 First Draft Completed") %}
+                    {% endif %}
+                    
+                    {% if current_manager.drafts_completed >= 5 %}
+                        {% set _ = achievements.append("⭐ Experienced Manager") %}
+                    {% endif %}
+                    
+                    {% if current_manager.drafts_completed >= 10 %}
+                        {% set _ = achievements.append("🏆 Veteran Manager") %}
+                    {% endif %}
+                    
+                    {% if current_manager.best_finish and current_manager.best_finish == 1 %}
+                        {% set _ = achievements.append("🥇 Draft Champion") %}
+                    {% endif %}
+                    
+                    {% if current_manager.best_finish and current_manager.best_finish <= 3 %}
+                        {% set _ = achievements.append("🥉 Podium Finisher") %}
+                    {% endif %}
+                    
+                    {% if current_manager.reputation_points >= 1500 %}
+                        {% set _ = achievements.append("🌟 Superb Reputation") %}
+                    {% elif current_manager.reputation_points >= 1200 %}
+                        {% set _ = achievements.append("⚡ Very Good Reputation") %}
+                    {% elif current_manager.reputation_points >= 1000 %}
+                        {% set _ = achievements.append("✅ Good Reputation") %}
+                    {% endif %}
+                    
+                    {% if current_manager.total_points_scored >= 1000 %}
+                        {% set _ = achievements.append("💯 1000+ Career Points") %}
+                    {% endif %}
+                    
+                    {% if achievements %}
+                        {% for achievement in achievements %}
+                        <div style="margin-bottom: 5px; color: #16a34a;">{{ achievement }}</div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: #666; font-style: italic;">Complete more drafts to unlock achievements!</p>
+                    {% endif %}
+                </div>
+                
+                <h4 style="color: #333; margin: 15px 0 10px 0;">Next Goals</h4>
+                <div style="font-size: 11px; line-height: 1.5; color: #666;">
+                    {% if current_manager.drafts_completed == 0 %}
+                    • Complete your first draft
+                    {% else %}
+                    • Reach {{ (current_manager.reputation_points // 500 + 1) * 500 }} reputation points<br>
+                    {% endif %}
+                    
+                    {% if not current_manager.best_finish or current_manager.best_finish > 1 %}
+                    • Win a draft championship<br>
+                    {% endif %}
+                    
+                    {% if current_manager.drafts_completed < 10 %}
+                    • Complete {{ 10 - current_manager.drafts_completed }} more draft{{ 's' if (10 - current_manager.drafts_completed) != 1 else '' }}<br>
+                    {% endif %}
+                    
+                    {% if current_manager.total_points_scored < 1000 %}
+                    • Reach 1000 career points
+                    {% endif %}
+                </div>
+            </div>
+            
+        </div>
+        
+    </div>
+</div>
+{% endif %}
+
+<!-- Reputation System Explanation -->
+<div class="content-section">
+    <div class="section-header">Reputation System</div>
+    <div class="section-content">
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+            
+            <div>
+                <h4 style="color: #333; margin-bottom: 15px;">How Reputation Works</h4>
+                <table class="cm-table">
+                    <thead>
+                        <tr>
+                            <th>Action</th>
+                            <th style="width: 80px;">Points</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Completing a Draft</td>
+                            <td style="text-align: center; color: #16a34a;">+50</td>
+                        </tr>
+                        <tr>
+                            <td>1st Place Finish</td>
+                            <td style="text-align: center; color: #16a34a;">+200</td>
+                        </tr>
+                        <tr>
+                            <td>2nd Place Finish</td>
+                            <td style="text-align: center; color: #16a34a;">+150</td>
+                        </tr>
+                        <tr>
+                            <td>3rd Place Finish</td>
+                            <td style="text-align: center; color: #16a34a;">+100</td>
+                        </tr>
+                        <tr>
+                            <td>Top Half Finish</td>
+                            <td style="text-align: center; color: #16a34a;">+25</td>
+                        </tr>
+                        <tr>
+                            <td>Bottom Half Finish</td>
+                            <td style="text-align: center; color: #dc2626;">-10</td>
+                        </tr>
+                        <tr>
+                            <td>High Team Rating Bonus</td>
+                            <td style="text-align: center; color: #16a34a;">+0-50</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div>
+                <h4 style="color: #333; margin-bottom: 15px;">Reputation Levels</h4>
+                <table class="cm-table">
+                    <thead>
+                        <tr>
+                            <th>Level</th>
+                            <th style="width: 100px;">Points Required</th>
+                            <th style="width: 60px;">Color</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>World Class</strong></td>
+                            <td style="text-align: center;">2000+</td>
+                            <td style="text-align: center; color: #dc2626;">●</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Superb</strong></td>
+                            <td style="text-align: center;">1500-1999</td>
+                            <td style="text-align: center; color: #ea580c;">●</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Very Good</strong></td>
+                            <td style="text-align: center;">1200-1499</td>
+                            <td style="text-align: center; color: #f59e0b;">●</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Good</strong></td>
+                            <td style="text-align: center;">1000-1199</td>
+                            <td style="text-align: center; color: #16a34a;">●</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fair</strong></td>
+                            <td style="text-align: center;">800-999</td>
+                            <td style="text-align: center; color: #6b7280;">●</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Poor</strong></td>
+                            <td style="text-align: center;">0-799</td>
+                            <td style="text-align: center; color: #991b1b;">●</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div style="margin-top: 15px; font-size: 11px; color: #666;">
+                    <strong>Note:</strong> All managers start with 1000 reputation points. 
+                    Build your reputation through consistent performance and draft victories!
+                </div>
+            </div>
+            
+        </div>
+        
+    </div>
+</div>
+
+<!-- Hall of Fame -->
+<div class="content-section">
+    <div class="section-header">Hall of Fame</div>
+    <div class="section-content">
+        
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+            
+            <div>
+                <h4 style="color: #dc2626; margin-bottom: 10px;">🏆 Top Reputation</h4>
+                <ol style="font-size: 11px; line-height: 1.5;">
+                    {% for manager in managers[:5] %}
+                    <li>
+                        <strong>{{ manager.manager_name }}</strong>
+                        <span style="color: #666;">({{ manager.reputation_points }} pts)</span>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </div>
+            
+            <div>
+                <h4 style="color: #ea580c; margin-bottom: 10px;">📈 Most Active</h4>
+                <ol style="font-size: 11px; line-height: 1.5;">
+                    {% for manager in managers | sort(attribute='drafts_completed', reverse=true) %}
+                    {% if loop.index <= 5 %}
+                    <li>
+                        <strong>{{ manager.manager_name }}</strong>
+                        <span style="color: #666;">({{ manager.drafts_completed }} drafts)</span>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                </ol>
+            </div>
+            
+            <div>
+                <h4 style="color: #16a34a; margin-bottom: 10px;">⭐ Best Average</h4>
+                <ol style="font-size: 11px; line-height: 1.5;">
+                    {% for manager in managers | selectattr('avg_finish_position') | sort(attribute='avg_finish_position') %}
+                    {% if loop.index <= 5 %}
+                    <li>
+                        <strong>{{ manager.manager_name }}</strong>
+                        <span style="color: #666;">({{ "%.1f" | format(manager.avg_finish_position) }} avg)</span>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                </ol>
+            </div>
+            
+        </div>
+        
+    </div>
+</div>
+
+<script>
+// Manager profile interactions
+document.addEventListener('DOMContentLoaded', function() {
+    // Highlight current manager's row
+    const myManagerRow = document.querySelector('.my-manager');
+    if (myManagerRow) {
+        myManagerRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    
+    // Add manager comparison functionality
+    const managerRows = document.querySelectorAll('.cm-table tbody tr');
+    managerRows.forEach(row => {
+        row.addEventListener('click', function() {
+            // Remove previous selection
+            managerRows.forEach(r => r.classList.remove('selected'));
+            // Add selection
+            this.classList.add('selected');
+            
+            // Could show detailed manager profile
+            const managerName = this.cells[1].textContent.trim();
+            console.log('Selected manager:', managerName);
+        });
+    });
+});
+
+function showManagerProfile(managerName) {
+    alert(`Manager Profile: ${managerName}\n\nDetailed statistics and draft history would be shown here.`);
+}
+
+function exportLeaderboard() {
+    // Would generate CSV or PDF export
+    alert('Leaderboard export feature coming soon!');
+}
+</script>
+
+<style>
+.my-manager {
+    background-color: #fef3c7 !important;
+    border: 2px solid #f59e0b !important;
+}
+
+.cm-table tbody tr:hover {
+    background-color: #f0f9ff !important;
+    cursor: pointer;
+}
+
+.cm-table tbody tr.selected {
+    background-color: #dbeafe !important;
+    border-left: 3px solid #3b82f6;
+}
+
+/* Reputation level colors */
+.reputation-world-class { color: #dc2626; }
+.reputation-superb { color: #ea580c; }
+.reputation-very-good { color: #f59e0b; }
+.reputation-good { color: #16a34a; }
+.reputation-fair { color: #6b7280; }
+.reputation-poor { color: #991b1b; }
+
+@media (max-width: 1200px) {
+    div[style*="grid-template-columns: repeat(3, 1fr)"] {
+        grid-template-columns: 1fr !important;
+    }
+    
+    div[style*="grid-template-columns: 1fr 1fr 1fr"] {
+        grid-template-columns: 1fr !important;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,71 @@
+{
+  "leagues": [
+    {
+      "name": "Premier League",
+      "coefficient": 1.5,
+      "ranking": 1,
+      "description": "England's top flight maintains dominance with strongest coefficient, securing extra Champions League spot for 2025-26. Major rebuild summer expected with clubs spending heavily on €80m+ signings."
+    },
+    {
+      "name": "La Liga",
+      "coefficient": 1.4,
+      "ranking": 2,
+      "description": "Spain's premier division secured second extra Champions League spot for 2025-26. Technical development focus with strong pipeline of talent."
+    },
+    {
+      "name": "Serie A",
+      "coefficient": 1.3,
+      "ranking": 3,
+      "description": "Italy's top league showing strong performance, close behind EPL. Becoming 'retirement home' for established stars, attracting experienced players from other top leagues."
+    },
+    {
+      "name": "Bundesliga",
+      "coefficient": 1.2,
+      "ranking": 4,
+      "description": "Germany's first division serves as talent development league, producing players for Premier League. RB Salzburg pipeline weakening affects German club supply."
+    },
+    {
+      "name": "Ligue 1",
+      "coefficient": 1.1,
+      "ranking": 5,
+      "description": "France's top flight overtook Portugal for 5th position. Known for youth academy excellence and player development."
+    },
+    {
+      "name": "Primeira Liga",
+      "coefficient": 1.05,
+      "ranking": 6,
+      "description": "Portugal's premier league maintains strong Portugal-to-Premier League connection pipeline."
+    },
+    {
+      "name": "Eredivisie",
+      "coefficient": 1.0,
+      "ranking": 7,
+      "description": "Netherlands' top division known for tactical innovation and youth development."
+    },
+    {
+      "name": "Belgian Pro League",
+      "coefficient": 0.95,
+      "ranking": 8,
+      "description": "Belgium's first division serves as stepping stone for young talents moving to bigger leagues."
+    },
+    {
+      "name": "Scottish Premiership",
+      "coefficient": 0.9,
+      "ranking": 9,
+      "description": "Scotland's top flight dominated by Celtic and Rangers, occasional European success."
+    },
+    {
+      "name": "Austrian Bundesliga",
+      "coefficient": 0.85,
+      "ranking": 10,
+      "description": "Austria's top league with Red Bull Salzburg as main European representative."
+    }
+  ],
+  "last_updated": "2025-07-30",
+  "source": "UEFA coefficient rankings and football market analysis",
+  "notes": {
+    "calculation_method": "Based on club performance in Champions League, Europa League, and Conference League over 5 seasons",
+    "transfer_impact": "Coefficients adjusted for transfer market values and player performance in different leagues",
+    "fantasy_relevance": "Higher coefficients indicate stronger league competition and typically higher fantasy point potential"
+  }
+}

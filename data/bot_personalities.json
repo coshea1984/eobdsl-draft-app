@@ -1,0 +1,188 @@
+{
+  "aggressive": {
+    "name": "Aggressive Manager",
+    "description": "Targets high-value attacking players and takes risks on unproven talents",
+    "position_preferences": {
+      "FWD": 0.4,
+      "MID": 0.3,
+      "DEF": 0.2,
+      "GK": 0.1
+    },
+    "value_threshold": 25.0,
+    "risk_tolerance": 0.8,
+    "draft_strategy": {
+      "early_rounds": "Premium forwards and attacking midfielders",
+      "middle_rounds": "Creative midfielders and wing-backs",
+      "late_rounds": "Squad depth and backup goalkeeper"
+    },
+    "personality_traits": {
+      "prefers_young_players": true,
+      "values_pace": true,
+      "ignores_injury_history": true,
+      "prefers_attacking_stats": true
+    },
+    "formation_preference": "4-3-3",
+    "league_bias": {
+      "Premier League": 1.2,
+      "La Liga": 1.1,
+      "Serie A": 0.9,
+      "Bundesliga": 1.0,
+      "Ligue 1": 0.8
+    }
+  },
+  "conservative": {
+    "name": "Conservative Manager",
+    "description": "Focuses on solid defensive foundation and proven performers",
+    "position_preferences": {
+      "DEF": 0.4,
+      "GK": 0.2,
+      "MID": 0.3,
+      "FWD": 0.1
+    },
+    "value_threshold": 15.0,
+    "risk_tolerance": 0.3,
+    "draft_strategy": {
+      "early_rounds": "Elite goalkeeper and center-backs",
+      "middle_rounds": "Defensive midfielders and full-backs",
+      "late_rounds": "Reliable forwards with good work rate"
+    },
+    "personality_traits": {
+      "prefers_experienced_players": true,
+      "values_defensive_stats": true,
+      "avoids_injury_prone": true,
+      "prefers_consistency": true
+    },
+    "formation_preference": "5-3-2",
+    "league_bias": {
+      "Serie A": 1.2,
+      "Premier League": 1.0,
+      "La Liga": 0.9,
+      "Bundesliga": 1.1,
+      "Ligue 1": 0.8
+    }
+  },
+  "balanced": {
+    "name": "Balanced Manager",
+    "description": "Well-rounded team building approach with focus on value",
+    "position_preferences": {
+      "FWD": 0.25,
+      "MID": 0.3,
+      "DEF": 0.3,
+      "GK": 0.15
+    },
+    "value_threshold": 20.0,
+    "risk_tolerance": 0.5,
+    "draft_strategy": {
+      "early_rounds": "Best player available regardless of position",
+      "middle_rounds": "Fill positional needs with quality players",
+      "late_rounds": "Squad balance and tactical flexibility"
+    },
+    "personality_traits": {
+      "values_versatility": true,
+      "considers_form": true,
+      "balanced_age_profile": true,
+      "team_chemistry_focused": true
+    },
+    "formation_preference": "4-4-2",
+    "league_bias": {
+      "Premier League": 1.1,
+      "La Liga": 1.1,
+      "Serie A": 1.0,
+      "Bundesliga": 1.0,
+      "Ligue 1": 0.9
+    }
+  },
+  "position_focused": {
+    "name": "Position-Focused Manager",
+    "description": "Systematically fills each position with best available talent",
+    "position_preferences": {
+      "GK": 0.2,
+      "DEF": 0.3,
+      "MID": 0.3,
+      "FWD": 0.2
+    },
+    "value_threshold": 18.0,
+    "risk_tolerance": 0.4,
+    "draft_strategy": {
+      "early_rounds": "Secure starting XI in order of priority",
+      "middle_rounds": "One quality player per position",
+      "late_rounds": "Depth players and specialists"
+    },
+    "personality_traits": {
+      "methodical_approach": true,
+      "position_scarcity_aware": true,
+      "tactical_flexibility": true,
+      "squad_depth_focused": true
+    },
+    "formation_preference": "4-3-3",
+    "league_bias": {
+      "Bundesliga": 1.2,
+      "Premier League": 1.1,
+      "La Liga": 1.0,
+      "Serie A": 1.0,
+      "Ligue 1": 0.9
+    }
+  },
+  "value_hunter": {
+    "name": "Value Hunter",
+    "description": "Seeks undervalued players and hidden gems from smaller leagues",
+    "position_preferences": {
+      "MID": 0.35,
+      "FWD": 0.25,
+      "DEF": 0.25,
+      "GK": 0.15
+    },
+    "value_threshold": 12.0,
+    "risk_tolerance": 0.7,
+    "draft_strategy": {
+      "early_rounds": "Avoid premium prices, target value picks",
+      "middle_rounds": "Hidden gems from lower-rated leagues",
+      "late_rounds": "Breakout candidates and young prospects"
+    },
+    "personality_traits": {
+      "price_sensitive": true,
+      "league_agnostic": true,
+      "stats_over_reputation": true,
+      "contrarian_picks": true
+    },
+    "formation_preference": "3-5-2",
+    "league_bias": {
+      "Ligue 1": 1.3,
+      "Bundesliga": 1.2,
+      "Primeira Liga": 1.4,
+      "Premier League": 0.8,
+      "Serie A": 1.0
+    }
+  },
+  "attacking_minded": {
+    "name": "Attacking Minded",
+    "description": "All-out attack philosophy prioritizing goals and assists",
+    "position_preferences": {
+      "FWD": 0.45,
+      "MID": 0.35,
+      "DEF": 0.15,
+      "GK": 0.05
+    },
+    "value_threshold": 28.0,
+    "risk_tolerance": 0.9,
+    "draft_strategy": {
+      "early_rounds": "Elite attackers and creative midfielders",
+      "middle_rounds": "Wing-backs who contribute to attack",
+      "late_rounds": "Defensive players as afterthought"
+    },
+    "personality_traits": {
+      "goals_obsessed": true,
+      "pace_prioritized": true,
+      "ignores_defensive_stats": true,
+      "entertainment_value": true
+    },
+    "formation_preference": "4-2-3-1",
+    "league_bias": {
+      "Premier League": 1.3,
+      "La Liga": 1.2,
+      "Bundesliga": 1.1,
+      "Serie A": 0.8,
+      "Ligue 1": 1.0
+    }
+  }
+}

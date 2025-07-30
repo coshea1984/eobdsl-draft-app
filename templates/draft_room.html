@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block title %}Draft Room - {{ room.name }}{% endblock %}
+
+{% block page_title %}{{ room.name }}{% endblock %}
+
+{% block content %}
+<div class="draft-board">
+    <!-- Left Panel - Participants and Draft Order -->
+    <div class="participants-panel">
+        <div class="section-header">Draft Participants</div>
+        <div class="section-content" style="padding: 10px;">
+            
+            <!-- Draft Status -->
+            <div class="cm-form" style="margin-bottom: 15px; padding: 8px;">
+                <div style="text-align: center; font-size: 11px;">
+                    <div><strong>Status:</strong> <span id="draft-status" class="status-{{ room.status }}">{{ room.status | title }}</span></div>
+                    <div><strong id="current-round">Round {{ room.current_round }}</strong> | <strong id="current-pick">Pick {{ room.current_pick }}</strong></div>
+                    <div id="current-turn" style="color: #dc2626; font-weight: bold; margin-top: 5px;">
+                        {% if room.status == 'waiting' %}Waiting to Start{% else %}Calculating...{% endif %}
+                    </div>
+                </div>
+                
+                {% if room.status == 'waiting' and current_participant and current_participant.name == room.creator_name %}
+                <div style="text-align: center; margin-top: 10px;">
+                    <button id="start-draft-btn" class="cm-button primary">Start Draft</button>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Participants List -->
+            <table class="cm-table">
+                <thead>
+                    <tr>
+                        <th style="width: 30px;">Pos</th>
+                        <th>Manager</th>
+                        <th style="width: 40px;">Picks</th>
+                        <th style="width: 20px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for participant in participants %}
+                    <tr class="participant-row {% if participant == current_participant %}my-turn{% endif %}">
+                        <td style="text-align: center; font-weight: bold;">{{ participant.draft_position }}</td>
+                        <td>
+                            <div class="participant-name">{{ participant.name }}</div>
+                            {% if participant.is_bot %}
+                            <div style="font-size: 9px; color: #666;">{{ participant.bot_personality | title }} AI</div>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            {{ participant.picks | length }}/15
+                        </td>
+                        <td>
+                            <span class="status-indicator status-online"></span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <!-- Team Formation Preview -->
+            {% if current_participant %}
+            <div style="margin-top: 15px;">
+                <div style="font-size: 11px; font-weight: bold; margin-bottom: 5px;">Your Formation</div>
+                <div class="formation-pitch" style="width: 150px; height: 200px; font-size: 8px;"></div>
+                <div style="text-align: center; margin-top: 5px;">
+                    <a href="{{ url_for('team_analysis', room_id=room.id, participant_id=current_participant.id) }}" class="cm-button" style="font-size: 10px;">Full Analysis</a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Center Panel - Recent Picks and Draft History -->
+    <div class="picks-panel">
+        <div class="section-header">Recent Draft Picks</div>
+        <div class="section-content" style="padding: 10px;">
+            
+            <table class="cm-table">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;">Pick</th>
+                        <th>Manager</th>
+                        <th>Player</th>
+                        <th style="width: 40px;">Pos</th>
+                        <th>Team</th>
+                        <th style="width: 40px;">Value</th>
+                    </tr>
+                </thead>
+                <tbody id="recent-picks">
+                    {% for pick in picks[:20] %}
+                    <tr>
+                        <td style="text-align: center; font-weight: bold;">{{ pick.pick_number }}</td>
+                        <td style="font-size: 10px;">{{ pick.participant.name[:12] }}{% if pick.participant.name | length > 12 %}...{% endif %}</td>
+                        <td>
+                            <strong>{{ pick.player.name }}</strong>
+                            <div style="font-size: 9px; color: #666;">{{ pick.player.team }}</div>
+                        </td>
+                        <td class="pos-{{ pick.player.position.lower() }}" style="text-align: center; font-weight: bold;">
+                            {{ pick.player.position }}
+                        </td>
+                        <td style="font-size: 10px;">{{ pick.player.league[:10] }}</td>
+                        <td style="text-align: center; font-size: 10px;">£{{ "%.1f" | format(pick.player.market_value) }}M</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            {% if not picks %}
+            <div style="text-align: center; padding: 20px; color: #666; font-size: 11px;">
+                No picks yet. {% if room.status == 'waiting' %}Start the draft to begin!{% else %}Waiting for first pick...{% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Right Panel - Available Players -->
+    <div class="available-panel">
+        <div class="section-header">Available Players</div>
+        <div class="section-content" style="padding: 10px;">
+            
+            <!-- Quick Filters -->
+            <div style="margin-bottom: 10px;">
+                <select id="position-filter" class="form-control" style="width: 100%; margin-bottom: 5px;">
+                    <option value="">All Positions</option>
+                    <option value="GK">Goalkeepers</option>
+                    <option value="DEF">Defenders</option>
+                    <option value="MID">Midfielders</option>
+                    <option value="FWD">Forwards</option>
+                </select>
+                <select id="league-filter" class="form-control" style="width: 100%;">
+                    <option value="">All Leagues</option>
+                    <option value="Premier League">Premier League</option>
+                    <option value="La Liga">La Liga</option>
+                    <option value="Serie A">Serie A</option>
+                    <option value="Bundesliga">Bundesliga</option>
+                    <option value="Ligue 1">Ligue 1</option>
+                </select>
+            </div>
+            
+            <!-- Available Players List -->
+            <div style="max-height: 500px; overflow-y: auto;">
+                <table class="cm-table">
+                    <thead>
+                        <tr>
+                            <th>Player</th>
+                            <th style="width: 40px;">Pos</th>
+                            <th style="width: 50px;">Rating</th>
+                            <th style="width: 60px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="available-players">
+                        {% for player in available_players %}
+                        <tr class="player-row" data-position="{{ player.position }}" data-league="{{ player.league }}">
+                            <td>
+                                <div style="font-weight: bold; font-size: 11px;">{{ player.name }}</div>
+                                <div style="font-size: 9px; color: #666;">{{ player.team }} ({{ player.age }})</div>
+                                <div style="font-size: 9px; color: #999;">£{{ "%.1f" | format(player.market_value) }}M</div>
+                            </td>
+                            <td class="pos-{{ player.position.lower() }}" style="text-align: center; font-weight: bold;">
+                                {{ player.position }}
+                            </td>
+                            <td style="text-align: center; font-size: 10px;">
+                                {{ "%.1f" | format(player.adjusted_rating) }}
+                            </td>
+                            <td style="text-align: center;">
+                                <button class="cm-button player-pick-btn" 
+                                        data-player-id="{{ player.id }}"
+                                        style="font-size: 10px; padding: 2px 6px;"
+                                        {% if room.status != 'active' %}disabled{% endif %}>
+                                    Pick
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div style="text-align: center; margin-top: 10px;">
+                <a href="{{ url_for('player_search') }}" class="cm-button" style="font-size: 10px;">Advanced Search</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Draft Room Controls -->
+<div class="footer-buttons">
+    <div>
+        <a href="{{ url_for('draft_lobby') }}" class="cm-button">Back to Lobby</a>
+        <button onclick="window.location.reload()" class="cm-button refresh-btn">Refresh</button>
+    </div>
+    <div>
+        <button onclick="toggleAutoRefresh()" id="auto-refresh-btn" class="cm-button">Auto-Refresh: ON</button>
+        {% if current_participant %}
+        <a href="{{ url_for('team_analysis', room_id=room.id, participant_id=current_participant.id) }}" class="cm-button">My Team</a>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+// Player filtering
+document.addEventListener('DOMContentLoaded', function() {
+    const positionFilter = document.getElementById('position-filter');
+    const leagueFilter = document.getElementById('league-filter');
+    const playerRows = document.querySelectorAll('.player-row');
+    
+    function filterPlayers() {
+        const selectedPosition = positionFilter.value;
+        const selectedLeague = leagueFilter.value;
+        
+        playerRows.forEach(row => {
+            const playerPosition = row.dataset.position;
+            const playerLeague = row.dataset.league;
+            
+            const positionMatch = !selectedPosition || playerPosition === selectedPosition;
+            const leagueMatch = !selectedLeague || playerLeague === selectedLeague;
+            
+            if (positionMatch && leagueMatch) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+    
+    positionFilter.addEventListener('change', filterPlayers);
+    leagueFilter.addEventListener('change', filterPlayers);
+});
+
+// Auto-refresh toggle
+let autoRefreshEnabled = true;
+function toggleAutoRefresh() {
+    autoRefreshEnabled = !autoRefreshEnabled;
+    const btn = document.getElementById('auto-refresh-btn');
+    btn.textContent = 'Auto-Refresh: ' + (autoRefreshEnabled ? 'ON' : 'OFF');
+    
+    if (window.draftManager) {
+        if (autoRefreshEnabled) {
+            window.draftManager.startPolling();
+        } else {
+            window.draftManager.stopPolling();
+        }
+    }
+}
+
+// Initialize formation preview
+document.addEventListener('DOMContentLoaded', function() {
+    const formationPitch = document.querySelector('.formation-pitch');
+    if (formationPitch && window.TacticalManager) {
+        const tacticalManager = new TacticalManager();
+        tacticalManager.renderFormation(formationPitch, '4-4-2');
+    }
+});
+</script>
+
+<style>
+.my-turn {
+    background-color: #fef3c7 !important;
+    border-left: 3px solid #f59e0b;
+}
+
+.current-turn {
+    background-color: #dbeafe !important;
+    border-left: 3px solid #3b82f6;
+}
+
+.player-row:hover {
+    background-color: #f0f9ff !important;
+}
+
+.player-pick-btn:disabled {
+    background: #e5e5e5;
+    color: #999;
+    cursor: not-allowed;
+}
+
+.draft-board {
+    gap: 15px;
+    padding: 15px;
+}
+
+.participants-panel, .picks-panel, .available-panel {
+    min-height: 600px;
+}
+
+@media (max-width: 1200px) {
+    .draft-board {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}
+</style>
+{% endblock %}

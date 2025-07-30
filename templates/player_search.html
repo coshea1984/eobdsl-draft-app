@@ -1,0 +1,419 @@
+{% extends "base.html" %}
+
+{% block title %}Player & Staff Search - Championship Manager{% endblock %}
+
+{% block page_title %}Player & Staff Search{% endblock %}
+
+{% block content %}
+<div class="content-section">
+    <div class="section-header">Search Filters</div>
+    <div class="section-content">
+        
+        <!-- Search Form -->
+        <form id="player-search-form" method="GET" class="cm-form">
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 15px;">
+                
+                <div class="form-group">
+                    <label for="position">Position:</label>
+                    <select id="position" name="position" class="form-control">
+                        <option value="">All Positions</option>
+                        {% for pos in positions %}
+                        <option value="{{ pos }}" {% if filters.position == pos %}selected{% endif %}>
+                            {{ pos }} - {% if pos == 'GK' %}Goalkeeper{% elif pos == 'DEF' %}Defender{% elif pos == 'MID' %}Midfielder{% elif pos == 'FWD' %}Forward{% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="league">League:</label>
+                    <select id="league" name="league" class="form-control">
+                        <option value="">All Leagues</option>
+                        {% for league in leagues %}
+                        <option value="{{ league }}" {% if filters.league == league %}selected{% endif %}>{{ league }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="team">Team:</label>
+                    <select id="team" name="team" class="form-control">
+                        <option value="">All Teams</option>
+                        {% for team in teams %}
+                        <option value="{{ team }}" {% if filters.team == team %}selected{% endif %}>{{ team }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="min_value">Min Value (£M):</label>
+                    <input type="number" id="min_value" name="min_value" class="form-control" 
+                           value="{{ filters.min_value }}" min="0" max="200" step="0.1">
+                </div>
+                
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 15px;">
+                
+                <div class="form-group">
+                    <label for="max_value">Max Value (£M):</label>
+                    <input type="number" id="max_value" name="max_value" class="form-control" 
+                           value="{{ filters.max_value }}" min="0" max="200" step="0.1">
+                </div>
+                
+                <div class="form-group">
+                    <label for="min_age">Min Age:</label>
+                    <input type="number" id="min_age" name="min_age" class="form-control" 
+                           value="{{ request.args.get('min_age', '') }}" min="16" max="45">
+                </div>
+                
+                <div class="form-group">
+                    <label for="max_age">Max Age:</label>
+                    <input type="number" id="max_age" name="max_age" class="form-control" 
+                           value="{{ request.args.get('max_age', '') }}" min="16" max="45">
+                </div>
+                
+                <div class="form-group">
+                    <label for="nationality">Nationality:</label>
+                    <input type="text" id="nationality" name="nationality" class="form-control" 
+                           value="{{ request.args.get('nationality', '') }}" placeholder="e.g. England">
+                </div>
+                
+            </div>
+            
+            <div style="text-align: center;">
+                <button type="submit" class="cm-button primary search-btn">Search Players</button>
+                <button type="button" onclick="clearFilters()" class="cm-button">Clear Filters</button>
+                <button type="button" onclick="showAdvancedStats()" class="cm-button">Advanced Stats</button>
+            </div>
+        </form>
+        
+    </div>
+</div>
+
+<!-- Search Results -->
+<div class="content-section">
+    <div class="section-header">
+        Player Search Results 
+        {% if players %}({{ players | length }} players found){% endif %}
+    </div>
+    <div class="section-content">
+        
+        {% if players %}
+        <!-- Results Controls -->
+        <div style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <label for="sort-by" style="margin-right: 5px;">Sort by:</label>
+                <select id="sort-by" onchange="sortResults()" class="form-control" style="width: 150px; display: inline-block;">
+                    <option value="rating">Rating (High to Low)</option>
+                    <option value="value">Market Value</option>
+                    <option value="age">Age</option>
+                    <option value="name">Name (A-Z)</option>
+                    <option value="team">Team</option>
+                </select>
+            </div>
+            <div>
+                <button onclick="exportResults()" class="cm-button">Export List</button>
+                <button onclick="compareSelected()" class="cm-button">Compare Selected</button>
+            </div>
+        </div>
+        
+        <!-- Results Table -->
+        <table class="cm-table" id="search-results">
+            <thead>
+                <tr>
+                    <th style="width: 30px;"><input type="checkbox" onchange="toggleAllSelection(this)"></th>
+                    <th>Name</th>
+                    <th style="width: 40px;">Pos</th>
+                    <th style="width: 30px;">Age</th>
+                    <th>Team</th>
+                    <th>League</th>
+                    <th style="width: 60px;">Value (£M)</th>
+                    <th style="width: 60px;">Rating</th>
+                    <th style="width: 80px;">Form</th>
+                    <th style="width: 60px;">Apps</th>
+                    <th style="width: 40px;">Goals</th>
+                    <th style="width: 40px;">Assists</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in players %}
+                <tr class="player-result-row" data-player-id="{{ player.id }}">
+                    <td><input type="checkbox" class="player-checkbox" value="{{ player.id }}"></td>
+                    <td>
+                        <strong style="font-size: 11px;">{{ player.name }}</strong>
+                        {% if player.nationality %}
+                        <div style="font-size: 9px; color: #666;">{{ player.nationality }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="pos-{{ player.position.lower() }}" style="text-align: center; font-weight: bold;">
+                        {{ player.position }}
+                    </td>
+                    <td style="text-align: center;">{{ player.age or 'N/A' }}</td>
+                    <td style="font-size: 10px;">{{ player.team }}</td>
+                    <td style="font-size: 10px;">{{ player.league }}</td>
+                    <td style="text-align: center;">{{ "%.1f" | format(player.market_value) }}</td>
+                    <td style="text-align: center; font-weight: bold;">{{ "%.1f" | format(player.adjusted_rating) }}</td>
+                    <td style="text-align: center; font-size: 10px;">
+                        {% if player.form %}
+                            {% for char in player.form %}
+                                <span class="form-{{ char.lower() }}">{{ char }}</span>
+                            {% endfor %}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center;">{{ player.appearances or 0 }}</td>
+                    <td style="text-align: center;">{{ player.goals or 0 }}</td>
+                    <td style="text-align: center;">{{ player.assists or 0 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% else %}
+        <div style="text-align: center; padding: 40px;">
+            <h3 style="color: #666;">No Players Found</h3>
+            <p>Try adjusting your search filters to find players.</p>
+            <button onclick="clearFilters()" class="cm-button primary">Clear All Filters</button>
+        </div>
+        {% endif %}
+        
+    </div>
+</div>
+
+<!-- League Analysis -->
+<div class="content-section">
+    <div class="section-header">League Strength Analysis</div>
+    <div class="section-content">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+            
+            <div>
+                <h4 style="color: #333; margin-bottom: 10px;">UEFA Coefficient Rankings (2025)</h4>
+                <table class="cm-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30px;">Rank</th>
+                            <th>League</th>
+                            <th style="width: 60px;">Coefficient</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold; color: #dc2626;">1</td>
+                            <td><strong>Premier League</strong></td>
+                            <td style="text-align: center;">1.5x</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold; color: #ea580c;">2</td>
+                            <td><strong>La Liga</strong></td>
+                            <td style="text-align: center;">1.4x</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold; color: #f59e0b;">3</td>
+                            <td><strong>Serie A</strong></td>
+                            <td style="text-align: center;">1.3x</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center;">4</td>
+                            <td>Bundesliga</td>
+                            <td style="text-align: center;">1.2x</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center;">5</td>
+                            <td>Ligue 1</td>
+                            <td style="text-align: center;">1.1x</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div>
+                <h4 style="color: #333; margin-bottom: 10px;">Transfer Trends</h4>
+                <ul style="font-size: 11px; line-height: 1.5;">
+                    <li><strong>Portugal → Premier League:</strong> Strong pipeline continues</li>
+                    <li><strong>Bundesliga → EPL:</strong> Talent development league</li>
+                    <li><strong>Serie A:</strong> Becoming "retirement home" for stars</li>
+                    <li><strong>La Liga:</strong> Technical development focus</li>
+                    <li><strong>Ligue 1:</strong> Youth academy excellence</li>
+                </ul>
+                
+                <h4 style="color: #333; margin: 15px 0 10px;">Market Value Trends</h4>
+                <ul style="font-size: 11px; line-height: 1.5;">
+                    <li>Average transfer fee: £23.6M</li>
+                    <li>Average age: 23.6 years</li>
+                    <li>Success rate: 57.3% in first year</li>
+                    <li>Peak value age: 23-29 years</li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 style="color: #333; margin-bottom: 10px;">Position Analysis</h4>
+                <table class="cm-table">
+                    <thead>
+                        <tr>
+                            <th>Position</th>
+                            <th style="width: 80px;">Avg Value</th>
+                            <th style="width: 60px;">Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="pos-fwd">FWD</span> Forwards</td>
+                            <td style="text-align: center;">£30.0M</td>
+                            <td style="text-align: center;">{{ players | selectattr('position', 'equalto', 'FWD') | list | length }}</td>
+                        </tr>
+                        <tr>
+                            <td><span class="pos-mid">MID</span> Midfielders</td>
+                            <td style="text-align: center;">£25.0M</td>
+                            <td style="text-align: center;">{{ players | selectattr('position', 'equalto', 'MID') | list | length }}</td>
+                        </tr>
+                        <tr>
+                            <td><span class="pos-def">DEF</span> Defenders</td>
+                            <td style="text-align: center;">£20.0M</td>
+                            <td style="text-align: center;">{{ players | selectattr('position', 'equalto', 'DEF') | list | length }}</td>
+                        </tr>
+                        <tr>
+                            <td><span class="pos-gk">GK</span> Goalkeepers</td>
+                            <td style="text-align: center;">£15.0M</td>
+                            <td style="text-align: center;">{{ players | selectattr('position', 'equalto', 'GK') | list | length }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<script>
+function clearFilters() {
+    document.getElementById('player-search-form').reset();
+    window.location.href = '{{ url_for("player_search") }}';
+}
+
+function sortResults() {
+    const sortBy = document.getElementById('sort-by').value;
+    const tbody = document.querySelector('#search-results tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    
+    rows.sort((a, b) => {
+        let aVal, bVal;
+        
+        switch(sortBy) {
+            case 'rating':
+                aVal = parseFloat(a.cells[7].textContent);
+                bVal = parseFloat(b.cells[7].textContent);
+                return bVal - aVal; // High to low
+            case 'value':
+                aVal = parseFloat(a.cells[6].textContent);
+                bVal = parseFloat(b.cells[6].textContent);
+                return bVal - aVal; // High to low
+            case 'age':
+                aVal = parseInt(a.cells[3].textContent) || 0;
+                bVal = parseInt(b.cells[3].textContent) || 0;
+                return aVal - bVal; // Low to high
+            case 'name':
+                aVal = a.cells[1].textContent.trim().toLowerCase();
+                bVal = b.cells[1].textContent.trim().toLowerCase();
+                return aVal.localeCompare(bVal);
+            case 'team':
+                aVal = a.cells[4].textContent.trim().toLowerCase();
+                bVal = b.cells[4].textContent.trim().toLowerCase();
+                return aVal.localeCompare(bVal);
+            default:
+                return 0;
+        }
+    });
+    
+    // Clear and re-append sorted rows
+    tbody.innerHTML = '';
+    rows.forEach(row => tbody.appendChild(row));
+}
+
+function toggleAllSelection(checkbox) {
+    const playerCheckboxes = document.querySelectorAll('.player-checkbox');
+    playerCheckboxes.forEach(cb => cb.checked = checkbox.checked);
+}
+
+function compareSelected() {
+    const selected = Array.from(document.querySelectorAll('.player-checkbox:checked'));
+    if (selected.length < 2) {
+        alert('Please select at least 2 players to compare.');
+        return;
+    }
+    if (selected.length > 5) {
+        alert('Please select no more than 5 players to compare.');
+        return;
+    }
+    
+    const playerIds = selected.map(cb => cb.value);
+    // Would open comparison modal or navigate to comparison page
+    alert('Player comparison feature coming soon!\nSelected players: ' + playerIds.join(', '));
+}
+
+function exportResults() {
+    const selected = Array.from(document.querySelectorAll('.player-checkbox:checked'));
+    if (selected.length === 0) {
+        alert('Please select players to export.');
+        return;
+    }
+    
+    // Would generate CSV or other export format
+    alert('Export feature coming soon!\nSelected ' + selected.length + ' players for export.');
+}
+
+function showAdvancedStats() {
+    alert('Advanced Statistics\n\n' +
+          '• Expected Goals (xG) and Expected Assists (xA)\n' +
+          '• Progressive passes and dribbles\n' +
+          '• Defensive actions per 90 minutes\n' +
+          '• Shot conversion rates\n' +
+          '• Key pass accuracy\n' +
+          '• Aerial duel success rate\n\n' +
+          'Feature coming in next update!');
+}
+
+// Auto-search on filter changes
+document.addEventListener('DOMContentLoaded', function() {
+    const searchForm = document.getElementById('player-search-form');
+    const formInputs = searchForm.querySelectorAll('select, input');
+    
+    formInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            // Debounced auto-search for better UX
+            clearTimeout(this.searchTimeout);
+            this.searchTimeout = setTimeout(() => {
+                searchForm.submit();
+            }, 500);
+        });
+    });
+});
+</script>
+
+<style>
+.form-w { color: #22c55e; font-weight: bold; }
+.form-d { color: #6b7280; }
+.form-l { color: #dc2626; font-weight: bold; }
+
+.player-result-row:hover {
+    background-color: #f0f9ff !important;
+}
+
+.player-checkbox {
+    cursor: pointer;
+}
+
+#sort-by {
+    font-size: 11px;
+    height: 24px;
+}
+
+@media (max-width: 1200px) {
+    .content-section .section-content > div[style*="grid-template-columns"] {
+        grid-template-columns: 1fr !important;
+        gap: 10px;
+    }
+}
+</style>
+{% endblock %}

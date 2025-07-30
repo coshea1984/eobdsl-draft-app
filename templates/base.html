@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" data-room-id="{{ room.id if room else '' }}" data-current-user="{{ session.get('manager_name', '') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Championship Manager 2001/02 - Fantasy EPL Draft{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/championship.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="main-container">
+        <!-- Championship Manager Style Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div>Championship Manager</div>
+                <div class="version-info">Version 3.9.68</div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li><a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                    <span class="nav-icon">⚽</span> Main Menu
+                </a></li>
+                
+                <li><a href="{{ url_for('draft_lobby') }}" class="nav-link {% if request.endpoint == 'draft_lobby' %}active{% endif %}">
+                    <span class="nav-icon">📋</span> Draft Lobby
+                </a></li>
+                
+                {% if session.get('current_room') %}
+                <li><a href="{{ url_for('draft_room', room_id=session.get('current_room')) }}" class="nav-link {% if request.endpoint == 'draft_room' %}active{% endif %}">
+                    <span class="nav-icon">🏟️</span> Current Draft
+                </a></li>
+                {% endif %}
+                
+                <li><a href="{{ url_for('player_search') }}" class="nav-link {% if request.endpoint == 'player_search' %}active{% endif %}">
+                    <span class="nav-icon">🔍</span> Player Search
+                </a></li>
+                
+                <li><a href="{{ url_for('manager_stats') }}" class="nav-link {% if request.endpoint == 'manager_stats' %}active{% endif %}">
+                    <span class="nav-icon">📊</span> Manager Stats
+                </a></li>
+                
+                <li style="margin-top: 20px;">
+                    <hr style="border: 1px solid #8b9dc3; margin: 10px;">
+                </li>
+                
+                <li><a href="#" class="nav-link" onclick="showAbout()">
+                    <span class="nav-icon">ℹ️</span> About
+                </a></li>
+                
+                <li><a href="#" class="nav-link" onclick="showHelp()">
+                    <span class="nav-icon">❓</span> Help
+                </a></li>
+            </ul>
+            
+            {% if session.get('manager_name') %}
+            <div style="position: absolute; bottom: 10px; left: 10px; right: 10px; color: #ffd700; font-size: 10px; text-align: center;">
+                Manager: {{ session.get('manager_name') }}
+            </div>
+            {% endif %}
+        </nav>
+        
+        <!-- Main Content Area -->
+        <main class="content">
+            {% block header %}
+            <header class="cm-header">
+                {% block page_title %}Fantasy EPL Draft Assistant{% endblock %}
+            </header>
+            {% endblock %}
+            
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div id="flash-messages" style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else 'success' if category == 'success' else 'warning' }}" 
+                         style="margin-bottom: 10px; max-width: 300px;">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+            <script>
+                // Auto-hide flash messages after 5 seconds
+                setTimeout(function() {
+                    const flashMessages = document.getElementById('flash-messages');
+                    if (flashMessages) {
+                        flashMessages.style.display = 'none';
+                    }
+                }, 5000);
+            </script>
+        {% endif %}
+    {% endwith %}
+    
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/draft.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/formations.js') }}"></script>
+    
+    <script>
+        // Championship Manager style modal dialogs
+        function showAbout() {
+            alert('Championship Manager Fantasy EPL Draft\n\nVersion 3.9.68\n\nDeveloped in the classic Championship Manager style\nfor the ultimate fantasy football experience.\n\n© 2025 Fantasy Football Systems');
+        }
+        
+        function showHelp() {
+            const helpText = `HELP - Fantasy EPL Draft
+
+DRAFT BASICS:
+• Create or join a draft room
+• Draft turns automatically
+• AI bots fill remaining spots
+• Snake draft format (1-2-3...3-2-1)
+
+PLAYER RATINGS:
+• Based on real performance data
+• League strength adjustments applied
+• Transfer values updated regularly
+
+FORMATIONS:
+• Set your preferred formation
+• Analyze team balance
+• Get position recommendations
+
+CONTROLS:
+• Click players to draft
+• Use filters to find players
+• Monitor draft progress
+• Check team analysis`;
+            alert(helpText);
+        }
+        
+        // Set document body data attributes for JavaScript
+        document.body.dataset.currentUser = "{{ session.get('manager_name', '') }}";
+        {% if room %}
+        document.body.dataset.roomId = "{{ room.id }}";
+        {% endif %}
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

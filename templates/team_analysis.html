@@ -1,0 +1,473 @@
+{% extends "base.html" %}
+
+{% block title %}Team Analysis - {{ participant.name }}{% endblock %}
+
+{% block page_title %}{{ participant.team_name or participant.name + "'s Team" }}{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px;">
+    
+    <!-- Left Column - Formation and Squad -->
+    <div>
+        <!-- Formation Visualization -->
+        <div class="content-section">
+            <div class="section-header">Formation: {{ analysis.formation_suggestion }}</div>
+            <div class="section-content" style="text-align: center; padding: 20px;">
+                
+                <div class="formation-pitch" style="margin: 0 auto; position: relative;"></div>
+                
+                <div style="margin-top: 15px;">
+                    <label for="formation-select" style="margin-right: 10px;">Change Formation:</label>
+                    <select id="formation-select" class="form-control" style="width: 120px; display: inline-block;">
+                        <option value="4-4-2" {% if analysis.formation_suggestion == '4-4-2' %}selected{% endif %}>4-4-2</option>
+                        <option value="4-3-3" {% if analysis.formation_suggestion == '4-3-3' %}selected{% endif %}>4-3-3</option>
+                        <option value="3-5-2" {% if analysis.formation_suggestion == '3-5-2' %}selected{% endif %}>3-5-2</option>
+                        <option value="5-3-2" {% if analysis.formation_suggestion == '5-3-2' %}selected{% endif %}>5-3-2</option>
+                    </select>
+                </div>
+                
+            </div>
+        </div>
+        
+        <!-- Squad List -->
+        <div class="content-section">
+            <div class="section-header">Squad ({{ analysis.total_players }}/15 players)</div>
+            <div class="section-content">
+                
+                {% if picks %}
+                <table class="cm-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30px;">Pick</th>
+                            <th>Player</th>
+                            <th style="width: 40px;">Pos</th>
+                            <th style="width: 30px;">Age</th>
+                            <th>Team</th>
+                            <th style="width: 50px;">Value</th>
+                            <th style="width: 50px;">Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pick in picks %}
+                        <tr class="player-row" data-position="{{ pick.player.position }}">
+                            <td style="text-align: center; font-weight: bold; color: #666;">{{ pick.pick_number }}</td>
+                            <td>
+                                <strong>{{ pick.player.name }}</strong>
+                                {% if pick.player.nationality %}
+                                <div style="font-size: 9px; color: #666;">{{ pick.player.nationality }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="pos-{{ pick.player.position.lower() }}" style="text-align: center; font-weight: bold;">
+                                {{ pick.player.position }}
+                            </td>
+                            <td style="text-align: center;">{{ pick.player.age or 'N/A' }}</td>
+                            <td style="font-size: 10px;">{{ pick.player.team }}</td>
+                            <td style="text-align: center;">£{{ "%.1f" | format(pick.player.market_value) }}M</td>
+                            <td style="text-align: center; font-weight: bold;">{{ "%.1f" | format(pick.player.adjusted_rating) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div style="text-align: center; padding: 20px; color: #666;">
+                    <p>No players drafted yet.</p>
+                </div>
+                {% endif %}
+                
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Column - Analysis and Stats -->
+    <div>
+        <!-- Team Statistics -->
+        <div class="content-section">
+            <div class="section-header">Team Statistics</div>
+            <div class="section-content">
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <div>
+                        <h4 style="color: #333; margin-bottom: 10px;">Overall Stats</h4>
+                        <table class="cm-table">
+                            <tr>
+                                <td><strong>Total Players:</strong></td>
+                                <td style="text-align: right;">{{ analysis.total_players }}/15</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Total Value:</strong></td>
+                                <td style="text-align: right;">£{{ "%.1f" | format(analysis.total_value) }}M</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Average Rating:</strong></td>
+                                <td style="text-align: right;">{{ "%.1f" | format(analysis.average_rating) }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Squad Depth:</strong></td>
+                                <td style="text-align: right;">
+                                    {% set depth_pct = (analysis.total_players / 15) * 100 %}
+                                    {{ "%.0f" | format(depth_pct) }}%
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <div>
+                        <h4 style="color: #333; margin-bottom: 10px;">Position Breakdown</h4>
+                        <table class="cm-table">
+                            <tr>
+                                <td><span class="pos-gk">GK</span> Goalkeepers:</td>
+                                <td style="text-align: right;">{{ analysis.position_breakdown.GK }}</td>
+                            </tr>
+                            <tr>
+                                <td><span class="pos-def">DEF</span> Defenders:</td>
+                                <td style="text-align: right;">{{ analysis.position_breakdown.DEF }}</td>
+                            </tr>
+                            <tr>
+                                <td><span class="pos-mid">MID</span> Midfielders:</td>
+                                <td style="text-align: right;">{{ analysis.position_breakdown.MID }}</td>
+                            </tr>
+                            <tr>
+                                <td><span class="pos-fwd">FWD</span> Forwards:</td>
+                                <td style="text-align: right;">{{ analysis.position_breakdown.FWD }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div style="margin: 20px 0;">
+                    <label style="font-weight: bold; margin-bottom: 5px; display: block;">Squad Completion:</label>
+                    <div style="background: #e5e5e5; border: 1px inset #d4d4d4; height: 20px; position: relative;">
+                        {% set completion_pct = (analysis.total_players / 15) * 100 %}
+                        <div style="background: linear-gradient(90deg, #22c55e 0%, #16a34a 100%); height: 100%; width: {{ completion_pct }}%; transition: width 0.3s;"></div>
+                        <div style="position: absolute; top: 2px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: bold;">
+                            {{ analysis.total_players }}/15 ({{ "%.0f" | format(completion_pct) }}%)
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        
+        <!-- Strengths and Weaknesses -->
+        <div class="content-section">
+            <div class="section-header">Team Analysis</div>
+            <div class="section-content">
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h4 style="color: #22c55e; margin-bottom: 10px;">✓ Strengths</h4>
+                        {% if analysis.strengths %}
+                        <ul style="font-size: 11px; line-height: 1.5; margin: 0; padding-left: 15px;">
+                            {% for strength in analysis.strengths %}
+                            <li style="color: #16a34a; margin-bottom: 5px;">{{ strength }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p style="color: #666; font-size: 11px; font-style: italic;">No notable strengths yet. Keep drafting!</p>
+                        {% endif %}
+                    </div>
+                    
+                    <div>
+                        <h4 style="color: #dc2626; margin-bottom: 10px;">⚠ Weaknesses</h4>
+                        {% if analysis.weaknesses %}
+                        <ul style="font-size: 11px; line-height: 1.5; margin: 0; padding-left: 15px;">
+                            {% for weakness in analysis.weaknesses %}
+                            <li style="color: #dc2626; margin-bottom: 5px;">{{ weakness }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p style="color: #666; font-size: 11px; font-style: italic;">No major weaknesses identified.</p>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Recommendations -->
+                <div style="margin-top: 20px;">
+                    <h4 style="color: #333; margin-bottom: 10px;">💡 Recommendations</h4>
+                    <div id="recommendations" style="font-size: 11px; line-height: 1.5;">
+                        <!-- Recommendations will be generated by JavaScript -->
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        
+        <!-- League Distribution -->
+        <div class="content-section">
+            <div class="section-header">League Distribution</div>
+            <div class="section-content">
+                
+                <div id="league-chart" style="height: 150px; background: white; border: 1px inset #d4d4d4; position: relative; overflow: hidden;">
+                    <!-- Simple bar chart will be drawn here -->
+                </div>
+                
+                <div style="margin-top: 10px;">
+                    <table class="cm-table">
+                        <thead>
+                            <tr>
+                                <th>League</th>
+                                <th style="width: 50px;">Players</th>
+                                <th style="width: 60px;">Coefficient</th>
+                                <th style="width: 80px;">Avg Value</th>
+                            </tr>
+                        </thead>
+                        <tbody id="league-breakdown">
+                            <!-- League breakdown will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+            </div>
+        </div>
+        
+    </div>
+    
+</div>
+
+<!-- Footer Navigation -->
+<div class="footer-buttons">
+    <div>
+        <a href="{{ url_for('draft_room', room_id=participant.room_id) }}" class="cm-button">Back to Draft</a>
+        <button onclick="exportAnalysis()" class="cm-button">Export Report</button>
+    </div>
+    <div>
+        <button onclick="refreshAnalysis()" class="cm-button">Refresh Analysis</button>
+        <button onclick="showTacticalAdvice()" class="cm-button">Tactical Advice</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize formation visualization
+    const formationPitch = document.querySelector('.formation-pitch');
+    const tacticalManager = new TacticalManager();
+    
+    // Set up formation
+    tacticalManager.renderFormation(formationPitch, '{{ analysis.formation_suggestion }}');
+    
+    // Formation selector
+    document.getElementById('formation-select').addEventListener('change', function() {
+        tacticalManager.renderFormation(formationPitch, this.value);
+        generateRecommendations(this.value);
+    });
+    
+    // Populate league analysis
+    populateLeagueAnalysis();
+    
+    // Generate initial recommendations
+    generateRecommendations('{{ analysis.formation_suggestion }}');
+    
+    // Position click handler for formation
+    document.addEventListener('positionClicked', function(event) {
+        const position = event.detail.position;
+        alert(`Position: ${position.name}\nRequired: ${position.pos}\nNumber: ${position.id}`);
+    });
+});
+
+function populateLeagueAnalysis() {
+    const players = [
+        {% for pick in picks %}
+        {
+            league: "{{ pick.player.league }}",
+            value: {{ pick.player.market_value }},
+            rating: {{ pick.player.adjusted_rating }}
+        },
+        {% endfor %}
+    ];
+    
+    // Group by league
+    const leagueData = {};
+    players.forEach(player => {
+        if (!leagueData[player.league]) {
+            leagueData[player.league] = {
+                count: 0,
+                totalValue: 0,
+                coefficient: getLeagueCoefficient(player.league)
+            };
+        }
+        leagueData[player.league].count++;
+        leagueData[player.league].totalValue += player.value;
+    });
+    
+    // Populate table
+    const tbody = document.getElementById('league-breakdown');
+    tbody.innerHTML = '';
+    
+    Object.keys(leagueData).forEach(league => {
+        const data = leagueData[league];
+        const avgValue = data.totalValue / data.count;
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td style="font-size: 10px;">${league}</td>
+            <td style="text-align: center;">${data.count}</td>
+            <td style="text-align: center;">${data.coefficient}x</td>
+            <td style="text-align: center;">£${avgValue.toFixed(1)}M</td>
+        `;
+        tbody.appendChild(row);
+    });
+    
+    // Draw simple chart
+    drawLeagueChart(leagueData);
+}
+
+function getLeagueCoefficient(league) {
+    const coefficients = {
+        'Premier League': 1.5,
+        'La Liga': 1.4,
+        'Serie A': 1.3,
+        'Bundesliga': 1.2,
+        'Ligue 1': 1.1
+    };
+    return coefficients[league] || 1.0;
+}
+
+function drawLeagueChart(leagueData) {
+    const chart = document.getElementById('league-chart');
+    chart.innerHTML = '';
+    
+    const maxCount = Math.max(...Object.values(leagueData).map(d => d.count));
+    const colors = ['#dc2626', '#ea580c', '#f59e0b', '#16a34a', '#2563eb'];
+    let colorIndex = 0;
+    
+    Object.keys(leagueData).forEach(league => {
+        const data = leagueData[league];
+        const percentage = (data.count / maxCount) * 100;
+        
+        const bar = document.createElement('div');
+        bar.style.cssText = `
+            position: relative;
+            height: 25px;
+            background: ${colors[colorIndex % colors.length]};
+            margin: 5px 0;
+            width: ${percentage}%;
+            display: flex;
+            align-items: center;
+            padding-left: 5px;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+        `;
+        bar.textContent = `${league}: ${data.count}`;
+        
+        chart.appendChild(bar);
+        colorIndex++;
+    });
+}
+
+function generateRecommendations(formation) {
+    const positionCounts = {
+        GK: {{ analysis.position_breakdown.GK }},
+        DEF: {{ analysis.position_breakdown.DEF }},
+        MID: {{ analysis.position_breakdown.MID }},
+        FWD: {{ analysis.position_breakdown.FWD }}
+    };
+    
+    const formationRequirements = {
+        '4-4-2': { GK: 1, DEF: 4, MID: 4, FWD: 2 },
+        '4-3-3': { GK: 1, DEF: 4, MID: 3, FWD: 3 },
+        '3-5-2': { GK: 1, DEF: 3, MID: 5, FWD: 2 },
+        '5-3-2': { GK: 1, DEF: 5, MID: 3, FWD: 2 }
+    };
+    
+    const required = formationRequirements[formation];
+    const recommendations = [];
+    
+    Object.keys(required).forEach(pos => {
+        const current = positionCounts[pos];
+        const needed = required[pos];
+        
+        if (current < needed) {
+            const positionName = {
+                'GK': 'goalkeeper',
+                'DEF': 'defender',
+                'MID': 'midfielder',
+                'FWD': 'forward'
+            }[pos];
+            
+            recommendations.push(`• Need ${needed - current} more ${positionName}${needed - current > 1 ? 's' : ''} for ${formation} formation`);
+        }
+    });
+    
+    if ({{ analysis.total_players }} < 11) {
+        recommendations.push(`• Draft ${11 - {{ analysis.total_players }}} more players for starting XI`);
+    }
+    
+    if ({{ analysis.average_rating }} < 20) {
+        recommendations.push('• Focus on higher-rated players to improve squad quality');
+    }
+    
+    if (recommendations.length === 0) {
+        recommendations.push('• Squad looks well-balanced for the selected formation');
+        recommendations.push('• Consider adding depth players for rotation');
+    }
+    
+    document.getElementById('recommendations').innerHTML = recommendations.join('<br>');
+}
+
+function exportAnalysis() {
+    const analysis = {
+        teamName: "{{ participant.team_name or participant.name + "'s Team" }}",
+        formation: "{{ analysis.formation_suggestion }}",
+        totalPlayers: {{ analysis.total_players }},
+        totalValue: {{ analysis.total_value }},
+        averageRating: {{ analysis.average_rating }},
+        positions: {{ analysis.position_breakdown | tojson }},
+        strengths: {{ analysis.strengths | tojson }},
+        weaknesses: {{ analysis.weaknesses | tojson }}
+    };
+    
+    // Would generate PDF or CSV export
+    alert('Export feature coming soon!\n\nAnalysis Summary:\n' + 
+          `Team: ${analysis.teamName}\n` +
+          `Formation: ${analysis.formation}\n` +
+          `Players: ${analysis.totalPlayers}/15\n` +
+          `Value: £${analysis.totalValue.toFixed(1)}M\n` +
+          `Rating: ${analysis.averageRating.toFixed(1)}`);
+}
+
+function refreshAnalysis() {
+    window.location.reload();
+}
+
+function showTacticalAdvice() {
+    const formation = document.getElementById('formation-select').value;
+    const advice = {
+        '4-4-2': 'Classic formation with strong midfield presence. Ensure wingers can track back defensively.',
+        '4-3-3': 'Attacking formation requiring pace on the wings. Central midfielder needs defensive solidity.',
+        '3-5-2': 'Wing-backs are crucial - they must contribute in both attack and defense effectively.',
+        '5-3-2': 'Defensive setup ideal for counter-attacks. Central midfielders need creativity.'
+    };
+    
+    alert(`Tactical Advice for ${formation}:\n\n${advice[formation]}\n\nKey considerations:\n• Player work rates and stamina\n• Positional discipline\n• Set piece specialists\n• Squad rotation options`);
+}
+</script>
+
+<style>
+.player-row:hover {
+    background-color: #f0f9ff !important;
+}
+
+.formation-pitch {
+    cursor: pointer;
+}
+
+.player-position:hover {
+    transform: scale(1.1);
+    z-index: 10;
+}
+
+#league-chart div:hover {
+    opacity: 0.8;
+    cursor: pointer;
+}
+
+@media (max-width: 1200px) {
+    div[style*="grid-template-columns: 1fr 1fr"] {
+        grid-template-columns: 1fr !important;
+        gap: 10px;
+    }
+}
+</style>
+{% endblock %}
