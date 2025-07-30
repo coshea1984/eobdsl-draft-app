@@ -26,7 +26,7 @@ class EPLTransfermarktScraper:
         self.errors = []
         self.start_time = None
         self.players_processed = 0
-        self.rate_limit_delay = 3  # seconds between requests
+        self.rate_limit_delay = 5  # seconds between requests (increased for stability)
         
     def get_epl_player_list(self):
         """Get list of EPL players from FBref data or predefined list"""
@@ -197,9 +197,13 @@ class EPLTransfermarktScraper:
                 
                 self.players_processed += 1
                 
-                # Rate limiting
+                # Rate limiting with progressive backoff
                 if i < total_players:
-                    time.sleep(self.rate_limit_delay)
+                    delay = self.rate_limit_delay
+                    # Increase delay after every 20 players to be more respectful
+                    if i % 20 == 0:
+                        delay += 2
+                    time.sleep(delay)
                     
             except Exception as e:
                 print(f"  Exception: {e}")
