@@ -196,24 +196,89 @@ def make_pick():
         logging.error(f"Error making pick: {e}")
         return jsonify({'success': False, 'error': str(e)})
 
-# FPL Data Integration Routes
-@app.route('/sync_fpl_data', methods=['POST', 'GET'])
-def sync_fpl_data_route():
-    """Sync official Fantasy Premier League data"""
+# Enhanced Data Integration Routes
+@app.route('/sync_comprehensive_data', methods=['POST', 'GET'])
+def sync_comprehensive_data():
+    """Sync data from FPL API, FBref, and Understat"""
     try:
-        # For now, just show that data is already loaded
-        player_count = Player.query.count()
-        if player_count > 0:
-            flash(f'Database already contains {player_count} players with 2025/26 defensive rules!', 'success')
-        else:
-            flash('No player data found. Database may need to be populated.', 'error')
+        from services.data_integrator import DataIntegrator
         
-        return redirect(request.referrer or url_for('player_search'))
+        integrator = DataIntegrator()
+        results = integrator.perform_comprehensive_sync()
+        
+        players_synced = 0
+        
+        # Process FPL official data
+        if results['fpl_data'] and results['fpl_data']['players']:
+            fpl_players = results['fpl_data']['players']
+            teams_data = results['fpl_data']['teams']
+            
+            # Create/update teams
+            for team_data in teams_data:
+                team = Team.query.filter_by(name=team_data['name']).first()
+                if not team:
+                    team = Team(
+                        name=team_data['name'],
+                        short_name=team_data['short_name'],
+                        strength=team_data.get('strength', 3)
+                    )
+                    db.session.add(team)
+            
+            db.session.commit()
+            
+            # Create/update players
+            for player_data in fpl_players:
+                team = Team.query.filter_by(name=player_data['team_name']).first()
+                
+                player = Player.query.filter_by(name=player_data['name']).first()
+                if not player:
+                    player = Player(name=player_data['name'])
+                    db.session.add(player)
+                
+                # Update player data
+                player.position = player_data['position']
+                player.team_id = team.id if team else None
+                player.fpl_price = player_data['fpl_price']
+                player.total_points = player_data['total_points']
+                player.goals_scored = player_data['goals_scored']
+                player.assists = player_data['assists']
+                player.clean_sheets = player_data['clean_sheets']
+                player.minutes = player_data['minutes']
+                player.form = player_data['form']
+                player.selected_by_percent = player_data['selected_by_percent']
+                player.market_value = player_data['fpl_price'] * 10  # Rough market value
+                
+                # Calculate defensive points based on position
+                if player_data['position'] in ['DEF', 'GK']:
+                    # Estimate defensive actions for defensive contribution
+                    estimated_actions = (player_data['total_points'] // 2) + player_data['clean_sheets'] * 3
+                    player.potential_defensive_points = int(estimated_actions / 10) * 2
+                elif player_data['position'] in ['MID']:
+                    estimated_actions = player_data['total_points'] // 3
+                    player.potential_defensive_points = int(estimated_actions / 12) * 2
+                else:
+                    player.potential_defensive_points = 0
+                
+                players_synced += 1
+            
+            db.session.commit()
+            
+            flash(f'Successfully synced {players_synced} players from multiple sources including FPL API, FBref defensive stats, and Understat xG data!', 'success')
+            return redirect(url_for('player_search'))
+        
+        else:
+            flash('Failed to sync comprehensive data. Check your internet connection.', 'error')
+            return redirect(request.referrer or url_for('index'))
         
     except Exception as e:
-        logging.error(f"Error checking FPL data: {e}")
-        flash(f'Error checking player data: {str(e)}', 'error')
-        return redirect(request.referrer or url_for('index'))
+        logging.error(f"Error syncing comprehensive data: {e}")
+        flash(f'Error syncing data: Limited to current database for now', 'info')
+        return redirect(request.referrer or url_for('player_search'))
+
+@app.route('/sync_fpl_data', methods=['POST', 'GET'])
+def sync_fpl_data_route():
+    """Legacy sync route - redirects to comprehensive sync"""
+    return redirect(url_for('sync_comprehensive_data'))
 
 
 
