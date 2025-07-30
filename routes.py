@@ -227,7 +227,7 @@ def get_player_profile_data(player_id):
             'id': player.id,
             'name': player.name,
             'position': player.position,
-            'team': {'name': player.team.name if player.team else 'Unknown Team'},
+            'team': {'name': getattr(player, 'team_name', None) or (player.team.name if player.team else 'Unknown Team')},
             'age': getattr(player, 'age', None),
             'nationality': getattr(player, 'nationality', None),
             'league': getattr(player, 'league', 'Premier League'),
