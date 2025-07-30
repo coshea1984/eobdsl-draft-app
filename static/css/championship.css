@@ -524,3 +524,181 @@ select.form-control {
     text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
     cursor: not-allowed;
 }
+
+/* Enhanced Player Profile Modal - Championship Manager Style */
+.player-profile-container {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 800px;
+    max-height: 90vh;
+    background: linear-gradient(180deg, #e0e0e0 0%, #c4c4c4 100%);
+    border: 3px solid #666;
+    border-radius: 8px;
+    color: #000;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.8);
+    overflow: hidden;
+    font-family: 'Arial', sans-serif;
+}
+
+.player-profile-header {
+    background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+    padding: 15px 20px;
+    position: relative;
+    border-bottom: 2px solid #666;
+    color: #fff;
+}
+
+.player-profile-name {
+    font-size: 20px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+
+.player-profile-team {
+    font-size: 14px;
+    color: #ffd700;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+
+.profile-close-btn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: rgba(255,255,255,0.9);
+    border: 2px solid #666;
+    color: #000;
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.profile-close-btn:hover {
+    background: #fff;
+    transform: scale(1.05);
+}
+
+.player-profile-tabs {
+    display: flex;
+    background: linear-gradient(180deg, #d4d4d4 0%, #b4b4b4 100%);
+    border-bottom: 2px solid #666;
+}
+
+.profile-tab {
+    flex: 1;
+    padding: 12px;
+    background: none;
+    border: none;
+    color: #333;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    border-right: 1px solid #999;
+}
+
+.profile-tab:last-child {
+    border-right: none;
+}
+
+.profile-tab.active {
+    color: #fff;
+    background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+
+.profile-tab:hover:not(.active) {
+    background: linear-gradient(180deg, #e4e4e4 0%, #d0d0d0 100%);
+}
+
+.player-profile-content {
+    padding: 20px;
+    max-height: 450px;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #f0f0f0 0%, #e0e0e0 100%);
+}
+
+.profile-tab-content {
+    display: none;
+}
+
+.profile-tab-content.active {
+    display: block;
+}
+
+.profile-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.stat-group {
+    background: linear-gradient(180deg, #fff 0%, #f8f8f8 100%);
+    border: 2px solid #999;
+    border-radius: 6px;
+    padding: 12px;
+}
+
+.stat-group h4 {
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: bold;
+    margin: 0 0 10px 0;
+    text-transform: uppercase;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 6px;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid #e5e5e5;
+    font-size: 12px;
+}
+
+.stat-row:last-child {
+    border-bottom: none;
+}
+
+.stat-row span:first-child {
+    color: #555;
+    font-weight: 500;
+}
+
+.stat-row span:last-child {
+    color: #000;
+    font-weight: bold;
+    text-align: right;
+}
+
+/* Pick button from profile modal */
+.profile-action-btn {
+    padding: 12px 30px;
+    border: 2px solid;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+    border-color: #10b981;
+    color: white;
+    margin-top: 15px;
+}
+
+.profile-action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+}

@@ -148,6 +148,8 @@ def start_draft(room_id):
     try:
         room = DraftRoom.query.get_or_404(room_id)
         room.status = 'active'
+        room.current_pick = 1
+        room.current_round = 1
         db.session.commit()
         
         # Trigger first AI pick if needed
@@ -156,6 +158,35 @@ def start_draft(room_id):
         return jsonify({'success': True})
     except Exception as e:
         logging.error(f"Error starting draft: {e}")
+        return jsonify({'success': False, 'error': str(e)})
+
+@app.route('/pause_draft/<int:room_id>', methods=['POST'])
+def pause_draft(room_id):
+    """Pause the draft"""
+    try:
+        room = DraftRoom.query.get_or_404(room_id)
+        room.status = 'paused'
+        db.session.commit()
+        
+        return jsonify({'success': True})
+    except Exception as e:
+        logging.error(f"Error pausing draft: {e}")
+        return jsonify({'success': False, 'error': str(e)})
+
+@app.route('/resume_draft/<int:room_id>', methods=['POST'])
+def resume_draft(room_id):
+    """Resume the draft"""
+    try:
+        room = DraftRoom.query.get_or_404(room_id)
+        room.status = 'active'
+        db.session.commit()
+        
+        # Trigger AI pick if needed
+        draft_engine.process_turn(room_id)
+        
+        return jsonify({'success': True})
+    except Exception as e:
+        logging.error(f"Error resuming draft: {e}")
         return jsonify({'success': False, 'error': str(e)})
 
 # Player API endpoint - consolidated into single route below

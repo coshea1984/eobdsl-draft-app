@@ -21,9 +21,15 @@
                     </div>
                 </div>
                 
-                {% if room.status == 'waiting' and current_participant and current_participant.name == room.creator_name %}
+                {% if current_participant and current_participant.name == room.creator_name %}
                 <div style="text-align: center; margin-top: 10px;">
+                    {% if room.status == 'waiting' %}
                     <button id="start-draft-btn" class="cm-button primary">Start Draft</button>
+                    {% elif room.status == 'active' %}
+                    <button id="pause-draft-btn" class="cm-button secondary">Pause Draft</button>
+                    {% elif room.status == 'paused' %}
+                    <button id="resume-draft-btn" class="cm-button primary">Resume Draft</button>
+                    {% endif %}
                 </div>
                 {% endif %}
             </div>
@@ -840,6 +846,104 @@ document.addEventListener('click', function(e) {
         } catch (e) {
             // Fallback - no sound if audio context fails
         }
+    }
+    
+    // Draft control buttons
+    const startDraftBtn = document.getElementById('start-draft-btn');
+    const pauseDraftBtn = document.getElementById('pause-draft-btn');
+    const resumeDraftBtn = document.getElementById('resume-draft-btn');
+    
+    if (startDraftBtn) {
+        startDraftBtn.addEventListener('click', function() {
+            playArcadeSound();
+            this.disabled = true;
+            this.textContent = 'STARTING...';
+            
+            fetch('/start_draft/{{ room.id }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    alert('Error starting draft: ' + (data.error || 'Unknown error'));
+                    this.disabled = false;
+                    this.textContent = 'Start Draft';
+                }
+            })
+            .catch(error => {
+                console.error('Error starting draft:', error);
+                alert('Network error starting draft');
+                this.disabled = false;
+                this.textContent = 'Start Draft';
+            });
+        });
+    }
+    
+    if (pauseDraftBtn) {
+        pauseDraftBtn.addEventListener('click', function() {
+            playArcadeSound();
+            this.disabled = true;
+            this.textContent = 'PAUSING...';
+            
+            fetch('/pause_draft/{{ room.id }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    alert('Error pausing draft: ' + (data.error || 'Unknown error'));
+                    this.disabled = false;
+                    this.textContent = 'Pause Draft';
+                }
+            })
+            .catch(error => {
+                console.error('Error pausing draft:', error);
+                alert('Network error pausing draft');
+                this.disabled = false;
+                this.textContent = 'Pause Draft';
+            });
+        });
+    }
+    
+    if (resumeDraftBtn) {
+        resumeDraftBtn.addEventListener('click', function() {
+            playArcadeSound();
+            this.disabled = true;
+            this.textContent = 'RESUMING...';
+            
+            fetch('/resume_draft/{{ room.id }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    alert('Error resuming draft: ' + (data.error || 'Unknown error'));
+                    this.disabled = false;
+                    this.textContent = 'Resume Draft';
+                }
+            })
+            .catch(error => {
+                console.error('Error resuming draft:', error);
+                alert('Network error resuming draft');
+                this.disabled = false;
+                this.textContent = 'Resume Draft';
+            });
+        });
     }
     
     // Add arcade sounds to all interactive elements
