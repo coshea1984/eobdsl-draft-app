@@ -201,6 +201,7 @@ def resume_draft(room_id):
 def get_player_profile_data(player_id):
     """Get detailed player data for profile modal"""
     try:
+        import pandas as pd
         from fetch_draftfantasy_rules import load_scoring_rules, calculate_projected_points
         
         player = Player.query.get_or_404(player_id)
@@ -208,22 +209,83 @@ def get_player_profile_data(player_id):
         # Load scoring rules for point calculation
         scoring_rules = load_scoring_rules()
         
-        # Prepare player stats for point calculation
-        player_stats = {
-            'position': player.position,
-            'goals_scored': getattr(player, 'goals_scored', 0),
-            'assists': getattr(player, 'assists', 0),
-            'clean_sheets': getattr(player, 'clean_sheets', 0),
-            'yellow_cards': getattr(player, 'yellow_cards', 0),
-            'red_cards': getattr(player, 'red_cards', 0),
-            'appearances': getattr(player, 'appearances', 0),
-            'minutes': getattr(player, 'minutes', 0),
-            'bonus': getattr(player, 'bonus', 0),
-            'saves': getattr(player, 'saves', 0),
-            'penalty_saves': getattr(player, 'penalty_saves', 0),
-            'own_goals': getattr(player, 'own_goals', 0),
-            'penalty_misses': getattr(player, 'penalty_misses', 0),
-        }
+        # Check if this is a new player with no FPL data (e.g., new signings)
+        has_fpl_data = (getattr(player, 'total_points', 0) > 0 or 
+                       getattr(player, 'appearances', 0) > 0 or 
+                       getattr(player, 'minutes', 0) > 0)
+        
+        # If no FPL data, try to get stats from European leagues
+        if not has_fpl_data:
+            european_stats = get_european_league_stats(player.name, player.position)
+            if european_stats:
+                # Calculate EPL-equivalent stats based on European performance
+                league_coefficient = european_stats.get('league_coefficient', 1.0)
+                
+                # Use European stats with league coefficients
+                player_stats = {
+                    'position': player.position,
+                    'goals_scored': round(european_stats.get('goals', 0) * league_coefficient),
+                    'assists': round(european_stats.get('assists', 0) * league_coefficient),
+                    'clean_sheets': round(european_stats.get('clean_sheets', 0) * league_coefficient),
+                    'yellow_cards': european_stats.get('yellow_cards', 0),
+                    'red_cards': european_stats.get('red_cards', 0),
+                    'appearances': european_stats.get('games', 0),
+                    'minutes': european_stats.get('time', 0),
+                    'bonus': round(european_stats.get('goals', 0) * 0.5),  # Estimate bonus
+                    'saves': european_stats.get('saves', 0),
+                    'penalty_saves': 0,
+                    'own_goals': european_stats.get('own_goals', 0),
+                    'penalty_misses': 0,
+                }
+                
+                # Update player attributes with calculated values
+                setattr(player, 'goals_scored', player_stats['goals_scored'])
+                setattr(player, 'assists', player_stats['assists'])
+                setattr(player, 'appearances', player_stats['appearances'])
+                setattr(player, 'minutes', player_stats['minutes'])
+                setattr(player, 'expected_goals', european_stats.get('xG', 0))
+                setattr(player, 'expected_assists', european_stats.get('xA', 0))
+                
+                # Calculate form and ICT based on European performance
+                if player_stats['appearances'] > 0:
+                    goals_per_game = player_stats['goals_scored'] / player_stats['appearances']
+                    assists_per_game = player_stats['assists'] / player_stats['appearances']
+                    setattr(player, 'form', round((goals_per_game + assists_per_game) * 10, 1))
+                    setattr(player, 'ict_index', round(goals_per_game * 100 + assists_per_game * 80, 1))
+            else:
+                # No European data either - use default minimal stats
+                player_stats = {
+                    'position': player.position,
+                    'goals_scored': 0,
+                    'assists': 0,
+                    'clean_sheets': 0,
+                    'yellow_cards': 0,
+                    'red_cards': 0,
+                    'appearances': 0,
+                    'minutes': 0,
+                    'bonus': 0,
+                    'saves': 0,
+                    'penalty_saves': 0,
+                    'own_goals': 0,
+                    'penalty_misses': 0,
+                }
+        else:
+            # Use existing FPL data
+            player_stats = {
+                'position': player.position,
+                'goals_scored': getattr(player, 'goals_scored', 0),
+                'assists': getattr(player, 'assists', 0),
+                'clean_sheets': getattr(player, 'clean_sheets', 0),
+                'yellow_cards': getattr(player, 'yellow_cards', 0),
+                'red_cards': getattr(player, 'red_cards', 0),
+                'appearances': getattr(player, 'appearances', 0),
+                'minutes': getattr(player, 'minutes', 0),
+                'bonus': getattr(player, 'bonus', 0),
+                'saves': getattr(player, 'saves', 0),
+                'penalty_saves': getattr(player, 'penalty_saves', 0),
+                'own_goals': getattr(player, 'own_goals', 0),
+                'penalty_misses': getattr(player, 'penalty_misses', 0),
+            }
         
         # Calculate projected points
         projected_points = calculate_projected_points(player_stats, scoring_rules)
@@ -288,6 +350,65 @@ def get_player_profile_data(player_id):
     except Exception as e:
         logging.error(f"Error fetching player {player_id}: {e}")
         return jsonify({'error': str(e)})
+
+def get_european_league_stats(player_name, position):
+    """Get player stats from European leagues data"""
+    try:
+        import pandas as pd
+        import os
+        
+        # Try to load from combined European data file
+        if os.path.exists('understat_combined_european.csv'):
+            df = pd.read_csv('understat_combined_european.csv')
+            
+            # Search for player by name (case-insensitive)
+            player_match = df[df['player_name'].str.contains(player_name, case=False, na=False)]
+            
+            if not player_match.empty:
+                player_data = player_match.iloc[0]
+                
+                # Map league to coefficient (approximate strength vs EPL)
+                league_coefficients = {
+                    'Bundesliga': 0.95,
+                    'Serie A': 0.90,
+                    'La Liga': 0.95,  
+                    'Ligue 1': 0.85,
+                    'EPL': 1.0
+                }
+                
+                league = player_data.get('league', 'Unknown')
+                coefficient = league_coefficients.get(league, 0.85)
+                
+                return {
+                    'goals': int(player_data.get('goals', 0)),
+                    'assists': int(player_data.get('assists', 0)),
+                    'xG': float(player_data.get('xG', 0)),
+                    'xA': float(player_data.get('xA', 0)),
+                    'shots': int(player_data.get('shots', 0)),
+                    'key_passes': int(player_data.get('key_passes', 0)),
+                    'games': int(player_data.get('games', 0)),
+                    'time': int(player_data.get('time', 0)),
+                    'yellow_cards': int(player_data.get('yellow_cards', 0)),
+                    'red_cards': int(player_data.get('red_cards', 0)),
+                    'league': league,
+                    'league_coefficient': coefficient,
+                    'clean_sheets': estimate_clean_sheets(position, int(player_data.get('games', 0)))
+                }
+        
+        return None
+        
+    except Exception as e:
+        logging.error(f"Error getting European stats for {player_name}: {e}")
+        return None
+
+def estimate_clean_sheets(position, games):
+    """Estimate clean sheets based on position and games played"""
+    if position in ['GK', 'DEF']:
+        return max(0, round(games * 0.4))  # 40% clean sheet rate for defensive players
+    elif position == 'MID':
+        return max(0, round(games * 0.35))  # 35% for midfielders
+    else:
+        return max(0, round(games * 0.3))   # 30% for forwards
 
 @app.route('/make_pick', methods=['POST'])
 def make_pick():
