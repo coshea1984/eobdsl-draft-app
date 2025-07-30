@@ -144,6 +144,7 @@
 
 <div id="formation-overlay" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 999;" onclick="closeFormationDemo()"></div>
 
+<script src="{{ url_for('static', filename='js/formations.js') }}"></script>
 <script>
 function showFormationDemo() {
     document.getElementById('formation-demo').style.display = 'block';
@@ -151,13 +152,17 @@ function showFormationDemo() {
     
     // Initialize formation manager for demo
     const pitch = document.querySelector('#formation-demo .formation-pitch');
-    const tacticalManager = new TacticalManager();
-    tacticalManager.renderFormation(pitch, '4-4-2');
-    
-    // Formation selector
-    document.getElementById('formation-selector').addEventListener('change', function() {
-        tacticalManager.renderFormation(pitch, this.value);
-    });
+    if (typeof TacticalManager !== 'undefined') {
+        const tacticalManager = new TacticalManager();
+        tacticalManager.renderFormation(pitch, '4-4-2');
+        
+        // Formation selector
+        document.getElementById('formation-selector').addEventListener('change', function() {
+            tacticalManager.renderFormation(pitch, this.value);
+        });
+    } else {
+        pitch.innerHTML = '<div style="text-align: center; padding: 20px; color: #666;">Formation demo loading...</div>';
+    }
 }
 
 function closeFormationDemo() {
