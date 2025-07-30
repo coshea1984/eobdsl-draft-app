@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block title %}Player Search - EOBDSL Draft App{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/swos_arcade.css') }}">
+<script src="{{ url_for('static', filename='js/swos_sounds.js') }}"></script>
+<script src="{{ url_for('static', filename='js/simple_search.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<!-- Enhanced SWOS Arcade Header -->
+<div class="main-header">
+    <h1>🔍 PLAYER DATABASE - 2024/25 SEASON</h1>
+    <div style="color: #cbd5e1; font-size: 12px; margin-top: 5px;">
+        {{ players|length }} ACTIVE PREMIER LEAGUE PLAYERS
+    </div>
+</div>
+
+<!-- Simple Search Controls -->
+<div style="background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); border: 2px solid #3b82f6; border-radius: 6px; padding: 15px; margin-bottom: 20px; text-align: center;">
+    <form method="GET" action="{{ url_for('player_search') }}" id="swos-search-form">
+        <!-- Simple Search Box -->
+        <div style="margin-bottom: 15px;">
+            <input type="text" name="q" value="{{ search_query }}" 
+                   placeholder="Search for a player..." 
+                   style="width: 60%; padding: 12px; border: 2px solid #fff; border-radius: 6px; background: #000; color: #fff; font-weight: bold; font-size: 14px; text-align: center;">
+        </div>
+        
+        <!-- Simple Position Filter -->
+        <div style="display: flex; justify-content: center; gap: 15px;">
+            <button type="button" class="swos-filter-btn swos-filter-active" data-position="" style="background: #ff8c00; border: 2px solid #ffd700; color: white; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer;">ALL PLAYERS</button>
+            <button type="button" class="swos-filter-btn" data-position="GK" style="background: #ff8c00; border: 2px solid #ffd700; color: white; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer;">GOALKEEPERS</button>
+            <button type="button" class="swos-filter-btn" data-position="DEF" style="background: #ff8c00; border: 2px solid #ffd700; color: white; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer;">DEFENDERS</button>
+            <button type="button" class="swos-filter-btn" data-position="MID" style="background: #ff8c00; border: 2px solid #ffd700; color: white; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer;">MIDFIELDERS</button>
+            <button type="button" class="swos-filter-btn" data-position="FWD" style="background: #ff8c00; border: 2px solid #ffd700; color: white; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer;">FORWARDS</button>
+        </div>
+        
+        <input type="hidden" name="position" id="position-filter" value="{{ position_filter }}">
+        <input type="hidden" name="defensive" value="{{ '1' if defensive_focus else '' }}">
+    </form>
+</div>
+
+<!-- SWOS Player Results -->
+<div style="background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); border: 2px solid #3b82f6; border-radius: 6px; padding: 8px;">
+    {% if players %}
+    <div style="max-height: 600px; overflow-y: auto;">
+        {% for player in players %}
+        <div class="swos-search-player" data-position="{{ player.position }}" 
+             onclick="showPlayerProfile({{ player.id }})"
+             style="background: linear-gradient(135deg, #cd853f 0%, #a0522d 50%, #8b4513 100%); border: 1px solid #fff; border-radius: 3px; margin: 2px 0; padding: 8px; display: flex; align-items: center; cursor: pointer; transition: all 0.2s ease;">
+            
+            <!-- Position Badge -->
+            <div class="swos-player-pos pos-{{ player.position.lower() }}" 
+                 style="background: {% if player.position == 'GK' %}#22c55e{% elif player.position == 'DEF' %}#3b82f6{% elif player.position == 'MID' %}#eab308{% else %}#dc2626{% endif %}; 
+                        color: #fff; padding: 4px 8px; border-radius: 3px; font-size: 10px; font-weight: bold; margin-right: 10px; min-width: 35px; text-align: center;">
+                {{ player.position }}
+            </div>
+            
+            <!-- Player Info -->
+            <div style="flex: 1; color: #fff;">
+                <div style="font-weight: bold; font-size: 14px; text-shadow: 1px 1px 2px rgba(0,0,0,0.7);">
+                    {{ player.name }}
+                </div>
+                <div style="font-size: 11px; opacity: 0.9; margin-top: 2px;">
+                    {{ player.team.name if player.team else 'Unknown Team' }}
+                </div>
+            </div>
+            
+            <!-- Price Display -->
+            <div style="background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); border: 1px solid #fff; color: #fff; padding: 8px 12px; font-weight: bold; font-size: 12px; border-radius: 3px; text-shadow: 1px 1px 2px rgba(0,0,0,0.7);">
+                £{{ "%.1f"|format(player.price or 0) }}M
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 40px; color: #cbd5e1;">
+        <div style="font-size: 16px; font-weight: bold; margin-bottom: 10px;">NO PLAYERS FOUND</div>
+        <div style="font-size: 12px; opacity: 0.8;">TRY ADJUSTING YOUR SEARCH FILTERS</div>
+    </div>
+    {% endif %}
+    </div>
+</div>
+
+<!-- Simple Player Profile Modal -->
+<div id="player-profile-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+     background: rgba(0,0,0,0.8); z-index: 2000; backdrop-filter: blur(3px);" onclick="closePlayerProfile()">
+    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+                background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); 
+                border: 3px solid #ffd700; border-radius: 12px; padding: 30px; 
+                max-width: 400px; width: 90%; color: white;" onclick="event.stopPropagation()">
+        
+        <!-- Simple Header -->
+        <div style="text-align: center; margin-bottom: 25px; border-bottom: 2px solid #ffd700; padding-bottom: 15px;">
+            <h2 id="profile-player-name" style="color: #ffd700; margin: 0; font-size: 24px;">Player Name</h2>
+            <p id="profile-player-team" style="color: #cbd5e1; margin: 8px 0 0 0; font-size: 14px;">Team Name</p>
+            <button onclick="closePlayerProfile()" style="position: absolute; top: 15px; right: 20px; background: #dc2626; border: none; color: white; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 18px; font-weight: bold;">×</button>
+        </div>
+        
+        <!-- Simple Stats -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+            <div style="text-align: center; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 6px;">
+                <div style="color: #ffd700; font-size: 11px; text-transform: uppercase;">Position</div>
+                <div id="profile-position" style="font-size: 16px; font-weight: bold; margin-top: 4px;">-</div>
+            </div>
+            <div style="text-align: center; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 6px;">
+                <div style="color: #ffd700; font-size: 11px; text-transform: uppercase;">Price</div>
+                <div id="profile-price" style="font-size: 16px; font-weight: bold; margin-top: 4px;">-</div>
+            </div>
+            <div style="text-align: center; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 6px;">
+                <div style="color: #ffd700; font-size: 11px; text-transform: uppercase;">Goals</div>
+                <div id="profile-goals" style="font-size: 16px; font-weight: bold; margin-top: 4px;">-</div>
+            </div>
+            <div style="text-align: center; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 6px;">
+                <div style="color: #ffd700; font-size: 11px; text-transform: uppercase;">Assists</div>
+                <div id="profile-assists" style="font-size: 16px; font-weight: bold; margin-top: 4px;">-</div>
+            </div>
+        </div>
+        
+        <!-- Simple Action Button -->
+        <div style="text-align: center;">
+            <button onclick="closePlayerProfile()" style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); border: 2px solid #ffd700; color: white; padding: 12px 30px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer;">GOT IT</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+        });
+}
+
+function populatePlayerProfile(player) {
+    // Header info
+    document.getElementById('profile-player-name').textContent = player.name || 'Unknown Player';
+    document.getElementById('profile-player-team').textContent = (player.team?.name || 'Unknown Team');
+    
+    // Basic Info
+    document.getElementById('profile-position').textContent = player.position || '-';
+    document.getElementById('profile-age').textContent = player.age || '-';
+    document.getElementById('profile-nationality').textContent = player.nationality || '-';
+    document.getElementById('profile-league').textContent = player.league || '-';
+    
+    // Season Stats
+    document.getElementById('profile-goals').textContent = player.goals_scored || '0';
+    document.getElementById('profile-assists').textContent = player.assists || '0';
+    document.getElementById('profile-total-points').textContent = player.total_points || '0';
+    document.getElementById('profile-minutes').textContent = player.minutes || '0';
+    
+    // Advanced Stats
+    document.getElementById('profile-xg').textContent = player.expected_goals ? player.expected_goals.toFixed(2) : '-';
+    document.getElementById('profile-xa').textContent = player.expected_assists ? player.expected_assists.toFixed(2) : '-';
+    document.getElementById('profile-bonus').textContent = player.bonus || '0';
+    document.getElementById('profile-yellow-cards').textContent = player.yellow_cards || '0';
+    
+    // Performance Tab - populate all fields safely
+    const formEl = document.getElementById('profile-form');
+    const startsEl = document.getElementById('profile-starts');
+    const appearancesEl = document.getElementById('profile-appearances');
+    const avgMinutesEl = document.getElementById('profile-avg-minutes');
+    const cleanSheetsEl = document.getElementById('profile-clean-sheets');
+    const ppgEl = document.getElementById('profile-ppg');
+    const ownershipEl = document.getElementById('profile-ownership');
+    const dreamteamEl = document.getElementById('profile-dreamteam');
+    const statusEl = document.getElementById('profile-status');
+    const selectedEl = document.getElementById('profile-selected');
+    const threatEl = document.getElementById('profile-threat');
+    const influenceEl = document.getElementById('profile-influence');
+    const creativityEl = document.getElementById('profile-creativity');
+    const ictEl = document.getElementById('profile-ict');
+    
+    if (formEl) formEl.textContent = player.form ? player.form.toFixed(1) : '-';
+    if (startsEl) startsEl.textContent = player.starts || '0';
+    if (appearancesEl) appearancesEl.textContent = player.appearances || '0';
+    if (avgMinutesEl) avgMinutesEl.textContent = player.minutes && player.appearances ? Math.round(player.minutes / player.appearances) + ' min' : '-';
+    if (cleanSheetsEl) cleanSheetsEl.textContent = player.clean_sheets || '0';
+    if (ppgEl) ppgEl.textContent = player.points_per_game ? player.points_per_game.toFixed(1) : '-';
+    if (ownershipEl) ownershipEl.textContent = player.selected_by_percent ? player.selected_by_percent + '%' : '-';
+    if (dreamteamEl) dreamteamEl.textContent = player.dreamteam_count || '0';
+    if (statusEl) statusEl.textContent = player.status || 'Available';
+    if (selectedEl) selectedEl.textContent = player.selected_by_percent ? player.selected_by_percent + '%' : '-';
+    if (threatEl) threatEl.textContent = player.threat || '-';
+    if (influenceEl) influenceEl.textContent = player.influence || '-';
+    if (creativityEl) creativityEl.textContent = player.creativity || '-';
+    if (ictEl) ictEl.textContent = player.ict_index || '-';
+    
+    // Projected points calculation
+    document.getElementById('profile-projected-points').textContent = player.projected_points ? player.projected_points + ' pts' : '-';
+    document.getElementById('profile-projected-ppg').textContent = player.projected_ppg ? player.projected_ppg + ' ppg' : '-';
+    
+    // Value Tab - populate all fields safely
+    const fplPriceEl = document.getElementById('profile-fpl-price');
+    const marketValueEl = document.getElementById('profile-market-value');
+    const valueChangeEl = document.getElementById('profile-value-change');
+    const transfersInEl = document.getElementById('profile-transfers-in');
+    const valueRatioEl = document.getElementById('profile-value-ratio');
+    const goalsValueEl = document.getElementById('profile-goals-value');
+    const valueRatingEl = document.getElementById('profile-value-rating');
+    
+    if (fplPriceEl) fplPriceEl.textContent = player.price ? '£' + player.price + 'M' : '-';
+    if (marketValueEl) marketValueEl.textContent = player.market_value ? '€' + player.market_value + 'M' : 'Not disclosed';
+    if (valueChangeEl) valueChangeEl.textContent = player.cost_change_start || '0';
+    if (transfersInEl) transfersInEl.textContent = player.transfers_in_event || '0';
+    
+    // Calculate value ratios 
+    const pointsPerMillion = player.price && player.total_points ? (player.total_points / player.price).toFixed(1) : '-';
+    const goalsPerMillion = player.price && player.goals_scored ? (player.goals_scored / player.price).toFixed(2) : '-';
+    if (valueRatioEl) valueRatioEl.textContent = pointsPerMillion;
+    if (goalsValueEl) goalsValueEl.textContent = goalsPerMillion;
+    
+    // Value rating based on points per price
+    let valueRating = '-';
+    if (player.total_points && player.price) {
+        const pointsPerMillion = player.total_points / player.price;
+        if (pointsPerMillion > 20) valueRating = 'Excellent';
+        else if (pointsPerMillion > 15) valueRating = 'Good';
+        else if (pointsPerMillion > 10) valueRating = 'Average';
+        else valueRating = 'Poor';
+    }
+    if (valueRatingEl) valueRatingEl.textContent = valueRating;
+    
+    // Recommendation based on projected points
+    let recommendation = '-';
+    if (player.projected_points) {
+        if (player.projected_points > 150) recommendation = 'Excellent Pick';
+        else if (player.projected_points > 100) recommendation = 'Good Value';
+        else if (player.projected_points > 50) recommendation = 'Decent Option';
+        else recommendation = 'Risky Pick';
+    }
+    document.getElementById('profile-recommendation').textContent = recommendation;
+    
+    // European comparison (if available)
+    document.getElementById('profile-eu-league').textContent = player.european_league || '-';
+    document.getElementById('profile-eu-performance').textContent = player.european_performance || '-';
+    document.getElementById('profile-epl-equivalent').textContent = player.epl_equivalent_points || '-';
+    document.getElementById('profile-coefficient').textContent = player.league_coefficient || '-';
+}
+
+function closePlayerProfile() {
+    const modal = document.getElementById('player-profile-modal');
+    modal.style.opacity = '0';
+    setTimeout(() => {
+        modal.style.display = 'none';
+    }, 300);
+    currentProfilePlayerId = null;
+}
+
+// Tab switching for player profile
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('profile-tab')) {
+        // Remove active from all tabs and content
+        document.querySelectorAll('.profile-tab').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.profile-tab-content').forEach(content => content.classList.remove('active'));
+        
+        // Add active to clicked tab
+        e.target.classList.add('active');
+        
+        // Show corresponding content
+        const tabName = e.target.dataset.tab;
+        const content = document.getElementById(tabName + '-tab');
+        if (content) {
+            content.classList.add('active');
+        }
+    }
+});
+
+// Auto-submit form on defensive focus change
+document.addEventListener('DOMContentLoaded', function() {
+    const defensiveInput = document.querySelector('input[name="defensive"]');
+    if (defensiveInput) {
+        defensiveInput.addEventListener('change', function() {
+            this.form.submit();
+        });
+    }
+});
+</script>
+
+{% endblock %}
