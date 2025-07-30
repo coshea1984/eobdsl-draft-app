@@ -1,5 +1,6 @@
 // Formation management and tactical visualization
-class TacticalManager {
+if (typeof TacticalManager === 'undefined') {
+    window.TacticalManager = class TacticalManager {
     constructor() {
         this.formations = {
             '4-4-2': {
@@ -374,6 +375,7 @@ class TeamAnalyzer {
         };
         
         return requirements[formation] || requirements['4-4-2'];
+    }
     }
 }
 
