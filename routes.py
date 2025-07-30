@@ -238,23 +238,24 @@ def get_player_profile_data(player_id):
             'total_points': getattr(player, 'total_points', 0),
             'minutes': getattr(player, 'minutes', 0),
             'starts': getattr(player, 'starts', 0),
-            'appearances': getattr(player, 'appearances', 0),
+            'appearances': getattr(player, 'starts', 0),  # Use starts as appearances
             'clean_sheets': getattr(player, 'clean_sheets', 0),
             
-            # Advanced stats
+            # Advanced stats - ensure proper retrieval
             'expected_goals': getattr(player, 'expected_goals', None),
             'expected_assists': getattr(player, 'expected_assists', None),
             'bonus': getattr(player, 'bonus', 0),
             'yellow_cards': getattr(player, 'yellow_cards', 0),
             'red_cards': getattr(player, 'red_cards', 0),
             
-            # Performance metrics
-            'form': getattr(player, 'form', None),
+            # Performance metrics - get actual values
+            'form': getattr(player, 'form', 0.0),
+            'points_per_game': getattr(player, 'points_per_game', 0.0),
             'ict_index': getattr(player, 'ict_index', None),
             'influence': getattr(player, 'influence', None),
             'creativity': getattr(player, 'creativity', None),
             'threat': getattr(player, 'threat', None),
-            'selected_by_percent': getattr(player, 'selected_by_percent', None),
+            'selected_by_percent': getattr(player, 'selected_by_percent', 0.0),
             'dreamteam_count': getattr(player, 'dreamteam_count', 0),
             
             # Value data
@@ -273,7 +274,7 @@ def get_player_profile_data(player_id):
             
             # Projected points calculation
             'projected_points': projected_points,
-            'projected_ppg': round(projected_points / max(player_stats['appearances'], 1), 2),
+            'projected_ppg': round(projected_points / max(getattr(player, 'starts', 1), 1), 2),
         }
         
         return jsonify(player_data)

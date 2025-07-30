@@ -232,6 +232,31 @@
 // Player Profile Modal Functions
 let currentProfilePlayerId = null;
 
+// Tab switching functionality
+function switchProfileTab(tabName) {
+    // Hide all tab contents
+    document.querySelectorAll('.profile-tab-content').forEach(tab => {
+        tab.style.display = 'none';
+    });
+    
+    // Remove active class from all tab buttons
+    document.querySelectorAll('.profile-tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Show selected tab content
+    const selectedTab = document.getElementById(tabName + '-tab');
+    if (selectedTab) {
+        selectedTab.style.display = 'block';
+    }
+    
+    // Add active class to clicked tab button
+    const selectedBtn = document.querySelector(`[onclick="switchProfileTab('${tabName}')"]`);
+    if (selectedBtn) {
+        selectedBtn.classList.add('active');
+    }
+}
+
 function showPlayerProfile(playerId) {
     console.log('Showing player profile for ID:', playerId);
     currentProfilePlayerId = playerId;
@@ -248,11 +273,15 @@ function showPlayerProfile(playerId) {
             // Populate player profile modal
             populatePlayerProfile(player);
             
-            // Show modal with animation
+            // Show modal with animation and initialize tabs
             const modal = document.getElementById('player-profile-modal');
             if (modal) {
                 modal.style.display = 'block';
                 modal.style.opacity = '1';
+                
+                // Initialize tabs - show stats tab by default
+                switchProfileTab('stats');
+                
                 console.log('Modal shown successfully');
             } else {
                 console.error('Modal element not found');
@@ -288,29 +317,60 @@ function populatePlayerProfile(player) {
     document.getElementById('profile-bonus').textContent = player.bonus || '0';
     document.getElementById('profile-yellow-cards').textContent = player.yellow_cards || '0';
     
-    // Performance Tab
-    document.getElementById('profile-form').textContent = player.form || '-';
-    document.getElementById('profile-ict').textContent = player.ict_index || '-';
-    document.getElementById('profile-influence').textContent = player.influence || '-';
-    document.getElementById('profile-creativity').textContent = player.creativity || '-';
+    // Performance Tab - populate all fields safely
+    const formEl = document.getElementById('profile-form');
+    const startsEl = document.getElementById('profile-starts');
+    const appearancesEl = document.getElementById('profile-appearances');
+    const avgMinutesEl = document.getElementById('profile-avg-minutes');
+    const cleanSheetsEl = document.getElementById('profile-clean-sheets');
+    const ppgEl = document.getElementById('profile-ppg');
+    const ownershipEl = document.getElementById('profile-ownership');
+    const dreamteamEl = document.getElementById('profile-dreamteam');
+    const statusEl = document.getElementById('profile-status');
+    const selectedEl = document.getElementById('profile-selected');
+    const threatEl = document.getElementById('profile-threat');
+    const influenceEl = document.getElementById('profile-influence');
+    const creativityEl = document.getElementById('profile-creativity');
+    const ictEl = document.getElementById('profile-ict');
     
-    document.getElementById('profile-starts').textContent = player.starts || '0';
-    document.getElementById('profile-appearances').textContent = player.appearances || '0';
-    document.getElementById('profile-avg-minutes').textContent = player.minutes && player.appearances ? 
-        Math.round(player.minutes / player.appearances) + ' min' : '-';
-    document.getElementById('profile-clean-sheets').textContent = player.clean_sheets || '0';
-    
-    document.getElementById('profile-ppg').textContent = player.total_points && player.appearances ? 
-        (player.total_points / player.appearances).toFixed(1) : '-';
-    document.getElementById('profile-ownership').textContent = player.selected_by_percent ? player.selected_by_percent + '%' : '-';
+    if (formEl) formEl.textContent = player.form ? player.form.toFixed(1) : '-';
+    if (startsEl) startsEl.textContent = player.starts || '0';
+    if (appearancesEl) appearancesEl.textContent = player.appearances || '0';
+    if (avgMinutesEl) avgMinutesEl.textContent = player.minutes && player.appearances ? Math.round(player.minutes / player.appearances) + ' min' : '-';
+    if (cleanSheetsEl) cleanSheetsEl.textContent = player.clean_sheets || '0';
+    if (ppgEl) ppgEl.textContent = player.points_per_game ? player.points_per_game.toFixed(1) : '-';
+    if (ownershipEl) ownershipEl.textContent = player.selected_by_percent ? player.selected_by_percent + '%' : '-';
+    if (dreamteamEl) dreamteamEl.textContent = player.dreamteam_count || '0';
+    if (statusEl) statusEl.textContent = player.status || 'Available';
+    if (selectedEl) selectedEl.textContent = player.selected_by_percent ? player.selected_by_percent + '%' : '-';
+    if (threatEl) threatEl.textContent = player.threat || '-';
+    if (influenceEl) influenceEl.textContent = player.influence || '-';
+    if (creativityEl) creativityEl.textContent = player.creativity || '-';
+    if (ictEl) ictEl.textContent = player.ict_index || '-';
     
     // Projected points calculation
     document.getElementById('profile-projected-points').textContent = player.projected_points ? player.projected_points + ' pts' : '-';
     document.getElementById('profile-projected-ppg').textContent = player.projected_ppg ? player.projected_ppg + ' ppg' : '-';
     
-    // Value Tab
-    document.getElementById('profile-fpl-price').textContent = player.price ? '£' + player.price + 'M' : '-';
-    document.getElementById('profile-market-value').textContent = player.market_value ? '€' + player.market_value + 'M' : '-';
+    // Value Tab - populate all fields safely
+    const fplPriceEl = document.getElementById('profile-fpl-price');
+    const marketValueEl = document.getElementById('profile-market-value');
+    const valueChangeEl = document.getElementById('profile-value-change');
+    const transfersInEl = document.getElementById('profile-transfers-in');
+    const valueRatioEl = document.getElementById('profile-value-ratio');
+    const goalsValueEl = document.getElementById('profile-goals-value');
+    const valueRatingEl = document.getElementById('profile-value-rating');
+    
+    if (fplPriceEl) fplPriceEl.textContent = player.price ? '£' + player.price + 'M' : '-';
+    if (marketValueEl) marketValueEl.textContent = player.market_value ? '€' + player.market_value + 'M' : 'Not disclosed';
+    if (valueChangeEl) valueChangeEl.textContent = player.cost_change_start || '0';
+    if (transfersInEl) transfersInEl.textContent = player.transfers_in_event || '0';
+    
+    // Calculate value ratios 
+    const pointsPerMillion = player.price && player.total_points ? (player.total_points / player.price).toFixed(1) : '-';
+    const goalsPerMillion = player.price && player.goals_scored ? (player.goals_scored / player.price).toFixed(2) : '-';
+    if (valueRatioEl) valueRatioEl.textContent = pointsPerMillion;
+    if (goalsValueEl) goalsValueEl.textContent = goalsPerMillion;
     
     // Value rating based on points per price
     let valueRating = '-';
@@ -321,7 +381,7 @@ function populatePlayerProfile(player) {
         else if (pointsPerMillion > 10) valueRating = 'Average';
         else valueRating = 'Poor';
     }
-    document.getElementById('profile-value-rating').textContent = valueRating;
+    if (valueRatingEl) valueRatingEl.textContent = valueRating;
     
     // Recommendation based on projected points
     let recommendation = '-';
