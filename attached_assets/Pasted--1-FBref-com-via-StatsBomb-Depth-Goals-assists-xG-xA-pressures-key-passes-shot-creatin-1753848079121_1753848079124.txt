@@ -1,0 +1,84 @@
+✅ 1. FBref.com (via StatsBomb)
+📊 Depth: Goals, assists, xG, xA, pressures, key passes, shot-creating actions, heatmaps, progressive carries
+
+🌍 Coverage: EPL, La Liga, Bundesliga, Ligue 1, Serie A, and more
+
+📥 How to Access:
+
+Scrape directly from fbref.com (public, table-based)
+
+Use their CSV download option or parse tables with BeautifulSoup
+
+⚠️ Note: You can’t get live match data, but season and player data is rich
+
+✅ 2. Understat.com
+📊 Depth: xG, xA, shots, shot locations, expected points
+
+🌍 Coverage: EPL, La Liga, Serie A, Bundesliga, Ligue 1, Russian Premier League
+
+📥 How to Access:
+
+Use this unofficial Python API wrapper
+
+Or scrape the site manually
+
+🧠 Use for: Predictive modeling, attacking efficiency, goal sustainability
+
+✅ 3. Sofascore (advanced stats + ratings)
+📊 Depth: Player ratings, duels, ball recoveries, expected goals on target (xGOT), heatmaps
+
+📥 How to Access:
+
+Scraping is harder (JavaScript-heavy site)
+
+Use headless browser scrapers like Selenium or Playwright
+
+✅ 4. API-Football (by RapidAPI)
+📊 Depth: Fixtures, player stats, live updates, formations, injuries
+
+🌍 Coverage: 140+ leagues
+
+💰 Cost: Free tier available; pay for high-volume or real-time access
+
+📥 How to Access:
+
+Register at api-football.com
+
+Use their REST API with Python
+
+✅ 5. Transfermarkt.com
+📊 Depth: Market value, transfers, injury history, match logs
+
+🧠 Use for:
+
+New signings analysis
+
+Club fit, history, and reliability
+
+📥 How to Access:
+
+Scrape via BeautifulSoup
+
+No official API; structure is table-based and fairly scrape-friendly
+
+✅ 6. WhoScored.com
+📊 Depth: Ratings, match stats, pros/cons (e.g. "strong at through balls"), formations
+
+⚠️ Note: Site uses JavaScript, so scraping requires Selenium
+
+📥 Alternative:
+
+Use their JSON endpoint behind the scenes (hidden but accessible via browser DevTools)
+
+Often used in underground fantasy models
+
+✅ 7. Fantasy Premier League API (Official FPL Game)
+📊 Depth: Points system, live bonus points, ownership %, transfers in/out
+
+📥 How to Access:
+
+Free, open API:
+https://fantasy.premierleague.com/api/bootstrap-static/
+
+Used by nearly all FPL tools
+
