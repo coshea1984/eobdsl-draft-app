@@ -160,7 +160,8 @@ class AIManager:
         
         for player in available_players:
             # Check budget constraint (must be affordable)
-            if getattr(player, 'fpl_price', 0) > budget:
+            player_price = getattr(player, 'fpl_price', 0)
+            if player_price > budget:
                 continue
                 
             # Priority boost for needed positions

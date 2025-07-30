@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block title %}Draft Rules - EOBDSL Draft App{% endblock %}
+
+{% block page_title %}📜 Draft Rules & Scoring System{% endblock %}
+
+{% block content %}
+<div class="cm-header">
+    <h1>📜 Official Draft Rules</h1>
+    <p>Complete rules from DraftFantasyFootball.co.uk</p>
+</div>
+
+<!-- Scoring System -->
+<div class="content-section">
+    <div class="section-header">🎯 Scoring System</div>
+    <div class="section-content">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+            
+            <!-- Goals Section -->
+            <div class="rule-category">
+                <h3 style="color: #16a34a; margin-bottom: 15px;">⚽ Goals</h3>
+                <div class="rule-item">
+                    <span class="position-label gk">GK</span>
+                    <span class="rule-desc">Goalkeeper Goal</span>
+                    <span class="points-value">+{{ scoring_rules.goal_goalkeeper }}</span>
+                </div>
+                <div class="rule-item">
+                    <span class="position-label def">DEF</span>
+                    <span class="rule-desc">Defender Goal</span>
+                    <span class="points-value">+{{ scoring_rules.goal_defender }}</span>
+                </div>
+                <div class="rule-item">
+                    <span class="position-label mid">MID</span>
+                    <span class="rule-desc">Midfielder Goal</span>
+                    <span class="points-value">+{{ scoring_rules.goal_midfielder }}</span>
+                </div>
+                <div class="rule-item">
+                    <span class="position-label fwd">FWD</span>
+                    <span class="rule-desc">Forward Goal</span>
+                    <span class="points-value">+{{ scoring_rules.goal_forward }}</span>
+                </div>
+            </div>
+            
+            <!-- Assists & Clean Sheets -->
+            <div class="rule-category">
+                <h3 style="color: #2563eb; margin-bottom: 15px;">🅰️ Assists & Clean Sheets</h3>
+                <div class="rule-item">
+                    <span class="position-label all">ALL</span>
+                    <span class="rule-desc">Assist</span>
+                    <span class="points-value">+{{ scoring_rules.assist }}</span>
+                </div>
+                <div class="rule-item">
+                    <span class="position-label gk">GK</span>
+                    <span class="rule-desc">Clean Sheet</span>
+                    <span class="points-value">+{{ scoring_rules.clean_sheet_goalkeeper }}</span>
+                </div>
+                <div class="rule-item">
+                    <span class="position-label def">DEF</span>
+                    <span class="rule-desc">Clean Sheet</span>
+                    <span class="points-value">+{{ scoring_rules.clean_sheet_defender }}</span>
+                </div>
+                <div class="rule-item">
+                    <span class="position-label mid">MID</span>
+                    <span class="rule-desc">Clean Sheet</span>
+                    <span class="points-value">+{{ scoring_rules.clean_sheet_midfielder }}</span>
+                </div>
+            </div>
+            
+            <!-- Penalties & Cards -->
+            <div class="rule-category">
+                <h3 style="color: #dc2626; margin-bottom: 15px;">⚠️ Cards & Penalties</h3>
+                <div class="rule-item negative">
+                    <span class="position-label all">ALL</span>
+                    <span class="rule-desc">Yellow Card</span>
+                    <span class="points-value">{{ scoring_rules.yellow_card }}</span>
+                </div>
+                <div class="rule-item negative">
+                    <span class="position-label all">ALL</span>
+                    <span class="rule-desc">Red Card</span>
+                    <span class="points-value">{{ scoring_rules.red_card }}</span>
+                </div>
+                <div class="rule-item negative">
+                    <span class="position-label all">ALL</span>
+                    <span class="rule-desc">Own Goal</span>
+                    <span class="points-value">{{ scoring_rules.own_goal }}</span>
+                </div>
+                <div class="rule-item negative">
+                    <span class="position-label all">ALL</span>
+                    <span class="rule-desc">Penalty Miss</span>
+                    <span class="points-value">{{ scoring_rules.penalty_miss }}</span>
+                </div>
+            </div>
+            
+            <!-- Special Actions -->
+            <div class="rule-category">
+                <h3 style="color: #7c3aed; margin-bottom: 15px;">🥅 Special Actions</h3>
+                <div class="rule-item">
+                    <span class="position-label gk">GK</span>
+                    <span class="rule-desc">Penalty Save</span>
+                    <span class="points-value">+{{ scoring_rules.penalty_save }}</span>
+                </div>
+                <div class="rule-item">
+                    <span class="position-label gk">GK</span>
+                    <span class="rule-desc">General Saves</span>
+                    <span class="points-value">+{{ scoring_rules.saves_general }}</span>
+                </div>
+                <div class="rule-item">
+                    <span class="position-label all">ALL</span>
+                    <span class="rule-desc">Bonus Points</span>
+                    <span class="points-value">+{{ scoring_rules.bonus_points }}</span>
+                </div>
+            </div>
+            
+            <!-- Minutes Played -->
+            <div class="rule-category">
+                <h3 style="color: #059669; margin-bottom: 15px;">⏱️ Playing Time</h3>
+                <div class="rule-item">
+                    <span class="position-label all">ALL</span>
+                    <span class="rule-desc">0-59 Minutes</span>
+                    <span class="points-value">+{{ scoring_rules.minutes_played_0_59 }}</span>
+                </div>
+                <div class="rule-item">
+                    <span class="position-label all">ALL</span>
+                    <span class="rule-desc">60+ Minutes</span>
+                    <span class="points-value">+{{ scoring_rules.minutes_played_60_plus }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Draft Rules -->
+<div class="content-section">
+    <div class="section-header">📋 Draft Rules & Constraints</div>
+    <div class="section-content">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+            
+            <!-- Squad Composition -->
+            <div class="rule-category">
+                <h3 style="color: #ea580c; margin-bottom: 15px;">👥 Squad Composition</h3>
+                <div class="rule-item">
+                    <span class="position-label all">TOTAL</span>
+                    <span class="rule-desc">Total Players</span>
+                    <span class="points-value">{{ draft_rules.total_players }}</span>
+                </div>
+                <div class="rule-item">
+                    <span class="position-label gk">GK</span>
+                    <span class="rule-desc">Maximum Goalkeepers</span>
+                    <span class="points-value">{{ draft_rules.max_positions.GK }}</span>
+                </div>
+                <div class="rule-item">
+                    <span class="position-label def">DEF</span>
+                    <span class="rule-desc">Maximum Defenders</span>
+                    <span class="points-value">{{ draft_rules.max_positions.DEF }}</span>
+                </div>
+                <div class="rule-item">
+                    <span class="position-label mid">MID</span>
+                    <span class="rule-desc">Maximum Midfielders</span>
+                    <span class="points-value">{{ draft_rules.max_positions.MID }}</span>
+                </div>
+                <div class="rule-item">
+                    <span class="position-label fwd">FWD</span>
+                    <span class="rule-desc">Maximum Forwards</span>
+                    <span class="points-value">{{ draft_rules.max_positions.FWD }}</span>
+                </div>
+            </div>
+            
+            <!-- Draft Settings -->
+            <div class="rule-category">
+                <h3 style="color: #7c2d12; margin-bottom: 15px;">⚙️ Draft Settings</h3>
+                <div class="rule-item">
+                    <span class="position-label all">TYPE</span>
+                    <span class="rule-desc">Draft Format</span>
+                    <span class="points-value">{{ draft_rules.draft_type }}</span>
+                </div>
+                <div class="rule-item">
+                    <span class="position-label all">TIME</span>
+                    <span class="rule-desc">Pick Time Limit</span>
+                    <span class="points-value">{{ draft_rules.pick_time_limit }}s</span>
+                </div>
+                <div class="rule-item">
+                    <span class="position-label all">TEAM</span>
+                    <span class="rule-desc">Max Per Team</span>
+                    <span class="points-value">{{ draft_rules.max_per_team }}</span>
+                </div>
+                <div class="rule-item">
+                    <span class="position-label all">£</span>
+                    <span class="rule-desc">Salary Cap</span>
+                    <span class="points-value">£{{ draft_rules.salary_cap }}M</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Strategy Tips -->
+<div class="content-section">
+    <div class="section-header">💡 Strategy Tips</div>
+    <div class="section-content">
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+            <div class="strategy-tip">
+                <h4 style="color: #16a34a;">🎯 Value Scoring</h4>
+                <p>Defenders get more points for goals (6 vs 4 for forwards). Look for attacking fullbacks and center-backs who score occasionally.</p>
+            </div>
+            <div class="strategy-tip">
+                <h4 style="color: #2563eb;">🛡️ Clean Sheets</h4>
+                <p>Defenders and goalkeepers from strong defensive teams are crucial. Even midfielders get 1 point for clean sheets.</p>
+            </div>
+            <div class="strategy-tip">
+                <h4 style="color: #dc2626;">⚠️ Avoid Cards</h4>
+                <p>Yellow cards (-1) and red cards (-3) can be costly. Research players' disciplinary records before drafting.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.rule-category {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 20px;
+}
+
+.rule-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #e2e8f0;
+    gap: 12px;
+}
+
+.rule-item:last-child {
+    border-bottom: none;
+}
+
+.rule-item.negative {
+    background: #fef2f2;
+    margin: 4px -8px;
+    padding: 8px;
+    border-radius: 4px;
+}
+
+.position-label {
+    font-size: 10px;
+    font-weight: bold;
+    padding: 4px 8px;
+    border-radius: 3px;
+    min-width: 35px;
+    text-align: center;
+    color: white;
+}
+
+.position-label.gk { background: #7c3aed; }
+.position-label.def { background: #16a34a; }
+.position-label.mid { background: #2563eb; }
+.position-label.fwd { background: #dc2626; }
+.position-label.all { background: #64748b; }
+
+.rule-desc {
+    flex: 1;
+    font-size: 13px;
+}
+
+.points-value {
+    font-weight: bold;
+    font-size: 13px;
+    color: #16a34a;
+    min-width: 30px;
+    text-align: right;
+}
+
+.rule-item.negative .points-value {
+    color: #dc2626;
+}
+
+.strategy-tip {
+    background: #fffbeb;
+    border: 1px solid #fbbf24;
+    border-radius: 6px;
+    padding: 15px;
+}
+
+.strategy-tip h4 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+}
+
+.strategy-tip p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #374151;
+}
+</style>
+{% endblock %}

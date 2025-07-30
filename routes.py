@@ -664,66 +664,35 @@ def league_top_performers(league):
             'league': league
         }), 500
 
-@app.route('/defensive_analysis')
-def defensive_analysis():
-    """Analysis page for new defensive contribution rules"""
+@app.route('/rules')
+def rules():
+    """Show all draft rules and scoring system from DraftFantasyFootball.co.uk"""
+    # Load scoring rules from JSON
+    scoring_rules = {}
     try:
-        # Safe initialization
-        top_defenders = []
-        top_mids = []
-        value_picks = []
-        position_stats = {}
-        
-        # Check if we have defensive data
-        if hasattr(Player, 'potential_defensive_points'):
-            try:
-                # Get top defensive performers safely
-                top_defenders = Player.query.filter(
-                    Player.position == 'DEF',
-                    Player.potential_defensive_points > 0
-                ).order_by(Player.potential_defensive_points.desc()).limit(20).all()
-                
-                top_mids = Player.query.filter(
-                    Player.position == 'MID',
-                    Player.potential_defensive_points > 0
-                ).order_by(Player.potential_defensive_points.desc()).limit(20).all()
-                
-                # Get value picks safely
-                try:
-                    integration_service = PlayerIntegrationService()
-                    value_picks = integration_service.get_defensive_value_picks()[:15]
-                except:
-                    value_picks = []
-                
-                # Position analysis safely
-                for position in ['GK', 'DEF', 'MID', 'FWD']:
-                    try:
-                        players = Player.query.filter(Player.position == position).all()
-                        if players:
-                            avg_defensive = sum(getattr(p, 'potential_defensive_points', 0) or 0 for p in players) / len(players)
-                            position_stats[position] = {
-                                'count': len(players),
-                                'avg_defensive_points': round(avg_defensive, 2),
-                                'max_defensive_points': max((getattr(p, 'potential_defensive_points', 0) or 0) for p in players)
-                            }
-                    except:
-                        position_stats[position] = {'count': 0, 'avg_defensive_points': 0, 'max_defensive_points': 0}
-            except Exception as e:
-                logging.error(f"Error querying defensive data: {e}")
-        
-        return render_template('defensive_analysis.html',
-                             top_defenders=top_defenders,
-                             top_mids=top_mids,
-                             value_picks=value_picks,
-                             position_stats=position_stats)
+        with open('draftfantasy_rules.json', 'r') as f:
+            scoring_rules = json.load(f)
     except Exception as e:
-        logging.error(f"Error in defensive analysis: {e}")
-        flash('Defensive analysis is currently unavailable. Please sync FPL data first.', 'error')
-        return render_template('defensive_analysis.html',
-                             top_defenders=[],
-                             top_mids=[],
-                             value_picks=[],
-                             position_stats={})
+        logging.error(f"Error loading scoring rules: {e}")
+    
+    # Define draft rules and constraints
+    draft_rules = {
+        'max_positions': {
+            'GK': 2,
+            'DEF': 5, 
+            'MID': 5,
+            'FWD': 3
+        },
+        'total_players': 15,
+        'max_per_team': 3,
+        'salary_cap': 100,  # Million pounds
+        'draft_type': 'Snake Draft',
+        'pick_time_limit': 120  # seconds
+    }
+    
+    return render_template('rules.html', 
+                         scoring_rules=scoring_rules,
+                         draft_rules=draft_rules)
 
 @app.route('/api/players')
 def api_players():
