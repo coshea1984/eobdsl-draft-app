@@ -57,10 +57,14 @@
             <!-- Enhanced Data Sync -->
             <div style="background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), #2563eb; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center; position: relative;">
                 <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.2; font-size: 60px; color: white;">⚡</div>
-                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); position: relative; z-index: 2;">⚡ Sync Live Data</h3>
-                <form method="POST" action="{{ url_for('sync_comprehensive_data') }}" style="display: inline; position: relative; z-index: 2;">
-                    <button type="submit" class="cm-button" style="font-size: 12px; padding: 8px 16px;">Fetch Real Data</button>
-                </form>
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); position: relative; z-index: 2;">⚡ European Data Sync</h3>
+                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; position: relative; z-index: 2;">
+                    <form method="POST" action="{{ url_for('sync_comprehensive_data') }}" style="display: inline;">
+                        <button type="submit" class="cm-button" style="font-size: 12px; padding: 8px 16px;">FPL Data</button>
+                    </form>
+                    <a href="/fetch-understat" class="cm-button" style="font-size: 12px; padding: 8px 16px; text-decoration: none;">📊 Understat xG</a>
+                    <a href="/understat-status" class="cm-button" style="font-size: 12px; padding: 8px 16px; text-decoration: none;">📈 Data Status</a>
+                </div>
             </div>
             
         </div>

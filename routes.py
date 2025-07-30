@@ -13,6 +13,9 @@ import requests
 from bs4 import BeautifulSoup
 import csv
 from datetime import datetime
+import asyncio
+import subprocess
+import os
 
 # Initialize services
 football_api = FootballAPIService()
@@ -345,6 +348,178 @@ def transfermarkt_profile(player_name):
             'searched_name': player_name
         }
         return jsonify(error_data), 500
+
+@app.route('/fetch-understat')
+def fetch_understat():
+    """Fetch Understat data for European leagues"""
+    try:
+        logging.info("Starting Understat data fetch...")
+        
+        # Run the Understat fetcher script for all European leagues
+        result = subprocess.run([
+            'python', 'fetch_understat.py', 'all', '2023'
+        ], capture_output=True, text=True, timeout=300)
+        
+        if result.returncode == 0:
+            # Check if combined file was created
+            combined_file = "understat_combined_european.csv"
+            if os.path.exists(combined_file):
+                flash(f'Successfully fetched Understat data from European leagues! Data saved to {combined_file}', 'success')
+                logging.info(f"Understat fetch completed successfully")
+                
+                # Return file info
+                file_size = os.path.getsize(combined_file)
+                with open(combined_file, 'r') as f:
+                    line_count = sum(1 for _ in f) - 1  # Subtract header
+                
+                return jsonify({
+                    'status': 'success',
+                    'message': f'Fetched data for {line_count} players from European leagues',
+                    'file_path': combined_file,
+                    'file_size': file_size,
+                    'players_count': line_count
+                })
+            else:
+                flash('Understat fetch completed but no combined file found', 'warning')
+                return jsonify({
+                    'status': 'partial',
+                    'message': 'Fetch completed but file not found',
+                    'stdout': result.stdout,
+                    'stderr': result.stderr
+                })
+        else:
+            flash(f'Understat fetch failed: {result.stderr}', 'error')
+            logging.error(f"Understat fetch failed: {result.stderr}")
+            return jsonify({
+                'status': 'error',
+                'message': 'Failed to fetch Understat data',
+                'error': result.stderr
+            }), 500
+            
+    except subprocess.TimeoutExpired:
+        flash('Understat fetch timed out after 5 minutes', 'error')
+        return jsonify({
+            'status': 'error',
+            'message': 'Fetch operation timed out'
+        }), 500
+        
+    except Exception as e:
+        logging.error(f"Error in Understat fetch route: {e}")
+        flash(f'Error fetching Understat data: {str(e)}', 'error')
+        return jsonify({
+            'status': 'error',
+            'message': f'Server error: {str(e)}'
+        }), 500
+
+@app.route('/understat-status')
+def understat_status():
+    """Check status of Understat data files"""
+    try:
+        files_info = []
+        
+        # Check for league-specific files
+        leagues = ['bundesliga', 'serie_a', 'la_liga', 'ligue_1']
+        for league in leagues:
+            filename = f'understat_{league}_2023.csv'
+            if os.path.exists(filename):
+                size = os.path.getsize(filename)
+                with open(filename, 'r') as f:
+                    count = sum(1 for _ in f) - 1
+                files_info.append({
+                    'league': league.replace('_', ' ').title(),
+                    'filename': filename,
+                    'size': size,
+                    'players': count
+                })
+        
+        # Check combined file
+        combined_file = 'understat_combined_european.csv'
+        combined_info = None
+        if os.path.exists(combined_file):
+            size = os.path.getsize(combined_file)
+            with open(combined_file, 'r') as f:
+                count = sum(1 for _ in f) - 1
+            combined_info = {
+                'filename': combined_file,
+                'size': size,
+                'players': count
+            }
+        
+        return jsonify({
+            'league_files': files_info,
+            'combined_file': combined_info,
+            'total_files': len(files_info)
+        })
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/european-comparison/<player_name>')
+def european_comparison(player_name):
+    """Compare an EPL player to European equivalents using Understat data"""
+    try:
+        from services.understat_integration import UnderstatIntegration
+        
+        integration = UnderstatIntegration()
+        
+        if not integration.load_european_data():
+            return jsonify({
+                'error': 'European data not available. Please fetch Understat data first.',
+                'player_name': player_name
+            }), 404
+        
+        # For demo, use sample stats (in real implementation, get from player database)
+        sample_stats = {
+            'xG': 15.5,
+            'goals': 14,
+            'xA': 6.8,
+            'assists': 8,
+            'shots': 85,
+            'key_passes': 45
+        }
+        
+        insights = integration.generate_draft_insights(player_name, sample_stats)
+        
+        if 'error' in insights:
+            return jsonify(insights), 500
+        
+        return jsonify(insights)
+        
+    except Exception as e:
+        logging.error(f"Error in European comparison: {e}")
+        return jsonify({
+            'error': f'Server error during comparison: {str(e)}',
+            'player_name': player_name
+        }), 500
+
+@app.route('/league-top-performers/<league>')
+def league_top_performers(league):
+    """Get top performers from a specific European league"""
+    try:
+        from services.understat_integration import UnderstatIntegration
+        
+        integration = UnderstatIntegration()
+        
+        if not integration.load_european_data():
+            return jsonify({
+                'error': 'European data not available',
+                'league': league
+            }), 404
+        
+        top_performers = integration.get_league_top_performers(league, 'xG', 15)
+        
+        return jsonify({
+            'league': league.title(),
+            'top_performers': top_performers,
+            'count': len(top_performers)
+        })
+        
+    except Exception as e:
+        logging.error(f"Error getting top performers: {e}")
+        return jsonify({
+            'error': str(e),
+            'league': league
+        }), 500
 
 @app.route('/defensive_analysis')
 def defensive_analysis():
