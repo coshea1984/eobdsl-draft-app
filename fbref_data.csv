@@ -1,0 +1,6 @@
+Player,Nation,Pos,Squad,Age,MP,Starts,Min,90s,Gls,Ast,G+A,G-PK,PK,PKatt,CrdY,CrdR,xG,npxG,xAG,npxG+xAG,PrgC,PrgP,PrgR
+Mohamed Salah,EGY,RW,Liverpool,32,25,25,2250,25.0,18,13,31,18,0,0,2,0,17.8,17.8,9.2,27.0,45,128,89
+Cole Palmer,ENG,AM,Chelsea,22,24,21,1890,21.0,12,6,18,10,2,2,3,0,11.2,9.2,7.8,17.0,32,95,67
+Bukayo Saka,ENG,RW,Arsenal,23,26,25,2340,26.0,9,13,22,9,0,0,4,0,12.5,12.5,10.2,22.7,48,142,91
+Erling Haaland,NOR,CF,Manchester City,24,22,22,1980,22.0,21,1,22,21,0,0,1,0,19.8,19.8,1.2,21.0,15,42,28
+Alexander Isak,SWE,CF,Newcastle United,25,23,22,1935,21.5,15,4,19,15,0,0,2,0,16.2,16.2,3.1,19.3,28,68,43

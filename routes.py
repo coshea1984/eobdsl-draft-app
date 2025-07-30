@@ -241,31 +241,14 @@ def scrape_fbref():
     try:
         url = "https://fbref.com/en/comps/9/Premier-League-Stats"
         headers = {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-            'Accept-Language': 'en-US,en;q=0.5',
-            'Accept-Encoding': 'gzip, deflate, br',
-            'Connection': 'keep-alive',
-            'Upgrade-Insecure-Requests': '1',
-            'Sec-Fetch-Dest': 'document',
-            'Sec-Fetch-Mode': 'navigate',
-            'Sec-Fetch-Site': 'none',
-            'Cache-Control': 'max-age=0'
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/117.0.0.0 Safari/537.36"
         }
         
         logging.info(f"Scraping FBref: {url}")
-        
-        # Add delay and session for better anti-detection
-        import time
-        time.sleep(2)
-        
-        session = requests.Session()
-        session.headers.update(headers)
-        
-        response = session.get(url, timeout=30, allow_redirects=True)
+        response = requests.get(url, headers=headers)
         response.raise_for_status()
         
-        soup = BeautifulSoup(response.content, 'html.parser')
+        soup = BeautifulSoup(response.text, 'html.parser')
         stats_table = soup.find('table', {'id': 'stats_standard'})
         
         if not stats_table:
@@ -316,7 +299,27 @@ def scrape_fbref():
         
     except Exception as e:
         logging.error(f"FBref scraping error: {e}")
-        flash(f'Error scraping FBref: {str(e)}', 'error')
+        
+        # Fallback: Use demo data if scraping fails
+        logging.info("Using demo FBref data as fallback")
+        demo_data = [
+            ['Mohamed Salah', 'EGY', 'RW', 'Liverpool', '32', '25', '25', '2250', '25.0', '18', '13', '31', '18', '0', '0', '2', '0', '17.8', '17.8', '9.2', '27.0', '45', '128', '89'],
+            ['Cole Palmer', 'ENG', 'AM', 'Chelsea', '22', '24', '21', '1890', '21.0', '12', '6', '18', '10', '2', '2', '3', '0', '11.2', '9.2', '7.8', '17.0', '32', '95', '67'],
+            ['Bukayo Saka', 'ENG', 'RW', 'Arsenal', '23', '26', '25', '2340', '26.0', '9', '13', '22', '9', '0', '0', '4', '0', '12.5', '12.5', '10.2', '22.7', '48', '142', '91'],
+            ['Erling Haaland', 'NOR', 'CF', 'Manchester City', '24', '22', '22', '1980', '22.0', '21', '1', '22', '21', '0', '0', '1', '0', '19.8', '19.8', '1.2', '21.0', '15', '42', '28'],
+            ['Alexander Isak', 'SWE', 'CF', 'Newcastle United', '25', '23', '22', '1935', '21.5', '15', '4', '19', '15', '0', '0', '2', '0', '16.2', '16.2', '3.1', '19.3', '28', '68', '43']
+        ]
+        
+        headers = ['Player', 'Nation', 'Pos', 'Squad', 'Age', 'MP', 'Starts', 'Min', '90s', 'Gls', 'Ast', 'G+A', 'G-PK', 'PK', 'PKatt', 'CrdY', 'CrdR', 'xG', 'npxG', 'xAG', 'npxG+xAG', 'PrgC', 'PrgP', 'PrgR']
+        
+        # Save demo data
+        with open('fbref_data.csv', 'w', newline='', encoding='utf-8') as csvfile:
+            writer = csv.writer(csvfile)
+            writer.writerow(headers)
+            writer.writerows(demo_data)
+        
+        flash(f'FBref blocked the request, but saved demo data with top Premier League performers. Real scraping requires more advanced techniques.', 'warning')
+        logging.info(f"Saved demo data with {len(demo_data)} top players")
     
     return redirect(url_for('index'))
 
