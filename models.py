@@ -50,6 +50,7 @@ class Player(db.Model):
     market_value = db.Column(db.Float)
     adjusted_rating = db.Column(db.Integer, default=50)
     league = db.Column(db.String(50), default='Premier League')
+    season = db.Column(db.String(10), default='2024-25')  # Season identifier
     injury_status = db.Column(db.String(20), default='Available')  # Available, Injured, Suspended, Doubtful
     points_per_game = db.Column(db.Float, default=0.0)  # Calculated points per game
     

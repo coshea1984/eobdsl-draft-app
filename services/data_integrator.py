@@ -19,9 +19,9 @@ class DataIntegrator:
         })
     
     def get_fpl_official_data(self):
-        """Get official FPL data - most reliable source"""
+        """Get official FPL data - most reliable source for 2024-25 season"""
         try:
-            # Official FPL API endpoint
+            # Official FPL API endpoint - public, no key needed
             url = "https://fantasy.premierleague.com/api/bootstrap-static/"
             response = self.session.get(url, timeout=30)
             
@@ -34,38 +34,44 @@ class DataIntegrator:
                 for player in data['elements']:
                     team = teams.get(player['team'])
                     
-                    players.append({
-                        'fpl_id': player['id'],
-                        'name': f"{player['first_name']} {player['second_name']}",
-                        'position': self._convert_fpl_position(player['element_type']),
-                        'team_name': team['name'] if team else 'Unknown',
-                        'team_short': team['short_name'] if team else 'UNK',
-                        'fpl_price': player['now_cost'] / 10.0,  # FPL prices are in tenths
-                        'total_points': player['total_points'],
-                        'points_per_game': float(player['points_per_game']) if player['points_per_game'] else 0.0,
-                        'selected_by_percent': float(player['selected_by_percent']),
-                        'form': float(player['form']) if player['form'] else 0.0,
-                        'goals_scored': player['goals_scored'],
-                        'assists': player['assists'],
-                        'clean_sheets': player['clean_sheets'],
-                        'minutes': player['minutes'],
-                        'bonus_points': player['bonus'],
-                        'bps': player['bps'],
-                        'ict_index': float(player['ict_index']) if player['ict_index'] else 0.0,
-                        'saves': player.get('saves', 0),
-                        'goals_conceded': player.get('goals_conceded', 0),
-                        'yellow_cards': player.get('yellow_cards', 0),
-                        'red_cards': player.get('red_cards', 0),
-                        'transfers_in': player.get('transfers_in', 0),
-                        'transfers_out': player.get('transfers_out', 0),
-                        'team_strength': team.get('strength', 3) if team else 3
-                    })
+                    # Only include players who are available (status = 'a')
+                    if player.get('status') == 'a':
+                        players.append({
+                            'fpl_id': player['id'],
+                            'name': f"{player['first_name']} {player['second_name']}",
+                            'position': self._convert_fpl_position(player['element_type']),
+                            'team_name': team['name'] if team else 'Unknown',
+                            'team_short': team['short_name'] if team else 'UNK',
+                            'fpl_price': player['now_cost'] / 10.0,  # FPL prices are in tenths
+                            'total_points': player['total_points'],
+                            'points_per_game': float(player['points_per_game']) if player['points_per_game'] else 0.0,
+                            'selected_by_percent': float(player['selected_by_percent']),
+                            'form': float(player['form']) if player['form'] else 0.0,
+                            'goals_scored': player['goals_scored'],
+                            'assists': player['assists'],
+                            'clean_sheets': player['clean_sheets'],
+                            'minutes': player['minutes'],
+                            'bonus_points': player['bonus'],
+                            'bps': player['bps'],
+                            'ict_index': float(player['ict_index']) if player['ict_index'] else 0.0,
+                            'saves': player.get('saves', 0),
+                            'goals_conceded': player.get('goals_conceded', 0),
+                            'yellow_cards': player.get('yellow_cards', 0),
+                            'red_cards': player.get('red_cards', 0),
+                            'transfers_in': player.get('transfers_in', 0),
+                            'transfers_out': player.get('transfers_out', 0),
+                            'injury_status': player.get('news', ''),
+                            'team_strength': team.get('strength', 3) if team else 3,
+                            'season': '2024-25'
+                        })
                 
-                logging.info(f"Successfully fetched {len(players)} players from FPL API")
+                logging.info(f"Successfully fetched {len(players)} active players from FPL API for 2024-25 season")
                 return {
                     'players': players,
                     'teams': list(teams.values()),
-                    'source': 'FPL_Official'
+                    'source': 'FPL_Official',
+                    'season': '2024-25',
+                    'updated': datetime.now().isoformat()
                 }
             else:
                 logging.error(f"FPL API error: {response.status_code}")
@@ -73,6 +79,44 @@ class DataIntegrator:
                 
         except Exception as e:
             logging.error(f"Error fetching FPL data: {e}")
+            return None
+    
+    def _convert_fpl_position(self, element_type):
+        """Convert FPL position ID to our position format"""
+        position_map = {
+            1: 'GK',   # Goalkeeper
+            2: 'DEF',  # Defender
+            3: 'MID',  # Midfielder
+            4: 'FWD'   # Forward
+        }
+        return position_map.get(element_type, 'MID')
+    
+    def get_player_detailed_stats(self, player_id):
+        """Get detailed stats for a specific player"""
+        try:
+            url = f"https://fantasy.premierleague.com/api/element-summary/{player_id}/"
+            response = self.session.get(url, timeout=10)
+            
+            if response.status_code == 200:
+                return response.json()
+            return None
+            
+        except Exception as e:
+            logging.error(f"Error fetching player {player_id} details: {e}")
+            return None
+    
+    def get_current_fixtures(self):
+        """Get current gameweek fixtures"""
+        try:
+            url = "https://fantasy.premierleague.com/api/fixtures/"
+            response = self.session.get(url, timeout=10)
+            
+            if response.status_code == 200:
+                return response.json()
+            return None
+            
+        except Exception as e:
+            logging.error(f"Error fetching fixtures: {e}")
             return None
     
     def get_fbref_defensive_stats(self):

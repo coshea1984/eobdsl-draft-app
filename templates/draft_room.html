@@ -391,8 +391,8 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // Auto-refresh every 2 seconds to show AI picks with notifications
-    let lastPickCount = document.querySelectorAll('.pick-row').length;
+    // Auto-refresh every 3 seconds to show AI picks with notifications
+    let lastPickCount = document.querySelectorAll('.pick-row, .recent-pick').length;
     
     setInterval(() => {
         if (document.hidden) return; // Don't refresh if tab is hidden
@@ -402,8 +402,8 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(html => {
                 const parser = new DOMParser();
                 const newDoc = parser.parseFromString(html, 'text/html');
-                const currentPicks = document.querySelectorAll('.pick-row').length;
-                const newPicks = newDoc.querySelectorAll('.pick-row').length;
+                const currentPicks = document.querySelectorAll('.pick-row, .recent-pick').length;
+                const newPicks = newDoc.querySelectorAll('.pick-row, .recent-pick').length;
                 
                 if (newPicks > currentPicks) {
                     // Get the latest pick details
