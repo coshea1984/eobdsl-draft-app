@@ -139,16 +139,13 @@ class AIManager:
             if player.injury_status != 'Available':
                 score *= (1 - risk_tolerance)
             
-            # Form bonus
-            if hasattr(player, 'form') and player.form:
-                wins = player.form.count('W')
-                score += wins * 2
+            # Form bonus (using FPL form rating)
+            if hasattr(player, 'form') and player.form and player.form > 0:
+                score += player.form * 2
             
-            # Age preference (prime years 23-29)
-            if 23 <= player.age <= 29:
-                score *= 1.1
-            elif player.age > 32:
-                score *= 0.9
+            # Defensive points bonus for 2025/26 rules
+            if hasattr(player, 'potential_defensive_points') and player.potential_defensive_points:
+                score += player.potential_defensive_points
             
             if score > best_score:
                 best_score = score

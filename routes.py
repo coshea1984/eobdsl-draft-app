@@ -304,13 +304,14 @@ def api_players():
             'id': player.id,
             'name': player.name,
             'position': player.position,
-            'team': player.team.name if player.team else '',
-            'fpl_price': player.fpl_price,
-            'total_points': player.total_points,
-            'points_per_game': player.points_per_game,
-            'form': player.form,
-            'selected_by_percent': player.selected_by_percent,
-            'defensive_points': player.potential_defensive_points
+            'team': player.team.name if player.team else 'Unknown',
+            'fpl_price': player.fpl_price or 0.0,
+            'total_points': player.total_points or 0,
+            'points_per_game': getattr(player, 'points_per_game', 0.0),
+            'form': player.form or 0.0,
+            'selected_by_percent': player.selected_by_percent or 0.0,
+            'defensive_points': player.potential_defensive_points or 0,
+            'injury_status': getattr(player, 'injury_status', 'Available')  # Add missing attribute
         })
     
     return jsonify(players_data)
@@ -336,7 +337,7 @@ def room_status(room_id):
                 'participant_name': pick.participant.name,
                 'player_name': pick.player.name,
                 'player_position': pick.player.position,
-                'player_team': pick.player.team,
+                'player_team': pick.player.team.name if pick.player.team else 'Unknown',
                 'pick_number': pick.pick_number
             } for pick in picks]
         })
