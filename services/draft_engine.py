@@ -74,22 +74,24 @@ class DraftEngine:
             if current_participant.is_bot:
                 import threading
                 import time
+                from app import app
                 
                 def delayed_ai_pick():
-                    time.sleep(2)  # 2-second delay for realistic pacing
-                    self.make_ai_pick(room_id, current_participant)
-                    
-                    # Continue processing if next turn is also AI
-                    next_turn = self.get_current_turn(room_id)
-                    if next_turn:
-                        next_participant = DraftParticipant.query.filter_by(
-                            room_id=room_id,
-                            draft_position=next_turn
-                        ).first()
+                    with app.app_context():  # Fix Flask context issue
+                        time.sleep(2)  # 2-second delay for realistic pacing
+                        self.make_ai_pick(room_id, current_participant)
                         
-                        if next_participant and next_participant.is_bot:
-                            # Process next AI pick with delay
-                            self.process_turn(room_id)
+                        # Continue processing if next turn is also AI
+                        next_turn = self.get_current_turn(room_id)
+                        if next_turn:
+                            next_participant = DraftParticipant.query.filter_by(
+                                room_id=room_id,
+                                draft_position=next_turn
+                            ).first()
+                            
+                            if next_participant and next_participant.is_bot:
+                                # Process next AI pick with delay
+                                self.process_turn(room_id)
                 
                 # Start AI pick in background thread
                 thread = threading.Thread(target=delayed_ai_pick)
