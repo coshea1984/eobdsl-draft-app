@@ -137,4 +137,20 @@ Preferred communication style: Simple, everyday language.
 - **Draft Integration**: Players can be picked directly from profile modal with visual feedback and animations
 - **SWOS Styling**: Profile modal uses authentic retro styling with gradients, shadows, and Championship Manager aesthetics
 
+## Player Profile Modal Implementation (July 30, 2025)
+- **Interactive Player Profiles**: Click any player to view detailed profile modal with comprehensive statistics
+- **Three-Tab Interface**: Stats, Performance, and Value tabs similar to Championship Manager player screens
+- **API Integration**: Added `/api/player/<id>` endpoint for real-time player data fetching
+- **Comprehensive Data Display**: Shows FPL price, xG/xA, form ratings, injury history, European comparisons
+- **Draft Integration**: Players can be picked directly from profile modal with visual feedback and animations
+- **SWOS Styling**: Profile modal uses authentic retro styling with gradients, shadows, and Championship Manager aesthetics
+
+## DraftFantasyFootball.co.uk Integration (July 30, 2025)
+- **Web Scraper Creation**: Built fetch_draftfantasy_rules.py script to extract official scoring rules
+- **Scoring Rules Database**: Successfully scraped 17 scoring categories including goals, assists, clean sheets, cards, and bonus points
+- **Projected Points Calculator**: Integrated real DraftFantasyFootball scoring system for accurate point projections
+- **Position-Based Scoring**: Different point values for goals based on player position (Forward: 4, Midfielder: 5, Defender: 6)
+- **Advanced Analytics**: Player profiles now show projected total points and points-per-game based on actual DFF rules
+- **JSON Storage**: Scoring rules stored in draftfantasy_rules.json for easy updates and maintenance
+
 The application combines nostalgic gaming aesthetics with modern web technologies to create an engaging fantasy football draft experience, supporting both human players and sophisticated AI opponents in a real-time multiplayer environment.

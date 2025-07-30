@@ -130,10 +130,10 @@ def draft_room(room_id):
     if drafted_player_ids:
         available_players = Player.query.filter(
             ~Player.id.in_(drafted_player_ids)
-        ).order_by(Player.price.desc()).limit(50).all()
+        ).order_by(Player.fpl_price.desc()).limit(50).all()
     else:
         # No picks yet, show top players by FPL value
-        available_players = Player.query.order_by(Player.price.desc()).limit(50).all()
+        available_players = Player.query.order_by(Player.fpl_price.desc()).limit(50).all()
     
     return render_template('draft_room.html', 
                          room=room, 
@@ -158,11 +158,38 @@ def start_draft(room_id):
         logging.error(f"Error starting draft: {e}")
         return jsonify({'success': False, 'error': str(e)})
 
+# Player API endpoint - consolidated into single route below
+
 @app.route('/api/player/<int:player_id>')
-def get_player_data(player_id):
+def get_player_profile_data(player_id):
     """Get detailed player data for profile modal"""
     try:
+        from fetch_draftfantasy_rules import load_scoring_rules, calculate_projected_points
+        
         player = Player.query.get_or_404(player_id)
+        
+        # Load scoring rules for point calculation
+        scoring_rules = load_scoring_rules()
+        
+        # Prepare player stats for point calculation
+        player_stats = {
+            'position': player.position,
+            'goals_scored': getattr(player, 'goals_scored', 0),
+            'assists': getattr(player, 'assists', 0),
+            'clean_sheets': getattr(player, 'clean_sheets', 0),
+            'yellow_cards': getattr(player, 'yellow_cards', 0),
+            'red_cards': getattr(player, 'red_cards', 0),
+            'appearances': getattr(player, 'appearances', 0),
+            'minutes': getattr(player, 'minutes', 0),
+            'bonus': getattr(player, 'bonus', 0),
+            'saves': getattr(player, 'saves', 0),
+            'penalty_saves': getattr(player, 'penalty_saves', 0),
+            'own_goals': getattr(player, 'own_goals', 0),
+            'penalty_misses': getattr(player, 'penalty_misses', 0),
+        }
+        
+        # Calculate projected points
+        projected_points = calculate_projected_points(player_stats, scoring_rules)
         
         # Convert player to dictionary with all available data
         player_data = {
@@ -200,18 +227,22 @@ def get_player_data(player_id):
             'dreamteam_count': getattr(player, 'dreamteam_count', 0),
             
             # Value data
-            'price': getattr(player, 'price', 0),
+            'price': getattr(player, 'fpl_price', 0),
             'market_value': getattr(player, 'market_value', None),
             'cost_change_start': getattr(player, 'cost_change_start', None),
             'transfers_in_event': getattr(player, 'transfers_in_event', 0),
             'transfers_out_event': getattr(player, 'transfers_out_event', 0),
-            'status': getattr(player, 'status', 'Available'),
+            'status': getattr(player, 'injury_status', 'Available'),
             
             # European comparison (if available)
             'european_league': getattr(player, 'european_league', None),
             'european_performance': getattr(player, 'european_performance', None),
             'epl_equivalent_points': getattr(player, 'epl_equivalent_points', None),
             'league_coefficient': getattr(player, 'league_coefficient', None),
+            
+            # Projected points calculation
+            'projected_points': projected_points,
+            'projected_ppg': round(projected_points / max(player_stats['appearances'], 1), 2),
         }
         
         return jsonify(player_data)

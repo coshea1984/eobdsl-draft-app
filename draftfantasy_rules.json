@@ -1,0 +1,19 @@
+{
+  "goal_forward": 4,
+  "goal_midfielder": 5,
+  "goal_defender": 6,
+  "goal_goalkeeper": 6,
+  "assist": 3,
+  "clean_sheet_defender": 4,
+  "clean_sheet_goalkeeper": 4,
+  "clean_sheet_midfielder": 1,
+  "yellow_card": -1,
+  "red_card": -3,
+  "own_goal": -2,
+  "penalty_miss": -2,
+  "penalty_save": 5,
+  "saves_general": 1,
+  "minutes_played_0_59": 1,
+  "minutes_played_60_plus": 2,
+  "bonus_points": 1
+}

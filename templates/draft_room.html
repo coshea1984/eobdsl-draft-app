@@ -191,11 +191,11 @@
             <!-- SWOS-Style Available Players -->
             <div class="swos-players-container" style="max-height: 500px; overflow-y: auto;">
                 {% for player in available_players %}
-                <div class="swos-player-btn" data-position="{{ player.position }}" data-league="{{ player.league or 'Premier League' }}" data-fpl-value="{{ player.price or 0 }}" onclick="showPlayerProfile({{ player.id }})">
+                <div class="swos-player-btn" data-position="{{ player.position }}" data-league="{{ player.league or 'Premier League' }}" data-fpl-value="{{ player.fpl_price or 0 }}" onclick="showPlayerProfile({{ player.id }})">
                     <div class="swos-player-info">
                         <div class="swos-player-name">{{ player.name }}</div>
                         <div class="swos-player-team">{{ player.team.name if player.team else 'Unknown Team' }}</div>
-                        <div class="swos-player-stats">£{{ "%.1f" | format(player.price or 0) }}M | {{ player.total_points or 0 }} pts</div>
+                        <div class="swos-player-stats">£{{ "%.1f" | format(player.fpl_price or 0) }}M | {{ player.total_points or 0 }} pts</div>
                     </div>
                     <div class="swos-position pos-{{ player.position.lower() }}">{{ player.position }}</div>
                     <button class="swos-pick-btn player-pick-btn" 
@@ -312,6 +312,14 @@
                                     <div class="stat-row"><span>Goals/£M:</span> <span id="profile-goals-value">-</span></div>
                                     <div class="stat-row"><span>Status:</span> <span id="profile-status">Available</span></div>
                                     <div class="stat-row"><span>Ownership:</span> <span id="profile-ownership">-</span></div>
+                                </div>
+                                
+                                <div class="stat-group">
+                                    <h4>Projected Points</h4>
+                                    <div class="stat-row"><span>Total Projected:</span> <span id="profile-projected-points">-</span></div>
+                                    <div class="stat-row"><span>Points/Game:</span> <span id="profile-projected-ppg">-</span></div>
+                                    <div class="stat-row"><span>DFF Scoring:</span> <span id="profile-scoring-system">Based on Rules</span></div>
+                                    <div class="stat-row"><span>Recommendation:</span> <span id="profile-recommendation">-</span></div>
                                 </div>
                                 
                                 <div class="stat-group">
@@ -635,6 +643,20 @@ function populatePlayerProfile(player) {
     
     document.getElementById('profile-status').textContent = player.status || 'Available';
     document.getElementById('profile-ownership').textContent = player.selected_by_percent ? player.selected_by_percent + '%' : '-';
+    
+    // Projected points calculation
+    document.getElementById('profile-projected-points').textContent = player.projected_points ? player.projected_points + ' pts' : '-';
+    document.getElementById('profile-projected-ppg').textContent = player.projected_ppg ? player.projected_ppg + ' ppg' : '-';
+    
+    // Recommendation based on projected points
+    let recommendation = '-';
+    if (player.projected_points) {
+        if (player.projected_points > 150) recommendation = 'Excellent Pick';
+        else if (player.projected_points > 100) recommendation = 'Good Value';
+        else if (player.projected_points > 50) recommendation = 'Decent Option';
+        else recommendation = 'Risky Pick';
+    }
+    document.getElementById('profile-recommendation').textContent = recommendation;
     
     // European comparison (if available)
     document.getElementById('profile-eu-league').textContent = player.european_league || '-';
