@@ -185,17 +185,44 @@
     </div>
 </div>
 
-<!-- Draft Room Controls -->
-<div class="footer-buttons">
-    <div>
-        <a href="{{ url_for('draft_lobby') }}" class="cm-button">Back to Lobby</a>
-        <button onclick="window.location.reload()" class="cm-button refresh-btn">Refresh</button>
-    </div>
-    <div>
-        <button onclick="toggleAutoRefresh()" id="auto-refresh-btn" class="cm-button">Auto-Refresh: ON</button>
-        {% if current_participant %}
-        <a href="{{ url_for('team_analysis', room_id=room.id, participant_id=current_participant.id) }}" class="cm-button">My Team</a>
-        {% endif %}
+<!-- Enhanced Draft Room Controls -->
+<div class="draft-controls-panel">
+    <div class="controls-container">
+        
+        <!-- Left Controls -->
+        <div class="control-group">
+            <a href="{{ url_for('draft_lobby') }}" class="cm-control-btn back-btn">
+                <span class="btn-icon">🏠</span>
+                <span class="btn-text">Back to Lobby</span>
+            </a>
+            <button onclick="window.location.reload()" class="cm-control-btn refresh-btn">
+                <span class="btn-icon">🔄</span>
+                <span class="btn-text">Refresh</span>
+            </button>
+        </div>
+        
+        <!-- Center Status -->
+        <div class="status-display">
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span class="status-text">DRAFT ACTIVE</span>
+            </div>
+        </div>
+        
+        <!-- Right Controls -->
+        <div class="control-group">
+            <button onclick="toggleAutoRefresh()" id="auto-refresh-btn" class="cm-control-btn auto-refresh-btn active">
+                <span class="btn-icon">⚡</span>
+                <span class="btn-text">Auto-Refresh: ON</span>
+            </button>
+            {% if current_participant %}
+            <a href="{{ url_for('team_analysis', room_id=room.id, participant_id=current_participant.id) }}" class="cm-control-btn team-btn">
+                <span class="btn-icon">⚽</span>
+                <span class="btn-text">My Team</span>
+            </a>
+            {% endif %}
+        </div>
+        
     </div>
 </div>
 
@@ -234,7 +261,15 @@ let autoRefreshEnabled = true;
 function toggleAutoRefresh() {
     autoRefreshEnabled = !autoRefreshEnabled;
     const btn = document.getElementById('auto-refresh-btn');
-    btn.textContent = 'Auto-Refresh: ' + (autoRefreshEnabled ? 'ON' : 'OFF');
+    const btnText = btn.querySelector('.btn-text');
+    
+    btnText.textContent = 'Auto-Refresh: ' + (autoRefreshEnabled ? 'ON' : 'OFF');
+    
+    if (autoRefreshEnabled) {
+        btn.classList.add('active');
+    } else {
+        btn.classList.remove('active');
+    }
     
     if (window.draftManager) {
         if (autoRefreshEnabled) {
@@ -285,10 +320,130 @@ document.addEventListener('DOMContentLoaded', function() {
     min-height: 600px;
 }
 
+/* Enhanced Draft Controls Styling */
+.draft-controls-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(135deg, #1a365d 0%, #2c5aa0 50%, #1e3f73 100%);
+    border-bottom: 3px solid #8b9dc3;
+    z-index: 100;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.controls-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.control-group {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.cm-control-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(180deg, #f0f0f0 0%, #d4d4d4 100%);
+    border: 2px outset #d4d4d4;
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: bold;
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 4px;
+    text-decoration: none;
+    color: #000;
+    transition: all 0.2s ease;
+    min-width: 100px;
+    justify-content: center;
+}
+
+.cm-control-btn:hover {
+    background: linear-gradient(180deg, #e0e0e0 0%, #c4c4c4 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.cm-control-btn.active {
+    background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+    color: white;
+    border-color: #10b981;
+}
+
+.cm-control-btn.back-btn:hover {
+    background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+    color: white;
+}
+
+.cm-control-btn.team-btn:hover {
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+}
+
+.status-display {
+    text-align: center;
+}
+
+.status-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid #4a5568;
+    border-radius: 20px;
+    padding: 6px 16px;
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background: #10b981;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+.btn-icon {
+    font-size: 14px;
+}
+
+.btn-text {
+    font-size: 10px;
+}
+
+/* Adjust main content to account for fixed header */
+body {
+    padding-top: 60px;
+}
+
 @media (max-width: 1200px) {
     .draft-board {
         grid-template-columns: 1fr;
         gap: 10px;
+    }
+    
+    .controls-container {
+        flex-direction: column;
+        gap: 10px;
+        padding: 8px 15px;
+    }
+    
+    .control-group {
+        justify-content: center;
+    }
+    
+    body {
+        padding-top: 120px;
     }
 }
 </style>
