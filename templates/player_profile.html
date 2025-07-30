@@ -335,13 +335,13 @@
                 <h3>Draft Value</h3>
                 <div class="stat-row">
                     <span class="stat-label">Value Rating</span>
-                    <span class="stat-value {% if (player.points_per_game or 0) / max((player.fpl_price or 4.5), 4.5) > 1.0 %}good{% elif (player.points_per_game or 0) / max((player.fpl_price or 4.5), 4.5) > 0.7 %}average{% else %}poor{% endif %}">
-                        {{ "%.2f"|format((player.points_per_game or 0) / max((player.fpl_price or 4.5), 4.5)) }}
+                    <span class="stat-value {% set price = player.fpl_price or 4.5 %}{% set value_ratio = (player.points_per_game or 0) / price %}{% if value_ratio > 1.0 %}good{% elif value_ratio > 0.7 %}average{% else %}poor{% endif %}">
+                        {{ "%.2f"|format((player.points_per_game or 0) / (player.fpl_price or 4.5)) }}
                     </span>
                 </div>
                 <div class="stat-row">
                     <span class="stat-label">Points/£M</span>
-                    <span class="stat-value">{{ "%.1f"|format((player.total_points or 0) / max((player.fpl_price or 4.5), 4.5)) }}</span>
+                    <span class="stat-value">{{ "%.1f"|format((player.total_points or 0) / (player.fpl_price or 4.5)) }}</span>
                 </div>
             </div>
         </div>
@@ -358,7 +358,7 @@
                 </div>
                 <div class="stat-row">
                     <span class="stat-label">Projected PPG</span>
-                    <span class="stat-value">{{ "%.1f"|format((projected_points or 0) / max((player.starts or 1), 1)) }}</span>
+                    <span class="stat-value">{{ "%.1f"|format((projected_points or 0) / ((player.starts or 1) if (player.starts or 1) > 0 else 1)) }}</span>
                 </div>
                 <div class="stat-row">
                     <span class="stat-label">Bonus Points</span>

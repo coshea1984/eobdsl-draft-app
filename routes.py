@@ -195,28 +195,30 @@ def resume_draft(room_id):
 def player_profile(player_id):
     """Display full Championship Manager style player profile"""
     try:
-        from fetch_draftfantasy_rules import load_scoring_rules, calculate_projected_points
-        
         player = Player.query.get_or_404(player_id)
         
-        # Load scoring rules for point calculation
-        scoring_rules = load_scoring_rules()
-        
-        # Prepare player stats for point calculation
-        player_stats = {
-            'position': player.position,
-            'goals_scored': getattr(player, 'goals_scored', 0),
-            'assists': getattr(player, 'assists', 0),
-            'clean_sheets': getattr(player, 'clean_sheets', 0),
-            'yellow_cards': getattr(player, 'yellow_cards', 0),
-            'red_cards': getattr(player, 'red_cards', 0),
-            'appearances': getattr(player, 'appearances', 0),
-            'minutes': getattr(player, 'minutes', 0),
-            'bonus': getattr(player, 'bonus', 0),
-        }
-        
-        # Calculate projected points
-        projected_points = calculate_projected_points(player_stats, scoring_rules)
+        # Calculate projected points safely
+        projected_points = 0
+        try:
+            from fetch_draftfantasy_rules import load_scoring_rules, calculate_projected_points
+            scoring_rules = load_scoring_rules()
+            
+            player_stats = {
+                'position': player.position,
+                'goals_scored': getattr(player, 'goals_scored', 0),
+                'assists': getattr(player, 'assists', 0),
+                'clean_sheets': getattr(player, 'clean_sheets', 0),
+                'yellow_cards': getattr(player, 'yellow_cards', 0),
+                'red_cards': getattr(player, 'red_cards', 0),
+                'appearances': getattr(player, 'starts', 0),
+                'minutes': getattr(player, 'minutes', 0),
+                'bonus': getattr(player, 'bonus', 0),
+            }
+            
+            projected_points = calculate_projected_points(player_stats, scoring_rules)
+        except Exception as proj_error:
+            logging.warning(f"Could not calculate projected points for player {player_id}: {proj_error}")
+            projected_points = getattr(player, 'total_points', 0)
         
         return render_template('player_profile.html', player=player, projected_points=projected_points)
         
