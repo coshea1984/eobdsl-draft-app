@@ -434,6 +434,29 @@ function toggleAutoRefresh() {
     }
 }
 
+// SWOS Arcade Sound Effect
+function playArcadeSound() {
+    try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+        oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.1);
+        
+        gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+        
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.1);
+    } catch (e) {
+        console.warn('Could not play arcade sound:', e);
+    }
+}
+
 // SWOS Draft Interface
 document.addEventListener('DOMContentLoaded', function() {
     
@@ -466,15 +489,31 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // Handle player pick buttons
+    // Handle player pick buttons with safer approach
     const pickButtons = document.querySelectorAll('.player-pick-btn');
+    console.log('Found pick buttons:', pickButtons.length);
+    
     if (pickButtons.length > 0) {
         pickButtons.forEach(button => {
-            button.addEventListener('click', function() {
-                // Play arcade sound
-                playArcadeSound();
-                const playerId = parseInt(this.dataset.playerId);
-                const roomId = parseInt({{ room.id }});
+            button.addEventListener('click', function(event) {
+                event.preventDefault();
+                event.stopPropagation();
+                
+                console.log('Pick button clicked!');
+                
+                // Play arcade sound safely
+                try {
+                    if (typeof playArcadeSound === 'function') {
+                        playArcadeSound();
+                    }
+                } catch (e) {
+                    console.warn('Could not play sound:', e);
+                }
+                
+                const playerId = this.dataset.playerId;
+                const roomId = {{ room.id }};
+                
+                console.log('Picking player:', playerId, 'in room:', roomId);
                 
                 // Disable button during request
                 this.disabled = true;
@@ -489,36 +528,39 @@ document.addEventListener('DOMContentLoaded', function() {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({
-                        room_id: roomId,
-                        player_id: playerId
+                        room_id: parseInt(roomId),
+                        player_id: parseInt(playerId)
                     })
                 })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    // Show success state
-                    this.textContent = 'PICKED!';
-                    this.style.background = 'linear-gradient(135deg, #22c55e 0%, #16a34a 50%, #15803d 100%)';
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Pick response:', data);
                     
-                    // Remove player from available list
-                    this.closest('.swos-player-btn').style.animation = 'fadeOut 0.5s ease';
-                    
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 1000);
-                } else {
-                    alert('Error: ' + (data.error || 'Failed to make pick'));
+                    if (data.success) {
+                        // Show success state
+                        this.textContent = 'PICKED!';
+                        this.style.background = 'linear-gradient(135deg, #22c55e 0%, #16a34a 50%, #15803d 100%)';
+                        
+                        // Remove player from available list
+                        this.closest('.swos-player-btn').style.animation = 'fadeOut 0.5s ease';
+                        
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 1000);
+                    } else {
+                        alert('Error: ' + (data.error || 'Failed to make pick'));
+                        this.disabled = false;
+                        this.textContent = 'PICK';
+                        this.style.background = '';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error making pick:', error);
+                    alert('Network error making pick');
                     this.disabled = false;
                     this.textContent = 'PICK';
                     this.style.background = '';
-                }
-            })
-            .catch(error => {
-                console.error('Error making pick:', error);
-                alert('Network error making pick');
-                this.disabled = false;
-                this.textContent = 'PICK';
-                this.style.background = '';
+                });
             });
         });
     }
