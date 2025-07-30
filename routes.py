@@ -158,6 +158,68 @@ def start_draft(room_id):
         logging.error(f"Error starting draft: {e}")
         return jsonify({'success': False, 'error': str(e)})
 
+@app.route('/api/player/<int:player_id>')
+def get_player_data(player_id):
+    """Get detailed player data for profile modal"""
+    try:
+        player = Player.query.get_or_404(player_id)
+        
+        # Convert player to dictionary with all available data
+        player_data = {
+            'id': player.id,
+            'name': player.name,
+            'position': player.position,
+            'team': {'name': player.team.name if player.team else 'Unknown Team'},
+            'age': getattr(player, 'age', None),
+            'nationality': getattr(player, 'nationality', None),
+            'league': getattr(player, 'league', 'Premier League'),
+            
+            # Season stats
+            'goals_scored': getattr(player, 'goals_scored', 0),
+            'assists': getattr(player, 'assists', 0),
+            'total_points': getattr(player, 'total_points', 0),
+            'minutes': getattr(player, 'minutes', 0),
+            'starts': getattr(player, 'starts', 0),
+            'appearances': getattr(player, 'appearances', 0),
+            'clean_sheets': getattr(player, 'clean_sheets', 0),
+            
+            # Advanced stats
+            'expected_goals': getattr(player, 'expected_goals', None),
+            'expected_assists': getattr(player, 'expected_assists', None),
+            'bonus': getattr(player, 'bonus', 0),
+            'yellow_cards': getattr(player, 'yellow_cards', 0),
+            'red_cards': getattr(player, 'red_cards', 0),
+            
+            # Performance metrics
+            'form': getattr(player, 'form', None),
+            'ict_index': getattr(player, 'ict_index', None),
+            'influence': getattr(player, 'influence', None),
+            'creativity': getattr(player, 'creativity', None),
+            'threat': getattr(player, 'threat', None),
+            'selected_by_percent': getattr(player, 'selected_by_percent', None),
+            'dreamteam_count': getattr(player, 'dreamteam_count', 0),
+            
+            # Value data
+            'price': getattr(player, 'price', 0),
+            'market_value': getattr(player, 'market_value', None),
+            'cost_change_start': getattr(player, 'cost_change_start', None),
+            'transfers_in_event': getattr(player, 'transfers_in_event', 0),
+            'transfers_out_event': getattr(player, 'transfers_out_event', 0),
+            'status': getattr(player, 'status', 'Available'),
+            
+            # European comparison (if available)
+            'european_league': getattr(player, 'european_league', None),
+            'european_performance': getattr(player, 'european_performance', None),
+            'epl_equivalent_points': getattr(player, 'epl_equivalent_points', None),
+            'league_coefficient': getattr(player, 'league_coefficient', None),
+        }
+        
+        return jsonify(player_data)
+        
+    except Exception as e:
+        logging.error(f"Error fetching player {player_id}: {e}")
+        return jsonify({'error': str(e)})
+
 @app.route('/make_pick', methods=['POST'])
 def make_pick():
     """Make a draft pick"""

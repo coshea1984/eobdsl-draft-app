@@ -191,7 +191,7 @@
             <!-- SWOS-Style Available Players -->
             <div class="swos-players-container" style="max-height: 500px; overflow-y: auto;">
                 {% for player in available_players %}
-                <div class="swos-player-btn" data-position="{{ player.position }}" data-league="{{ player.league or 'Premier League' }}" data-fpl-value="{{ player.price or 0 }}">
+                <div class="swos-player-btn" data-position="{{ player.position }}" data-league="{{ player.league or 'Premier League' }}" data-fpl-value="{{ player.price or 0 }}" onclick="showPlayerProfile({{ player.id }})">
                     <div class="swos-player-info">
                         <div class="swos-player-name">{{ player.name }}</div>
                         <div class="swos-player-team">{{ player.team.name if player.team else 'Unknown Team' }}</div>
@@ -200,6 +200,7 @@
                     <div class="swos-position pos-{{ player.position.lower() }}">{{ player.position }}</div>
                     <button class="swos-pick-btn player-pick-btn" 
                             data-player-id="{{ player.id }}"
+                            onclick="event.stopPropagation()"
                             {% if room.status != 'active' %}disabled{% endif %}>
                         PICK
                     </button>
@@ -217,6 +218,122 @@
                  padding: 20px; color: white; text-align: center; font-weight: bold; font-size: 16px; text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
                  box-shadow: 0 8px 32px rgba(0,0,0,0.5);">
                 <div id="ai-pick-text"></div>
+            </div>
+            
+            <!-- Player Profile Modal -->
+            <div id="player-profile-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+                 background: rgba(0,0,0,0.8); z-index: 2000; backdrop-filter: blur(3px);" onclick="closePlayerProfile()">
+                <div class="player-profile-container" onclick="event.stopPropagation()">
+                    <div class="player-profile-header">
+                        <div class="player-profile-name" id="profile-player-name">Player Name</div>
+                        <div class="player-profile-team" id="profile-player-team">Team Name</div>
+                        <button class="profile-close-btn" onclick="closePlayerProfile()">×</button>
+                    </div>
+                    
+                    <div class="player-profile-tabs">
+                        <button class="profile-tab active" data-tab="stats">Stats</button>
+                        <button class="profile-tab" data-tab="performance">Performance</button>
+                        <button class="profile-tab" data-tab="value">Value</button>
+                    </div>
+                    
+                    <div class="player-profile-content">
+                        <!-- Stats Tab -->
+                        <div id="stats-tab" class="profile-tab-content active">
+                            <div class="profile-stats-grid">
+                                <div class="stat-group">
+                                    <h4>Basic Info</h4>
+                                    <div class="stat-row"><span>Position:</span> <span id="profile-position">-</span></div>
+                                    <div class="stat-row"><span>Age:</span> <span id="profile-age">-</span></div>
+                                    <div class="stat-row"><span>Nationality:</span> <span id="profile-nationality">-</span></div>
+                                    <div class="stat-row"><span>League:</span> <span id="profile-league">-</span></div>
+                                </div>
+                                
+                                <div class="stat-group">
+                                    <h4>Season Stats</h4>
+                                    <div class="stat-row"><span>Goals:</span> <span id="profile-goals">-</span></div>
+                                    <div class="stat-row"><span>Assists:</span> <span id="profile-assists">-</span></div>
+                                    <div class="stat-row"><span>Total Points:</span> <span id="profile-total-points">-</span></div>
+                                    <div class="stat-row"><span>Minutes:</span> <span id="profile-minutes">-</span></div>
+                                </div>
+                                
+                                <div class="stat-group">
+                                    <h4>Advanced Stats</h4>
+                                    <div class="stat-row"><span>xG:</span> <span id="profile-xg">-</span></div>
+                                    <div class="stat-row"><span>xA:</span> <span id="profile-xa">-</span></div>
+                                    <div class="stat-row"><span>Bonus Points:</span> <span id="profile-bonus">-</span></div>
+                                    <div class="stat-row"><span>Yellow Cards:</span> <span id="profile-yellow-cards">-</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Performance Tab -->
+                        <div id="performance-tab" class="profile-tab-content">
+                            <div class="profile-stats-grid">
+                                <div class="stat-group">
+                                    <h4>Form & Fitness</h4>
+                                    <div class="stat-row"><span>Form Rating:</span> <span id="profile-form">-</span></div>
+                                    <div class="stat-row"><span>ICT Index:</span> <span id="profile-ict">-</span></div>
+                                    <div class="stat-row"><span>Influence:</span> <span id="profile-influence">-</span></div>
+                                    <div class="stat-row"><span>Creativity:</span> <span id="profile-creativity">-</span></div>
+                                </div>
+                                
+                                <div class="stat-group">
+                                    <h4>Playing Time</h4>
+                                    <div class="stat-row"><span>Starts:</span> <span id="profile-starts">-</span></div>
+                                    <div class="stat-row"><span>Appearances:</span> <span id="profile-appearances">-</span></div>
+                                    <div class="stat-row"><span>Avg Minutes:</span> <span id="profile-avg-minutes">-</span></div>
+                                    <div class="stat-row"><span>Clean Sheets:</span> <span id="profile-clean-sheets">-</span></div>
+                                </div>
+                                
+                                <div class="stat-group">
+                                    <h4>Recent Form</h4>
+                                    <div class="stat-row"><span>Points/Game:</span> <span id="profile-ppg">-</span></div>
+                                    <div class="stat-row"><span>Selected By:</span> <span id="profile-selected">-</span></div>
+                                    <div class="stat-row"><span>Dreamteam Count:</span> <span id="profile-dreamteam">-</span></div>
+                                    <div class="stat-row"><span>Threat Rating:</span> <span id="profile-threat">-</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Value Tab -->
+                        <div id="value-tab" class="profile-tab-content">
+                            <div class="profile-stats-grid">
+                                <div class="stat-group">
+                                    <h4>Market Value</h4>
+                                    <div class="stat-row"><span>FPL Price:</span> <span id="profile-fpl-price">-</span></div>
+                                    <div class="stat-row"><span>Market Value:</span> <span id="profile-market-value">-</span></div>
+                                    <div class="stat-row"><span>Value Change:</span> <span id="profile-value-change">-</span></div>
+                                    <div class="stat-row"><span>Transfers In:</span> <span id="profile-transfers-in">-</span></div>
+                                </div>
+                                
+                                <div class="stat-group">
+                                    <h4>Value Analysis</h4>
+                                    <div class="stat-row"><span>Points/£M:</span> <span id="profile-value-ratio">-</span></div>
+                                    <div class="stat-row"><span>Goals/£M:</span> <span id="profile-goals-value">-</span></div>
+                                    <div class="stat-row"><span>Status:</span> <span id="profile-status">Available</span></div>
+                                    <div class="stat-row"><span>Ownership:</span> <span id="profile-ownership">-</span></div>
+                                </div>
+                                
+                                <div class="stat-group">
+                                    <h4>European Comparison</h4>
+                                    <div class="stat-row"><span>EU League:</span> <span id="profile-eu-league">-</span></div>
+                                    <div class="stat-row"><span>EU Performance:</span> <span id="profile-eu-performance">-</span></div>
+                                    <div class="stat-row"><span>EPL Equivalent:</span> <span id="profile-epl-equivalent">-</span></div>
+                                    <div class="stat-row"><span>League Coefficient:</span> <span id="profile-coefficient">-</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="player-profile-actions">
+                        <button class="profile-action-btn pick-btn" id="profile-pick-btn" onclick="pickPlayerFromProfile()">
+                            PICK PLAYER
+                        </button>
+                        <button class="profile-action-btn close-btn" onclick="closePlayerProfile()">
+                            CLOSE
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -427,6 +544,189 @@ function sortPlayersByFPLValue() {
         playerContainer.appendChild(player);
     });
 }
+
+// Player Profile Modal Functions
+let currentProfilePlayerId = null;
+
+function showPlayerProfile(playerId) {
+    currentProfilePlayerId = playerId;
+    
+    fetch(`/api/player/${playerId}`)
+        .then(response => response.json())
+        .then(player => {
+            if (player.error) {
+                alert('Error loading player data: ' + player.error);
+                return;
+            }
+            
+            // Populate player profile modal
+            populatePlayerProfile(player);
+            
+            // Show modal with animation
+            const modal = document.getElementById('player-profile-modal');
+            modal.style.display = 'block';
+            setTimeout(() => {
+                modal.style.opacity = '1';
+            }, 10);
+            
+            // Play arcade sound
+            playArcadeSound();
+        })
+        .catch(error => {
+            console.error('Error fetching player data:', error);
+            alert('Failed to load player profile');
+        });
+}
+
+function populatePlayerProfile(player) {
+    // Header info
+    document.getElementById('profile-player-name').textContent = player.name || 'Unknown Player';
+    document.getElementById('profile-player-team').textContent = (player.team?.name || 'Unknown Team');
+    
+    // Basic Info
+    document.getElementById('profile-position').textContent = player.position || '-';
+    document.getElementById('profile-age').textContent = player.age || '-';
+    document.getElementById('profile-nationality').textContent = player.nationality || '-';
+    document.getElementById('profile-league').textContent = player.league || 'Premier League';
+    
+    // Season Stats
+    document.getElementById('profile-goals').textContent = player.goals_scored || '0';
+    document.getElementById('profile-assists').textContent = player.assists || '0';
+    document.getElementById('profile-total-points').textContent = player.total_points || '0';
+    document.getElementById('profile-minutes').textContent = player.minutes || '0';
+    
+    // Advanced Stats
+    document.getElementById('profile-xg').textContent = player.expected_goals ? player.expected_goals.toFixed(2) : '-';
+    document.getElementById('profile-xa').textContent = player.expected_assists ? player.expected_assists.toFixed(2) : '-';
+    document.getElementById('profile-bonus').textContent = player.bonus || '0';
+    document.getElementById('profile-yellow-cards').textContent = player.yellow_cards || '0';
+    
+    // Performance Tab
+    document.getElementById('profile-form').textContent = player.form || '-';
+    document.getElementById('profile-ict').textContent = player.ict_index || '-';
+    document.getElementById('profile-influence').textContent = player.influence || '-';
+    document.getElementById('profile-creativity').textContent = player.creativity || '-';
+    
+    document.getElementById('profile-starts').textContent = player.starts || '0';
+    document.getElementById('profile-appearances').textContent = player.appearances || '0';
+    document.getElementById('profile-avg-minutes').textContent = player.minutes && player.appearances ? 
+        Math.round(player.minutes / player.appearances) + ' min' : '-';
+    document.getElementById('profile-clean-sheets').textContent = player.clean_sheets || '0';
+    
+    document.getElementById('profile-ppg').textContent = player.total_points && player.appearances ? 
+        (player.total_points / player.appearances).toFixed(1) : '-';
+    document.getElementById('profile-selected').textContent = player.selected_by_percent ? player.selected_by_percent + '%' : '-';
+    document.getElementById('profile-dreamteam').textContent = player.dreamteam_count || '0';
+    document.getElementById('profile-threat').textContent = player.threat || '-';
+    
+    // Value Tab
+    document.getElementById('profile-fpl-price').textContent = player.price ? '£' + player.price + 'M' : '-';
+    document.getElementById('profile-market-value').textContent = player.market_value ? '£' + player.market_value + 'M' : '-';
+    document.getElementById('profile-value-change').textContent = player.cost_change_start ? 
+        (player.cost_change_start > 0 ? '+' : '') + '£' + (player.cost_change_start / 10).toFixed(1) + 'M' : '-';
+    document.getElementById('profile-transfers-in').textContent = player.transfers_in_event || '0';
+    
+    // Value analysis
+    const valueRatio = (player.total_points && player.price) ? (player.total_points / player.price).toFixed(1) : '-';
+    document.getElementById('profile-value-ratio').textContent = valueRatio !== '-' ? valueRatio + ' pts/£M' : '-';
+    
+    const goalsValue = (player.goals_scored && player.price) ? (player.goals_scored / player.price).toFixed(2) : '-';
+    document.getElementById('profile-goals-value').textContent = goalsValue !== '-' ? goalsValue + ' goals/£M' : '-';
+    
+    document.getElementById('profile-status').textContent = player.status || 'Available';
+    document.getElementById('profile-ownership').textContent = player.selected_by_percent ? player.selected_by_percent + '%' : '-';
+    
+    // European comparison (if available)
+    document.getElementById('profile-eu-league').textContent = player.european_league || '-';
+    document.getElementById('profile-eu-performance').textContent = player.european_performance || '-';
+    document.getElementById('profile-epl-equivalent').textContent = player.epl_equivalent_points || '-';
+    document.getElementById('profile-coefficient').textContent = player.league_coefficient || '-';
+    
+    // Update pick button state
+    const pickBtn = document.getElementById('profile-pick-btn');
+    const roomStatus = document.body.dataset.roomStatus;
+    if (roomStatus !== 'active') {
+        pickBtn.disabled = true;
+        pickBtn.textContent = 'DRAFT NOT ACTIVE';
+    } else {
+        pickBtn.disabled = false;
+        pickBtn.textContent = 'PICK PLAYER';
+    }
+}
+
+function closePlayerProfile() {
+    const modal = document.getElementById('player-profile-modal');
+    modal.style.opacity = '0';
+    setTimeout(() => {
+        modal.style.display = 'none';
+    }, 300);
+    currentProfilePlayerId = null;
+}
+
+function pickPlayerFromProfile() {
+    if (!currentProfilePlayerId) return;
+    
+    const pickBtn = document.getElementById('profile-pick-btn');
+    pickBtn.disabled = true;
+    pickBtn.textContent = 'PICKING...';
+    
+    // Play arcade sound
+    playArcadeSound();
+    
+    const roomId = document.body.dataset.roomId;
+    
+    fetch('/make_pick', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            room_id: parseInt(roomId),
+            player_id: currentProfilePlayerId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            pickBtn.textContent = 'PICKED!';
+            pickBtn.style.background = 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)';
+            
+            setTimeout(() => {
+                closePlayerProfile();
+                window.location.reload();
+            }, 1000);
+        } else {
+            alert('Error: ' + (data.error || 'Failed to make pick'));
+            pickBtn.disabled = false;
+            pickBtn.textContent = 'PICK PLAYER';
+        }
+    })
+    .catch(error => {
+        console.error('Error making pick:', error);
+        alert('Network error making pick');
+        pickBtn.disabled = false;
+        pickBtn.textContent = 'PICK PLAYER';
+    });
+}
+
+// Tab switching for player profile
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('profile-tab')) {
+        // Remove active from all tabs and content
+        document.querySelectorAll('.profile-tab').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.profile-tab-content').forEach(content => content.classList.remove('active'));
+        
+        // Add active to clicked tab
+        e.target.classList.add('active');
+        
+        // Show corresponding content
+        const tabName = e.target.dataset.tab;
+        const content = document.getElementById(tabName + '-tab');
+        if (content) {
+            content.classList.add('active');
+        }
+    }
+});
     
 // Auto-refresh every 3 seconds to show AI picks with notifications
     let lastPickCount = document.querySelectorAll('.pick-row, .recent-pick').length;
@@ -643,6 +943,204 @@ function sortPlayersByFPLValue() {
 
 .btn-text {
     font-size: 10px;
+}
+
+/* Player Profile Modal Styling */
+.player-profile-container {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 800px;
+    max-height: 90vh;
+    background: linear-gradient(135deg, #1a365d 0%, #2c5aa0 100%);
+    border: 3px solid #8b9dc3;
+    border-radius: 12px;
+    color: white;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+    overflow: hidden;
+}
+
+.player-profile-header {
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    padding: 20px;
+    position: relative;
+    border-bottom: 2px solid #8b9dc3;
+}
+
+.player-profile-name {
+    font-size: 24px;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    margin-bottom: 5px;
+}
+
+.player-profile-team {
+    font-size: 16px;
+    color: #ffd700;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+}
+
+.profile-close-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(255,255,255,0.2);
+    border: 2px solid rgba(255,255,255,0.3);
+    color: white;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.profile-close-btn:hover {
+    background: rgba(255,255,255,0.3);
+    transform: scale(1.1);
+}
+
+.player-profile-tabs {
+    display: flex;
+    background: linear-gradient(135deg, #374151 0%, #1f2937 100%);
+    border-bottom: 2px solid #8b9dc3;
+}
+
+.profile-tab {
+    flex: 1;
+    padding: 15px;
+    background: none;
+    border: none;
+    color: #9ca3af;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    border-right: 1px solid #4b5563;
+}
+
+.profile-tab:last-child {
+    border-right: none;
+}
+
+.profile-tab.active {
+    color: #ffd700;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+}
+
+.profile-tab:hover:not(.active) {
+    color: white;
+    background: rgba(255,255,255,0.1);
+}
+
+.player-profile-content {
+    padding: 20px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.profile-tab-content {
+    display: none;
+}
+
+.profile-tab-content.active {
+    display: block;
+}
+
+.profile-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.stat-group {
+    background: rgba(0,0,0,0.3);
+    border: 2px solid #4b5563;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.stat-group h4 {
+    color: #ffd700;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 0 0 15px 0;
+    text-transform: uppercase;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+    border-bottom: 1px solid #4b5563;
+    padding-bottom: 8px;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #374151;
+    font-size: 14px;
+}
+
+.stat-row:last-child {
+    border-bottom: none;
+}
+
+.stat-row span:first-child {
+    color: #d1d5db;
+    font-weight: 500;
+}
+
+.stat-row span:last-child {
+    color: white;
+    font-weight: bold;
+    text-align: right;
+}
+
+.player-profile-actions {
+    background: linear-gradient(135deg, #374151 0%, #1f2937 100%);
+    padding: 20px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    border-top: 2px solid #8b9dc3;
+}
+
+.profile-action-btn {
+    padding: 12px 30px;
+    border: 2px solid;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+}
+
+.profile-action-btn.pick-btn {
+    background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+    border-color: #10b981;
+    color: white;
+}
+
+.profile-action-btn.pick-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+}
+
+.profile-action-btn.close-btn {
+    background: linear-gradient(135deg, #6b7280 0%, #374151 100%);
+    border-color: #6b7280;
+    color: white;
+}
+
+.profile-action-btn.close-btn:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%);
 }
 
 /* EOBDSL Draft App Formation Styling */
