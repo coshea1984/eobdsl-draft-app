@@ -285,8 +285,17 @@ function showPlayerProfile(playerId) {
                 modal.style.opacity = '1';
                 
                 // Apply team colors to the modal
-                if (player.team && player.team.name && typeof applyTeamColors === 'function') {
-                    applyTeamColors(player.team.name);
+                if (player.team && player.team.name) {
+                    console.log('Calling applyTeamColors for:', player.team.name);
+                    setTimeout(() => {
+                        if (typeof window.applyTeamColors === 'function') {
+                            window.applyTeamColors(player.team.name);
+                        } else if (typeof applyTeamColors === 'function') {
+                            applyTeamColors(player.team.name);
+                        } else {
+                            console.error('applyTeamColors function not found');
+                        }
+                    }, 100);
                 }
                 
                 // Initialize tabs - show stats tab by default

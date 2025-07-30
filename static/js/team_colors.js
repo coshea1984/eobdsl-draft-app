@@ -134,58 +134,82 @@ function getTeamColors(teamName) {
 
 // Function to apply team colors to player profile modal
 function applyTeamColors(teamName) {
+    console.log('Applying team colors for:', teamName);
     const colors = getTeamColors(teamName);
+    console.log('Team colors:', colors);
     const modal = document.getElementById('player-profile-modal');
     
     if (modal) {
-        // Update modal header
-        const header = modal.querySelector('.modal-header, .player-profile-header, h2');
-        if (header) {
-            header.style.background = colors.gradient;
-            header.style.color = colors.secondary;
-            header.style.borderBottom = `3px solid ${colors.accent}`;
-            header.style.textShadow = `2px 2px 4px rgba(0,0,0,0.8)`;
+        // Update modal header with team colors
+        const headerTitle = modal.querySelector('#profile-player-name');
+        const headerTeam = modal.querySelector('#profile-player-team');
+        
+        if (headerTitle) {
+            headerTitle.style.background = colors.gradient;
+            headerTitle.style.color = colors.secondary;
+            headerTitle.style.textShadow = `2px 2px 4px rgba(0,0,0,0.8)`;
+            headerTitle.style.padding = '10px';
+            headerTitle.style.borderRadius = '4px';
+            headerTitle.style.border = `2px solid ${colors.accent}`;
         }
         
-        // Update modal border
+        if (headerTeam) {
+            headerTeam.style.color = colors.primary;
+            headerTeam.style.fontWeight = 'bold';
+            headerTeam.style.textShadow = `0 0 8px ${colors.primary}88`;
+        }
+        
+        // Update modal border and glow
         modal.style.border = `3px solid ${colors.primary}`;
         modal.style.boxShadow = `0 0 30px ${colors.primary}66, 0 0 60px ${colors.primary}33`;
         
-        // Update tab styling if present
-        const tabs = modal.querySelectorAll('.profile-tab');
-        tabs.forEach(tab => {
+        // Update tab styling
+        const tabButtons = modal.querySelectorAll('.profile-tab-btn');
+        tabButtons.forEach(tab => {
             if (tab.classList.contains('active')) {
-                tab.style.background = colors.primary;
+                tab.style.background = colors.gradient;
                 tab.style.borderColor = colors.accent;
                 tab.style.color = colors.secondary;
+                tab.style.textShadow = `1px 1px 2px rgba(0,0,0,0.8)`;
             } else {
-                tab.style.background = `${colors.primary}33`;
-                tab.style.borderColor = `${colors.primary}66`;
+                tab.style.background = `linear-gradient(135deg, ${colors.primary}33, ${colors.primary}66)`;
+                tab.style.borderColor = colors.primary;
                 tab.style.color = colors.primary;
             }
         });
         
         // Update important stats with team accent color
-        const statValues = modal.querySelectorAll('.stat-value, .price-value');
+        const statValues = modal.querySelectorAll('.stat-value, .highlight-stat');
         statValues.forEach(stat => {
-            if (parseFloat(stat.textContent) > 10) {
+            const value = parseFloat(stat.textContent);
+            if (value > 5 || stat.textContent.includes('£')) {
                 stat.style.color = colors.accent;
                 stat.style.textShadow = `0 0 8px ${colors.accent}66`;
+                stat.style.fontWeight = 'bold';
             }
         });
         
-        // Update team badge/name display
-        const teamElements = modal.querySelectorAll('.team-name, .team-badge');
-        teamElements.forEach(element => {
-            element.style.color = colors.primary;
-            element.style.fontWeight = 'bold';
-            element.style.textShadow = `0 0 5px ${colors.primary}66`;
+        // Update section headers
+        const sectionHeaders = modal.querySelectorAll('h4, .section-header');
+        sectionHeaders.forEach(header => {
+            header.style.color = colors.primary;
+            header.style.borderBottom = `2px solid ${colors.primary}66`;
+            header.style.textShadow = `0 0 5px ${colors.primary}44`;
         });
+        
+        console.log('Team colors applied successfully');
+    } else {
+        console.log('Modal not found');
     }
 }
 
+// Make the function globally available
+window.applyTeamColors = applyTeamColors;
+
 // Enhanced showPlayerProfile function with team colors
 function enhancedShowPlayerProfile(playerId) {
+    console.log('Enhanced showPlayerProfile called for:', playerId);
+    
     // Call original showPlayerProfile if it exists
     if (window.originalShowPlayerProfile) {
         window.originalShowPlayerProfile(playerId);
@@ -195,11 +219,13 @@ function enhancedShowPlayerProfile(playerId) {
     fetch(`/api/player/${playerId}`)
         .then(response => response.json())
         .then(data => {
+            console.log('Team color system - player data:', data);
             if (data && data.team && data.team.name) {
                 // Apply team colors after modal is shown
                 setTimeout(() => {
+                    console.log('Applying team colors for:', data.team.name);
                     applyTeamColors(data.team.name);
-                }, 200);
+                }, 300);
             }
         })
         .catch(error => {
@@ -209,31 +235,18 @@ function enhancedShowPlayerProfile(playerId) {
 
 // Override the original showPlayerProfile function
 document.addEventListener('DOMContentLoaded', function() {
+    console.log('Team colors script loaded');
+    
+    // Make function globally available
+    window.applyTeamColors = applyTeamColors;
+    window.getTeamColors = getTeamColors;
+    
     // Store original function if it exists
     if (typeof showPlayerProfile !== 'undefined') {
+        console.log('Overriding showPlayerProfile function');
         window.originalShowPlayerProfile = showPlayerProfile;
         window.showPlayerProfile = enhancedShowPlayerProfile;
     }
-    
-    // Also apply to any existing modals
-    const observer = new MutationObserver(function(mutations) {
-        mutations.forEach(function(mutation) {
-            mutation.addedNodes.forEach(function(node) {
-                if (node.nodeType === 1 && (node.id === 'player-profile-modal' || node.classList?.contains('modal'))) {
-                    // Extract team name from modal content
-                    setTimeout(() => {
-                        const teamElement = node.querySelector('[data-team], .team-name');
-                        if (teamElement) {
-                            const teamName = teamElement.textContent || teamElement.dataset.team;
-                            applyTeamColors(teamName);
-                        }
-                    }, 100);
-                }
-            });
-        });
-    });
-    
-    observer.observe(document.body, { childList: true, subtree: true });
 });
 
 // Export for use in other modules
