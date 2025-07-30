@@ -70,21 +70,31 @@ class DraftEngine:
             if not current_participant:
                 return False
             
-            # If it's an AI participant, make pick automatically
+            # If it's an AI participant, make pick automatically with delay
             if current_participant.is_bot:
-                self.make_ai_pick(room_id, current_participant)
+                import threading
+                import time
                 
-                # Continue processing if next turn is also AI
-                next_turn = self.get_current_turn(room_id)
-                if next_turn:
-                    next_participant = DraftParticipant.query.filter_by(
-                        room_id=room_id,
-                        draft_position=next_turn
-                    ).first()
+                def delayed_ai_pick():
+                    time.sleep(2)  # 2-second delay for realistic pacing
+                    self.make_ai_pick(room_id, current_participant)
                     
-                    if next_participant and next_participant.is_bot:
-                        # Small delay then process next AI pick
-                        self.process_turn(room_id)
+                    # Continue processing if next turn is also AI
+                    next_turn = self.get_current_turn(room_id)
+                    if next_turn:
+                        next_participant = DraftParticipant.query.filter_by(
+                            room_id=room_id,
+                            draft_position=next_turn
+                        ).first()
+                        
+                        if next_participant and next_participant.is_bot:
+                            # Process next AI pick with delay
+                            self.process_turn(room_id)
+                
+                # Start AI pick in background thread
+                thread = threading.Thread(target=delayed_ai_pick)
+                thread.daemon = True
+                thread.start()
             
             return True
             
@@ -144,7 +154,7 @@ class DraftEngine:
             # Advance to next pick
             self.advance_pick(room_id)
             
-            logging.info(f"AI {participant.name} picked {chosen_player.name}")
+            logging.info(f"🔥 AI {participant.name} picked {chosen_player.name} (£{chosen_player.fpl_price:.1f}M)")
             return True
             
         except Exception as e:

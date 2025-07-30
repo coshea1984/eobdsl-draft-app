@@ -28,36 +28,19 @@
                 {% endif %}
             </div>
             
-            <!-- Participants List -->
-            <table class="cm-table">
-                <thead>
-                    <tr>
-                        <th style="width: 30px;">Pos</th>
-                        <th>Manager</th>
-                        <th style="width: 40px;">Picks</th>
-                        <th style="width: 20px;"></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for participant in participants %}
-                    <tr class="participant-row {% if participant == current_participant %}my-turn{% endif %}">
-                        <td style="text-align: center; font-weight: bold;">{{ participant.draft_position }}</td>
-                        <td>
-                            <div class="participant-name">{{ participant.name }}</div>
-                            {% if participant.is_bot %}
-                            <div style="font-size: 9px; color: #666;">{{ participant.bot_personality | title }} AI</div>
-                            {% endif %}
-                        </td>
-                        <td style="text-align: center;">
-                            {{ participant.picks | length }}/15
-                        </td>
-                        <td>
-                            <span class="status-indicator status-online"></span>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <!-- SWOS-Style Participants -->
+            <div class="swos-participants-container">
+                {% for participant in participants %}
+                <div class="swos-participant-btn {% if participant == current_participant %}swos-active{% endif %}">
+                    <div class="swos-pos">{{ participant.draft_position }}</div>
+                    <div class="swos-manager-info">
+                        <div class="swos-name">{{ participant.name }}</div>
+                        <div class="swos-type">{{ participant.bot_personality.title() + ' AI' if participant.is_bot else 'Human Manager' }}</div>
+                    </div>
+                    <div class="swos-picks">{{ participant.picks | length }}/15</div>
+                </div>
+                {% endfor %}
+            </div>
             
             <!-- Championship Manager Formation Display -->
             {% if current_participant %}
@@ -189,66 +172,51 @@
         <div class="section-header">Available Players</div>
         <div class="section-content" style="padding: 10px;">
             
-            <!-- Quick Filters -->
-            <div style="margin-bottom: 10px;">
-                <select id="position-filter" class="form-control" style="width: 100%; margin-bottom: 5px;">
-                    <option value="">All Positions</option>
-                    <option value="GK">Goalkeepers</option>
-                    <option value="DEF">Defenders</option>
-                    <option value="MID">Midfielders</option>
-                    <option value="FWD">Forwards</option>
-                </select>
-                <select id="league-filter" class="form-control" style="width: 100%;">
-                    <option value="">All Leagues</option>
-                    <option value="Premier League">Premier League</option>
-                    <option value="La Liga">La Liga</option>
-                    <option value="Serie A">Serie A</option>
-                    <option value="Bundesliga">Bundesliga</option>
-                    <option value="Ligue 1">Ligue 1</option>
-                </select>
+            <!-- SWOS-Style Navigation -->
+            <div class="swos-navigation">
+                <div class="swos-nav-row">
+                    <button class="swos-nav-btn swos-nav-active" data-filter="position" data-value="">ALL POSITIONS</button>
+                    <button class="swos-nav-btn" data-filter="position" data-value="GK">GOALKEEPERS</button>
+                </div>
+                <div class="swos-nav-row">
+                    <button class="swos-nav-btn" data-filter="position" data-value="DEF">DEFENDERS</button>
+                    <button class="swos-nav-btn" data-filter="position" data-value="MID">MIDFIELDERS</button>
+                </div>
+                <div class="swos-nav-row">
+                    <button class="swos-nav-btn" data-filter="position" data-value="FWD">FORWARDS</button>
+                    <button class="swos-nav-btn" data-filter="league" data-value="Premier League">PREMIER LEAGUE</button>
+                </div>
             </div>
             
-            <!-- Available Players List -->
-            <div style="max-height: 500px; overflow-y: auto;">
-                <table class="cm-table">
-                    <thead>
-                        <tr>
-                            <th>Player</th>
-                            <th style="width: 40px;">Pos</th>
-                            <th style="width: 50px;">Rating</th>
-                            <th style="width: 60px;">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="available-players">
-                        {% for player in available_players %}
-                        <tr class="player-row" data-position="{{ player.position }}" data-league="{{ player.league }}">
-                            <td>
-                                <div style="font-weight: bold; font-size: 11px;">{{ player.name }}</div>
-                                <div style="font-size: 9px; color: #666;">{{ player.team.name if player.team else 'Unknown Team' }}</div>
-                                <div style="font-size: 9px; color: #999;">£{{ "%.1f" | format(player.fpl_price or 0) }}M | {{ player.total_points or 0 }} pts</div>
-                            </td>
-                            <td class="pos-{{ player.position.lower() }}" style="text-align: center; font-weight: bold;">
-                                {{ player.position }}
-                            </td>
-                            <td style="text-align: center; font-size: 10px;">
-                                {{ "%.1f" | format(player.adjusted_rating) }}
-                            </td>
-                            <td style="text-align: center;">
-                                <button class="cm-button player-pick-btn" 
-                                        data-player-id="{{ player.id }}"
-                                        style="font-size: 10px; padding: 2px 6px;"
-                                        {% if room.status != 'active' %}disabled{% endif %}>
-                                    Pick
-                                </button>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+            <!-- SWOS-Style Available Players -->
+            <div class="swos-players-container" style="max-height: 500px; overflow-y: auto;">
+                {% for player in available_players %}
+                <div class="swos-player-btn" data-position="{{ player.position }}" data-league="{{ player.league or 'Premier League' }}">
+                    <div class="swos-player-info">
+                        <div class="swos-player-name">{{ player.name }}</div>
+                        <div class="swos-player-team">{{ player.team.name if player.team else 'Unknown Team' }}</div>
+                        <div class="swos-player-stats">£{{ "%.1f" | format(player.fpl_price or 0) }}M | {{ player.total_points or 0 }} pts</div>
+                    </div>
+                    <div class="swos-position pos-{{ player.position.lower() }}">{{ player.position }}</div>
+                    <button class="swos-pick-btn player-pick-btn" 
+                            data-player-id="{{ player.id }}"
+                            {% if room.status != 'active' %}disabled{% endif %}>
+                        PICK
+                    </button>
+                </div>
+                {% endfor %}
             </div>
             
             <div style="text-align: center; margin-top: 10px;">
-                <a href="{{ url_for('player_search') }}" class="cm-button" style="font-size: 10px;">Advanced Search</a>
+                <button class="swos-nav-btn" onclick="window.location.href='{{ url_for('player_search') }}'">ADVANCED SEARCH</button>
+            </div>
+            
+            <!-- AI Pick Notification -->
+            <div id="ai-pick-notification" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; 
+                 background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); border: 3px solid #fef08a; border-radius: 8px; 
+                 padding: 20px; color: white; text-align: center; font-weight: bold; font-size: 16px; text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+                 box-shadow: 0 8px 32px rgba(0,0,0,0.5);">
+                <div id="ai-pick-text"></div>
             </div>
         </div>
     </div>
@@ -349,8 +317,27 @@ function toggleAutoRefresh() {
     }
 }
 
-// Player pick functionality
+// SWOS Draft Interface
 document.addEventListener('DOMContentLoaded', function() {
+    
+    // Handle SWOS navigation filters
+    document.querySelectorAll('.swos-nav-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            // Update active state
+            document.querySelectorAll('.swos-nav-btn').forEach(btn => btn.classList.remove('swos-nav-active'));
+            this.classList.add('swos-nav-active');
+            
+            // Apply filter
+            const filterType = this.dataset.filter;
+            const filterValue = this.dataset.value;
+            
+            document.querySelectorAll('.swos-player-btn').forEach(playerBtn => {
+                const shouldShow = !filterValue || playerBtn.dataset[filterType] === filterValue;
+                playerBtn.style.display = shouldShow ? 'flex' : 'none';
+            });
+        });
+    });
+    
     // Handle player pick buttons
     document.querySelectorAll('.player-pick-btn').forEach(button => {
         button.addEventListener('click', function() {
@@ -359,7 +346,10 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Disable button during request
             this.disabled = true;
-            this.textContent = 'Picking...';
+            this.textContent = 'PICKING...';
+            
+            // Add visual feedback
+            this.style.background = 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%)';
             
             fetch('/make_pick', {
                 method: 'POST',
@@ -374,23 +364,83 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    // Refresh page to show updated draft
-                    window.location.reload();
+                    // Show success state
+                    this.textContent = 'PICKED!';
+                    this.style.background = 'linear-gradient(135deg, #22c55e 0%, #16a34a 50%, #15803d 100%)';
+                    
+                    // Remove player from available list
+                    this.closest('.swos-player-btn').style.animation = 'fadeOut 0.5s ease';
+                    
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
                 } else {
                     alert('Error: ' + (data.error || 'Failed to make pick'));
                     this.disabled = false;
-                    this.textContent = 'Pick';
+                    this.textContent = 'PICK';
+                    this.style.background = '';
                 }
             })
             .catch(error => {
                 console.error('Error making pick:', error);
                 alert('Network error making pick');
                 this.disabled = false;
-                this.textContent = 'Pick';
+                this.textContent = 'PICK';
+                this.style.background = '';
             });
         });
     });
+    
+    // Auto-refresh every 2 seconds to show AI picks with notifications
+    let lastPickCount = document.querySelectorAll('.pick-row').length;
+    
+    setInterval(() => {
+        if (document.hidden) return; // Don't refresh if tab is hidden
+        
+        fetch(window.location.href)
+            .then(response => response.text())
+            .then(html => {
+                const parser = new DOMParser();
+                const newDoc = parser.parseFromString(html, 'text/html');
+                const currentPicks = document.querySelectorAll('.pick-row').length;
+                const newPicks = newDoc.querySelectorAll('.pick-row').length;
+                
+                if (newPicks > currentPicks) {
+                    // Get the latest pick details
+                    const latestPick = newDoc.querySelector('.pick-row:last-child');
+                    if (latestPick) {
+                        const playerName = latestPick.querySelector('strong')?.textContent || 'Unknown Player';
+                        const managerName = latestPick.querySelector('td:first-child')?.textContent || 'AI Manager';
+                        
+                        // Show AI pick notification
+                        showAIPickNotification(`${managerName} picked ${playerName}!`);
+                    }
+                    
+                    // Update pick count and refresh after notification
+                    lastPickCount = newPicks;
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
+                }
+            })
+            .catch(error => console.log('Auto-refresh error:', error));
+    }, 2000);
+    
+    function showAIPickNotification(text) {
+        const notification = document.getElementById('ai-pick-notification');
+        const textElement = document.getElementById('ai-pick-text');
+        
+        textElement.textContent = text;
+        notification.style.display = 'block';
+        notification.style.animation = 'aiPickPulse 0.5s ease-in-out 3';
+        
+        setTimeout(() => {
+            notification.style.display = 'none';
+        }, 3000);
+    }
 });
+
+
 </script>
 
 <style>
@@ -625,6 +675,222 @@ document.addEventListener('DOMContentLoaded', function() {
     justify-content: space-between;
     font-size: 9px;
     color: #cbd5e1;
+}
+
+/* SWOS 96/97 Arcade Styling */
+.swos-participants-container {
+    margin-top: 10px;
+}
+
+.swos-participant-btn {
+    background: linear-gradient(135deg, #cd853f 0%, #a0522d 50%, #8b4513 100%);
+    border: 2px solid #fff;
+    border-radius: 4px;
+    margin: 2px 0;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.swos-participant-btn:hover {
+    background: linear-gradient(135deg, #daa520 0%, #b8860b 50%, #9a7b0a 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+}
+
+.swos-participant-btn.swos-active {
+    background: linear-gradient(135deg, #32cd32 0%, #228b22 50%, #006400 100%);
+    border-color: #ffff00;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 0 5px rgba(255,255,0,0.5); }
+    50% { box-shadow: 0 0 15px rgba(255,255,0,0.8); }
+}
+
+.swos-pos {
+    background: #000;
+    color: #fff;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 12px;
+    margin-right: 10px;
+}
+
+.swos-manager-info {
+    flex: 1;
+    color: #fff;
+}
+
+.swos-name {
+    font-weight: bold;
+    font-size: 12px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+}
+
+.swos-type {
+    font-size: 9px;
+    opacity: 0.9;
+}
+
+.swos-picks {
+    color: #fff;
+    font-weight: bold;
+    font-size: 11px;
+    background: rgba(0,0,0,0.3);
+    padding: 2px 6px;
+    border-radius: 3px;
+}
+
+/* SWOS Navigation */
+.swos-navigation {
+    margin-bottom: 15px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+    border: 2px solid #3b82f6;
+    border-radius: 6px;
+    padding: 8px;
+}
+
+.swos-nav-row {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 3px;
+}
+
+.swos-nav-row:last-child {
+    margin-bottom: 0;
+}
+
+.swos-nav-btn {
+    flex: 1;
+    background: linear-gradient(135deg, #cd853f 0%, #a0522d 50%, #8b4513 100%);
+    border: 1px solid #fff;
+    color: #fff;
+    padding: 6px 4px;
+    font-size: 10px;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-radius: 3px;
+}
+
+.swos-nav-btn:hover {
+    background: linear-gradient(135deg, #daa520 0%, #b8860b 50%, #9a7b0a 100%);
+    transform: translateY(-1px);
+}
+
+.swos-nav-btn.swos-nav-active {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #991b1b 100%);
+    border-color: #fef08a;
+}
+
+/* SWOS Players */
+.swos-players-container {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+    border: 2px solid #3b82f6;
+    border-radius: 6px;
+    padding: 5px;
+}
+
+.swos-player-btn {
+    background: linear-gradient(135deg, #cd853f 0%, #a0522d 50%, #8b4513 100%);
+    border: 1px solid #fff;
+    border-radius: 3px;
+    margin: 2px 0;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.swos-player-btn:hover {
+    background: linear-gradient(135deg, #daa520 0%, #b8860b 50%, #9a7b0a 100%);
+    transform: translateX(2px);
+}
+
+.swos-player-info {
+    flex: 1;
+    color: #fff;
+}
+
+.swos-player-name {
+    font-weight: bold;
+    font-size: 11px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+}
+
+.swos-player-team {
+    font-size: 9px;
+    opacity: 0.8;
+}
+
+.swos-player-stats {
+    font-size: 8px;
+    opacity: 0.9;
+}
+
+.swos-position {
+    background: #000;
+    color: #fff;
+    padding: 3px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: bold;
+    margin-right: 8px;
+    min-width: 35px;
+    text-align: center;
+}
+
+.swos-pick-btn {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #991b1b 100%);
+    border: 1px solid #fff;
+    color: #fff;
+    padding: 4px 8px;
+    font-size: 10px;
+    font-weight: bold;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+}
+
+.swos-pick-btn:hover {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 50%, #b91c1c 100%);
+    transform: scale(1.05);
+}
+
+.swos-pick-btn:disabled {
+    background: #666;
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* Position Colors */
+.pos-gk { background: #22c55e !important; }
+.pos-def { background: #3b82f6 !important; }
+.pos-mid { background: #eab308 !important; }
+.pos-fwd { background: #dc2626 !important; }
+
+/* AI Pick Animation */
+@keyframes fadeOut {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(-20px); }
+}
+
+@keyframes aiPickPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.1); }
 }
 
 /* Adjust main content to account for fixed header */
