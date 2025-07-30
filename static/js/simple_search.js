@@ -108,11 +108,13 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log('Simple search interface loaded - child-friendly navigation active');
 });
 
-// Global functions for player profile
-window.showPlayerProfile = function(playerId) {
+// Global functions for player profile - must be outside DOMContentLoaded
+function showPlayerProfile(playerId) {
+    console.log('Showing player profile for ID:', playerId);
     fetch(`/api/player/${playerId}`)
         .then(response => response.json())
         .then(data => {
+            console.log('Player data received:', data);
             // Update simple profile modal
             document.getElementById('profile-player-name').textContent = data.name || 'Unknown Player';
             document.getElementById('profile-player-team').textContent = data.team?.name || 'Unknown Team';
@@ -131,13 +133,18 @@ window.showPlayerProfile = function(playerId) {
         })
         .catch(error => {
             console.error('Error loading player profile:', error);
+            alert('Could not load player profile');
         });
 }
 
-window.closePlayerProfile = function() {
+function closePlayerProfile() {
     document.getElementById('player-profile-modal').style.display = 'none';
     
     if (window.swosSound) {
         swosSound.playBeep(600, 100, 0.3);
     }
 }
+
+// Make functions globally available
+window.showPlayerProfile = showPlayerProfile;
+window.closePlayerProfile = closePlayerProfile;
