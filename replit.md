@@ -98,6 +98,13 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Updates (July 30, 2025)
 
+### EOBDSL Historical Data Integration (July 30, 2025)
+- **Complete Manager Database**: Successfully imported all 9 EOBDSL managers with 5 seasons of historical data
+- **Accurate Championship Tracking**: FC Squirrel (2 titles), Olympique Torch (1), The Spice Boys (1), CTU (1)
+- **Team Name Consolidation**: Merged all variations (CTU/Much Edu About Nothing, FC Squirrel/LA Squirrels/Team Squirrel, FC Hodspurs/Hodspurs)
+- **Season-by-Season Reconstruction**: Built comprehensive records from CSV data with proper position tracking
+- **CSV Import Pipeline**: Established CSV as preferred format for future EOBDSL data updates
+
 ### Fresh FPL Data Integration (July 30, 2025)
 - **Real-Time FPL API**: Successfully fetched current 2024-25 season data directly from Fantasy Premier League API
 - **Unified Dataset**: Created ranked_players.csv with 672 players combining FPL official data, Understat European stats, and Transfermarkt market data
