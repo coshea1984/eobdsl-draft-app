@@ -67,6 +67,7 @@
     <div style="max-height: 600px; overflow-y: auto;">
         {% for player in players %}
         <div class="swos-search-player" data-position="{{ player.position }}" 
+             onclick="showPlayerProfile({{ player.id }})"
              style="background: linear-gradient(135deg, #cd853f 0%, #a0522d 50%, #8b4513 100%); border: 1px solid #fff; border-radius: 3px; margin: 2px 0; padding: 8px; display: flex; align-items: center; cursor: pointer; transition: all 0.2s ease;">
             
             <!-- Position Badge -->
@@ -107,6 +108,105 @@
     </div>
 </div>
 
+<!-- Player Profile Modal -->
+<div id="player-profile-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+     background: rgba(0,0,0,0.8); z-index: 2000; backdrop-filter: blur(3px);" onclick="closePlayerProfile()">
+    <div class="player-profile-container" onclick="event.stopPropagation()">
+        <div class="player-profile-header">
+            <div class="player-profile-name" id="profile-player-name">Player Name</div>
+            <div class="player-profile-team" id="profile-player-team">Team Name</div>
+            <button class="profile-close-btn" onclick="closePlayerProfile()">×</button>
+        </div>
+        
+        <div class="player-profile-tabs">
+            <button class="profile-tab active" data-tab="stats">Stats</button>
+            <button class="profile-tab" data-tab="performance">Performance</button>
+            <button class="profile-tab" data-tab="value">Value</button>
+        </div>
+        
+        <div class="player-profile-content">
+            <!-- Stats Tab -->
+            <div id="stats-tab" class="profile-tab-content active">
+                <div class="profile-stats-grid">
+                    <div class="stat-group">
+                        <h4>Basic Info</h4>
+                        <div class="stat-row"><span>Position:</span> <span id="profile-position">-</span></div>
+                        <div class="stat-row"><span>Age:</span> <span id="profile-age">-</span></div>
+                        <div class="stat-row"><span>Nationality:</span> <span id="profile-nationality">-</span></div>
+                        <div class="stat-row"><span>League:</span> <span id="profile-league">-</span></div>
+                    </div>
+                    
+                    <div class="stat-group">
+                        <h4>Season Stats</h4>
+                        <div class="stat-row"><span>Goals:</span> <span id="profile-goals">-</span></div>
+                        <div class="stat-row"><span>Assists:</span> <span id="profile-assists">-</span></div>
+                        <div class="stat-row"><span>Total Points:</span> <span id="profile-total-points">-</span></div>
+                        <div class="stat-row"><span>Minutes:</span> <span id="profile-minutes">-</span></div>
+                    </div>
+                    
+                    <div class="stat-group">
+                        <h4>Advanced Stats</h4>
+                        <div class="stat-row"><span>xG:</span> <span id="profile-xg">-</span></div>
+                        <div class="stat-row"><span>xA:</span> <span id="profile-xa">-</span></div>
+                        <div class="stat-row"><span>Bonus Points:</span> <span id="profile-bonus">-</span></div>
+                        <div class="stat-row"><span>Yellow Cards:</span> <span id="profile-yellow-cards">-</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Performance Tab -->
+            <div id="performance-tab" class="profile-tab-content">
+                <div class="profile-stats-grid">
+                    <div class="stat-group">
+                        <h4>Form & Ratings</h4>
+                        <div class="stat-row"><span>Form:</span> <span id="profile-form">-</span></div>
+                        <div class="stat-row"><span>ICT Index:</span> <span id="profile-ict">-</span></div>
+                        <div class="stat-row"><span>Influence:</span> <span id="profile-influence">-</span></div>
+                        <div class="stat-row"><span>Creativity:</span> <span id="profile-creativity">-</span></div>
+                    </div>
+                    
+                    <div class="stat-group">
+                        <h4>Appearances</h4>
+                        <div class="stat-row"><span>Starts:</span> <span id="profile-starts">-</span></div>
+                        <div class="stat-row"><span>Appearances:</span> <span id="profile-appearances">-</span></div>
+                        <div class="stat-row"><span>Avg Minutes:</span> <span id="profile-avg-minutes">-</span></div>
+                        <div class="stat-row"><span>Clean Sheets:</span> <span id="profile-clean-sheets">-</span></div>
+                    </div>
+                    
+                    <div class="stat-group">
+                        <h4>Current Form</h4>
+                        <div class="stat-row"><span>Points/Game:</span> <span id="profile-ppg">-</span></div>
+                        <div class="stat-row"><span>Ownership:</span> <span id="profile-ownership">-</span></div>
+                        <div class="stat-row"><span>Proj. Points:</span> <span id="profile-projected-points">-</span></div>
+                        <div class="stat-row"><span>Proj. PPG:</span> <span id="profile-projected-ppg">-</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Value Tab -->
+            <div id="value-tab" class="profile-tab-content">
+                <div class="profile-stats-grid">
+                    <div class="stat-group">
+                        <h4>Fantasy Value</h4>
+                        <div class="stat-row"><span>FPL Price:</span> <span id="profile-fpl-price">-</span></div>
+                        <div class="stat-row"><span>Market Value:</span> <span id="profile-market-value">-</span></div>
+                        <div class="stat-row"><span>Value Rating:</span> <span id="profile-value-rating">-</span></div>
+                        <div class="stat-row"><span>Recommendation:</span> <span id="profile-recommendation">-</span></div>
+                    </div>
+                    
+                    <div class="stat-group">
+                        <h4>European Comparison</h4>
+                        <div class="stat-row"><span>EU League:</span> <span id="profile-eu-league">-</span></div>
+                        <div class="stat-row"><span>EU Performance:</span> <span id="profile-eu-performance">-</span></div>
+                        <div class="stat-row"><span>EPL Equivalent:</span> <span id="profile-epl-equivalent">-</span></div>
+                        <div class="stat-row"><span>Coefficient:</span> <span id="profile-coefficient">-</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 {% if not players and not search_query %}
 <div class="content-section">
     <div class="section-header">Get Started</div>
@@ -129,6 +229,145 @@
 {% endif %}
 
 <script>
+// Player Profile Modal Functions
+let currentProfilePlayerId = null;
+
+function showPlayerProfile(playerId) {
+    console.log('Showing player profile for ID:', playerId);
+    currentProfilePlayerId = playerId;
+    
+    fetch(`/api/player/${playerId}`)
+        .then(response => response.json())
+        .then(player => {
+            console.log('Player data received:', player);
+            if (player.error) {
+                alert('Error loading player data: ' + player.error);
+                return;
+            }
+            
+            // Populate player profile modal
+            populatePlayerProfile(player);
+            
+            // Show modal with animation
+            const modal = document.getElementById('player-profile-modal');
+            if (modal) {
+                modal.style.display = 'block';
+                modal.style.opacity = '1';
+                console.log('Modal shown successfully');
+            } else {
+                console.error('Modal element not found');
+                alert('Modal not found - please refresh the page');
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching player data:', error);
+            alert('Failed to load player profile');
+        });
+}
+
+function populatePlayerProfile(player) {
+    // Header info
+    document.getElementById('profile-player-name').textContent = player.name || 'Unknown Player';
+    document.getElementById('profile-player-team').textContent = (player.team?.name || 'Unknown Team');
+    
+    // Basic Info
+    document.getElementById('profile-position').textContent = player.position || '-';
+    document.getElementById('profile-age').textContent = player.age || '-';
+    document.getElementById('profile-nationality').textContent = player.nationality || '-';
+    document.getElementById('profile-league').textContent = player.league || '-';
+    
+    // Season Stats
+    document.getElementById('profile-goals').textContent = player.goals_scored || '0';
+    document.getElementById('profile-assists').textContent = player.assists || '0';
+    document.getElementById('profile-total-points').textContent = player.total_points || '0';
+    document.getElementById('profile-minutes').textContent = player.minutes || '0';
+    
+    // Advanced Stats
+    document.getElementById('profile-xg').textContent = player.expected_goals ? player.expected_goals.toFixed(2) : '-';
+    document.getElementById('profile-xa').textContent = player.expected_assists ? player.expected_assists.toFixed(2) : '-';
+    document.getElementById('profile-bonus').textContent = player.bonus || '0';
+    document.getElementById('profile-yellow-cards').textContent = player.yellow_cards || '0';
+    
+    // Performance Tab
+    document.getElementById('profile-form').textContent = player.form || '-';
+    document.getElementById('profile-ict').textContent = player.ict_index || '-';
+    document.getElementById('profile-influence').textContent = player.influence || '-';
+    document.getElementById('profile-creativity').textContent = player.creativity || '-';
+    
+    document.getElementById('profile-starts').textContent = player.starts || '0';
+    document.getElementById('profile-appearances').textContent = player.appearances || '0';
+    document.getElementById('profile-avg-minutes').textContent = player.minutes && player.appearances ? 
+        Math.round(player.minutes / player.appearances) + ' min' : '-';
+    document.getElementById('profile-clean-sheets').textContent = player.clean_sheets || '0';
+    
+    document.getElementById('profile-ppg').textContent = player.total_points && player.appearances ? 
+        (player.total_points / player.appearances).toFixed(1) : '-';
+    document.getElementById('profile-ownership').textContent = player.selected_by_percent ? player.selected_by_percent + '%' : '-';
+    
+    // Projected points calculation
+    document.getElementById('profile-projected-points').textContent = player.projected_points ? player.projected_points + ' pts' : '-';
+    document.getElementById('profile-projected-ppg').textContent = player.projected_ppg ? player.projected_ppg + ' ppg' : '-';
+    
+    // Value Tab
+    document.getElementById('profile-fpl-price').textContent = player.price ? '£' + player.price + 'M' : '-';
+    document.getElementById('profile-market-value').textContent = player.market_value ? '€' + player.market_value + 'M' : '-';
+    
+    // Value rating based on points per price
+    let valueRating = '-';
+    if (player.total_points && player.price) {
+        const pointsPerMillion = player.total_points / player.price;
+        if (pointsPerMillion > 20) valueRating = 'Excellent';
+        else if (pointsPerMillion > 15) valueRating = 'Good';
+        else if (pointsPerMillion > 10) valueRating = 'Average';
+        else valueRating = 'Poor';
+    }
+    document.getElementById('profile-value-rating').textContent = valueRating;
+    
+    // Recommendation based on projected points
+    let recommendation = '-';
+    if (player.projected_points) {
+        if (player.projected_points > 150) recommendation = 'Excellent Pick';
+        else if (player.projected_points > 100) recommendation = 'Good Value';
+        else if (player.projected_points > 50) recommendation = 'Decent Option';
+        else recommendation = 'Risky Pick';
+    }
+    document.getElementById('profile-recommendation').textContent = recommendation;
+    
+    // European comparison (if available)
+    document.getElementById('profile-eu-league').textContent = player.european_league || '-';
+    document.getElementById('profile-eu-performance').textContent = player.european_performance || '-';
+    document.getElementById('profile-epl-equivalent').textContent = player.epl_equivalent_points || '-';
+    document.getElementById('profile-coefficient').textContent = player.league_coefficient || '-';
+}
+
+function closePlayerProfile() {
+    const modal = document.getElementById('player-profile-modal');
+    modal.style.opacity = '0';
+    setTimeout(() => {
+        modal.style.display = 'none';
+    }, 300);
+    currentProfilePlayerId = null;
+}
+
+// Tab switching for player profile
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('profile-tab')) {
+        // Remove active from all tabs and content
+        document.querySelectorAll('.profile-tab').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.profile-tab-content').forEach(content => content.classList.remove('active'));
+        
+        // Add active to clicked tab
+        e.target.classList.add('active');
+        
+        // Show corresponding content
+        const tabName = e.target.dataset.tab;
+        const content = document.getElementById(tabName + '-tab');
+        if (content) {
+            content.classList.add('active');
+        }
+    }
+});
+
 // Auto-submit form on defensive focus change
 document.addEventListener('DOMContentLoaded', function() {
     const defensiveInput = document.querySelector('input[name="defensive"]');

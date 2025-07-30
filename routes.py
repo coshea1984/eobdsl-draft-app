@@ -773,8 +773,10 @@ def player_search():
             query = query.filter(Player.potential_defensive_points > 0)
             query = query.order_by(Player.potential_defensive_points.desc())
         else:
-            # Use a safe fallback ordering
-            if hasattr(Player, 'total_points'):
+            # Sort by FPL price (highest to lowest) for default display
+            if hasattr(Player, 'fpl_price'):
+                query = query.order_by(Player.fpl_price.desc())
+            elif hasattr(Player, 'total_points'):
                 query = query.order_by(Player.total_points.desc())
             else:
                 query = query.order_by(Player.name)
