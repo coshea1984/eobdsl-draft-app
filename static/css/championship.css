@@ -88,6 +88,7 @@ body {
     position: fixed;
     height: 100vh;
     overflow-y: auto;
+    z-index: 1000;
 }
 
 /* Sidebar header */
@@ -148,6 +149,8 @@ body {
     margin-left: 200px;
     flex: 1;
     padding: 0;
+    position: relative;
+    z-index: 1;
 }
 
 /* EOBDSL Draft App style header */
