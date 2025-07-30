@@ -98,6 +98,15 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Updates (July 30, 2025)
 
+### Fresh FPL Data Integration (July 30, 2025)
+- **Real-Time FPL API**: Successfully fetched current 2024-25 season data directly from Fantasy Premier League API
+- **Unified Dataset**: Created ranked_players.csv with 672 players combining FPL official data, Understat European stats, and Transfermarkt market data
+- **Advanced Metrics**: Integrated xG, xA, npxG, xGChain, xGBuildup from comprehensive European dataset
+- **Market Intelligence**: Added current market values and injury history from Transfermarkt for smarter draft decisions
+- **Data Pipeline**: Built automated fetch_fpl_data.py and merge_player_data.py scripts for regular data updates
+
+## Recent Updates (July 30, 2025)
+
 ### SWOS 96/97 Interface Transformation Complete
 - **Player Search Menu**: Completely redesigned from Excel-style tables to authentic SWOS arcade styling with orange/brown gradient buttons and deep blue backgrounds
 - **Position Filtering**: Real-time filtering with SWOS-style buttons (ALL, GK, DEF, MID, FWD) and smooth animations
