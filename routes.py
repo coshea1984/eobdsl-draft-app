@@ -130,10 +130,10 @@ def draft_room(room_id):
     if drafted_player_ids:
         available_players = Player.query.filter(
             ~Player.id.in_(drafted_player_ids)
-        ).order_by(Player.total_points.desc()).limit(50).all()
+        ).order_by(Player.price.desc()).limit(50).all()
     else:
-        # No picks yet, show top players
-        available_players = Player.query.order_by(Player.total_points.desc()).limit(50).all()
+        # No picks yet, show top players by FPL value
+        available_players = Player.query.order_by(Player.price.desc()).limit(50).all()
     
     return render_template('draft_room.html', 
                          room=room, 

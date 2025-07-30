@@ -104,14 +104,22 @@ Preferred communication style: Simple, everyday language.
 - **Arcade Sound Effects**: Integrated classic SWOS-style beep sounds (800Hz to 600Hz frequency sweep) on all button interactions
 - **Enhanced Animations**: Added glowing header text, hover effects, and smooth visual feedback matching the beloved "system online" banner aesthetic
 
-### FBref Data Integration
-- **Web Scraping Functionality**: Implemented scraper targeting https://fbref.com/en/comps/9/Premier-League-Stats with proper browser header spoofing
-- **Fallback System**: Demo data with top Premier League performers when live scraping is blocked
-- **CSV Export**: Saves comprehensive player statistics to fbref_data.csv in project root
-- **Route Integration**: Added /scrape_fbref route accessible from main menu
+### European League Data Integration (July 30, 2025)
+- **Understat Integration**: Successfully fetched 2,207 players from 4 European leagues (Bundesliga, Serie A, La Liga, Ligue 1)
+- **Package Installation**: Added aiohttp, understat, pandas for advanced data processing
+- **League Coefficients**: Built comprehensive weighting system for fair EPL performance comparison
+- **Flask Routes**: Added /fetch-understat, /understat-status, /european-comparison for real-time data access
+- **CSV Export**: Combined European dataset with EPL-equivalent statistics for draft intelligence
+
+### AI Draft System Enhancement (July 30, 2025)
+- **Comprehensive Scoring**: AI now uses FPL value (30%), position needs (25%), performance (20%), value-for-money (15%), and injury risk (10%)
+- **FPL Value Sorting**: All player lists now default to FPL official price sorting (highest to lowest)
+- **Smart Position Analysis**: AI prioritizes urgent position needs and applies personality-based risk tolerance
+- **Transfermarkt Integration**: Injury history data influences AI decisions (players with 300+ days missed penalized)
+- **JavaScript Fixes**: Resolved addEventListener null errors with proper DOM element checking
 
 ### Technical Achievements
-- **JavaScript Error Fixes**: Resolved null reference errors in arcade sound system with proper null checking
+- **Data-Driven Decisions**: AI uses real injury statistics, European performance benchmarks, and official FPL pricing
 - **Eliminated Legacy UI**: Successfully removed all "ugly stacked buttons and Excel-style tables" as requested
 - **Maintained Functionality**: Preserved all search and filtering capabilities while achieving authentic SWOS aesthetic
 - **Audio System**: Web Audio API implementation with graceful fallback for unsupported browsers

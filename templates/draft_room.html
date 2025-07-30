@@ -191,11 +191,11 @@
             <!-- SWOS-Style Available Players -->
             <div class="swos-players-container" style="max-height: 500px; overflow-y: auto;">
                 {% for player in available_players %}
-                <div class="swos-player-btn" data-position="{{ player.position }}" data-league="{{ player.league or 'Premier League' }}">
+                <div class="swos-player-btn" data-position="{{ player.position }}" data-league="{{ player.league or 'Premier League' }}" data-fpl-value="{{ player.price or 0 }}">
                     <div class="swos-player-info">
                         <div class="swos-player-name">{{ player.name }}</div>
                         <div class="swos-player-team">{{ player.team.name if player.team else 'Unknown Team' }}</div>
-                        <div class="swos-player-stats">£{{ "%.1f" | format(player.fpl_price or 0) }}M | {{ player.total_points or 0 }} pts</div>
+                        <div class="swos-player-stats">£{{ "%.1f" | format(player.price or 0) }}M | {{ player.total_points or 0 }} pts</div>
                     </div>
                     <div class="swos-position pos-{{ player.position.lower() }}">{{ player.position }}</div>
                     <button class="swos-pick-btn player-pick-btn" 
@@ -320,33 +320,44 @@ function toggleAutoRefresh() {
 // SWOS Draft Interface
 document.addEventListener('DOMContentLoaded', function() {
     
+    // Sort players by FPL value by default
+    sortPlayersByFPLValue();
+    
     // Handle SWOS navigation filters
-    document.querySelectorAll('.swos-nav-btn').forEach(button => {
-        button.addEventListener('click', function() {
-            // Play arcade sound
-            playArcadeSound();
-            // Update active state
-            document.querySelectorAll('.swos-nav-btn').forEach(btn => btn.classList.remove('swos-nav-active'));
-            this.classList.add('swos-nav-active');
-            
-            // Apply filter
-            const filterType = this.dataset.filter;
-            const filterValue = this.dataset.value;
-            
-            document.querySelectorAll('.swos-player-btn').forEach(playerBtn => {
-                const shouldShow = !filterValue || playerBtn.dataset[filterType] === filterValue;
-                playerBtn.style.display = shouldShow ? 'flex' : 'none';
+    const navButtons = document.querySelectorAll('.swos-nav-btn');
+    if (navButtons.length > 0) {
+        navButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Play arcade sound
+                playArcadeSound();
+                // Update active state
+                document.querySelectorAll('.swos-nav-btn').forEach(btn => btn.classList.remove('swos-nav-active'));
+                this.classList.add('swos-nav-active');
+                
+                // Apply filter
+                const filterType = this.dataset.filter;
+                const filterValue = this.dataset.value;
+                
+                document.querySelectorAll('.swos-player-btn').forEach(playerBtn => {
+                    const shouldShow = !filterValue || playerBtn.dataset[filterType] === filterValue;
+                    playerBtn.style.display = shouldShow ? 'flex' : 'none';
+                });
+                
+                // Re-sort visible players by FPL value
+                sortPlayersByFPLValue();
             });
         });
-    });
+    }
     
     // Handle player pick buttons
-    document.querySelectorAll('.player-pick-btn').forEach(button => {
-        button.addEventListener('click', function() {
-            // Play arcade sound
-            playArcadeSound();
-            const playerId = this.dataset.playerId;
-            const roomId = {{ room.id }};
+    const pickButtons = document.querySelectorAll('.player-pick-btn');
+    if (pickButtons.length > 0) {
+        pickButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Play arcade sound
+                playArcadeSound();
+                const playerId = this.dataset.playerId;
+                const roomId = {{ room.id }};
             
             // Disable button during request
             this.disabled = true;
@@ -393,9 +404,31 @@ document.addEventListener('DOMContentLoaded', function() {
                 this.style.background = '';
             });
         });
+    }
+});
+
+// Sort players by FPL value function
+function sortPlayersByFPLValue() {
+    const playerContainer = document.querySelector('.swos-players-grid');
+    if (!playerContainer) return;
+    
+    const players = Array.from(playerContainer.querySelectorAll('.swos-player-btn'));
+    if (players.length === 0) return;
+    
+    // Sort by FPL value (descending - highest value first)
+    players.sort((a, b) => {
+        const valueA = parseFloat(a.dataset.fplValue || '0');
+        const valueB = parseFloat(b.dataset.fplValue || '0');
+        return valueB - valueA; // Descending order
     });
     
-    // Auto-refresh every 3 seconds to show AI picks with notifications
+    // Reorder DOM elements
+    players.forEach(player => {
+        playerContainer.appendChild(player);
+    });
+}
+    
+// Auto-refresh every 3 seconds to show AI picks with notifications
     let lastPickCount = document.querySelectorAll('.pick-row, .recent-pick').length;
     
     setInterval(() => {
