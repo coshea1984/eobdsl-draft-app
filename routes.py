@@ -191,6 +191,40 @@ def resume_draft(room_id):
 
 # Player API endpoint - consolidated into single route below
 
+@app.route('/player/<int:player_id>')
+def player_profile(player_id):
+    """Display full Championship Manager style player profile"""
+    try:
+        from fetch_draftfantasy_rules import load_scoring_rules, calculate_projected_points
+        
+        player = Player.query.get_or_404(player_id)
+        
+        # Load scoring rules for point calculation
+        scoring_rules = load_scoring_rules()
+        
+        # Prepare player stats for point calculation
+        player_stats = {
+            'position': player.position,
+            'goals_scored': getattr(player, 'goals_scored', 0),
+            'assists': getattr(player, 'assists', 0),
+            'clean_sheets': getattr(player, 'clean_sheets', 0),
+            'yellow_cards': getattr(player, 'yellow_cards', 0),
+            'red_cards': getattr(player, 'red_cards', 0),
+            'appearances': getattr(player, 'appearances', 0),
+            'minutes': getattr(player, 'minutes', 0),
+            'bonus': getattr(player, 'bonus', 0),
+        }
+        
+        # Calculate projected points
+        projected_points = calculate_projected_points(player_stats, scoring_rules)
+        
+        return render_template('player_profile.html', player=player, projected_points=projected_points)
+        
+    except Exception as e:
+        logging.error(f"Error loading player profile {player_id}: {e}")
+        flash(f"Error loading player profile: {e}")
+        return redirect(url_for('player_search'))
+
 @app.route('/api/player/<int:player_id>')
 def get_player_profile_data(player_id):
     """Get detailed player data for profile modal"""
