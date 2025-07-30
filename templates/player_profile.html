@@ -6,20 +6,94 @@
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/swos_arcade.css') }}">
 <style>
-/* Championship Manager Player Profile Styling */
+/* Championship Manager Player Profile Styling with Team Colors */
 .player-profile-container {
-    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="crowd" patternUnits="userSpaceOnUse" width="20" height="20"><circle cx="10" cy="10" r="2" fill="%23333" opacity="0.3"/></pattern></defs><rect width="100" height="100" fill="%23001122"/><rect width="100" height="100" fill="url(%23crowd)"/></svg>') center/cover,
-                linear-gradient(135deg, #001122 0%, #002244 100%);
+    {% set team_name = player.team.name if player.team else player.team_name or 'Unknown Team' %}
+    {% if 'Manchester United' in team_name or 'Man Utd' in team_name %}
+        background: linear-gradient(135deg, #660000 0%, #cc0000 20%, #990000 100%);
+    {% elif 'Liverpool' in team_name %}
+        background: linear-gradient(135deg, #c8102e 0%, #f6eb61 20%, #c8102e 100%);
+    {% elif 'Chelsea' in team_name %}
+        background: linear-gradient(135deg, #034694 0%, #6cabdd 20%, #034694 100%);
+    {% elif 'Arsenal' in team_name %}
+        background: linear-gradient(135deg, #ef0107 0%, #9c824a 20%, #ef0107 100%);
+    {% elif 'Manchester City' in team_name or 'Man City' in team_name %}
+        background: linear-gradient(135deg, #6cabdd 0%, #ffce00 20%, #6cabdd 100%);
+    {% elif 'Tottenham' in team_name or 'Spurs' in team_name %}
+        background: linear-gradient(135deg, #132257 0%, #ffffff 20%, #132257 100%);
+    {% elif 'Newcastle' in team_name %}
+        background: linear-gradient(135deg, #000000 0%, #ffffff 20%, #000000 100%);
+    {% elif 'West Ham' in team_name %}
+        background: linear-gradient(135deg, #7a263a 0%, #1bb1e7 20%, #7a263a 100%);
+    {% elif 'Brighton' in team_name %}
+        background: linear-gradient(135deg, #0057b8 0%, #ffcd00 20%, #0057b8 100%);
+    {% elif 'Aston Villa' in team_name %}
+        background: linear-gradient(135deg, #95bfe5 0%, #670e36 20%, #95bfe5 100%);
+    {% elif 'Crystal Palace' in team_name %}
+        background: linear-gradient(135deg, #1b458f 0%, #eb302e 20%, #1b458f 100%);
+    {% elif 'Everton' in team_name %}
+        background: linear-gradient(135deg, #003399 0%, #ffffff 20%, #003399 100%);
+    {% elif 'Leeds' in team_name %}
+        background: linear-gradient(135deg, #ffffff 0%, #ffcd00 20%, #ffffff 100%);
+    {% elif 'Leicester' in team_name %}
+        background: linear-gradient(135deg, #003090 0%, #ffcd00 20%, #003090 100%);
+    {% elif 'Wolves' in team_name %}
+        background: linear-gradient(135deg, #fdb913 0%, #231f20 20%, #fdb913 100%);
+    {% elif 'Southampton' in team_name %}
+        background: linear-gradient(135deg, #d71920 0%, #ffffff 20%, #d71920 100%);
+    {% elif 'Burnley' in team_name %}
+        background: linear-gradient(135deg, #6c1d45 0%, #99d6ea 20%, #6c1d45 100%);
+    {% elif 'Fulham' in team_name %}
+        background: linear-gradient(135deg, #ffffff 0%, #cc0000 20%, #ffffff 100%);
+    {% elif 'Brentford' in team_name %}
+        background: linear-gradient(135deg, #e30613 0%, #ffd230 20%, #e30613 100%);
+    {% else %}
+        background: linear-gradient(135deg, #001122 0%, #003366 20%, #002244 100%);
+    {% endif %}
     min-height: 100vh;
     padding: 0;
     color: #fff;
     font-family: 'Courier New', monospace;
+    background-attachment: fixed;
 }
 
 .player-header {
-    background: linear-gradient(180deg, #cc3333 0%, #aa1111 100%);
+    {% set team_name = player.team.name if player.team else player.team_name or 'Unknown Team' %}
+    {% if 'Manchester United' in team_name or 'Man Utd' in team_name %}
+        background: linear-gradient(180deg, #cc0000 0%, #990000 100%);
+        border-bottom: 4px solid #ffdd00;
+    {% elif 'Liverpool' in team_name %}
+        background: linear-gradient(180deg, #c8102e 0%, #a00e27 100%);
+        border-bottom: 4px solid #f6eb61;
+    {% elif 'Chelsea' in team_name %}
+        background: linear-gradient(180deg, #034694 0%, #023a7a 100%);
+        border-bottom: 4px solid #ffffff;
+    {% elif 'Arsenal' in team_name %}
+        background: linear-gradient(180deg, #ef0107 0%, #cc0106 100%);
+        border-bottom: 4px solid #9c824a;
+    {% elif 'Manchester City' in team_name or 'Man City' in team_name %}
+        background: linear-gradient(180deg, #6cabdd 0%, #5a9bc4 100%);
+        border-bottom: 4px solid #ffce00;
+    {% elif 'Tottenham' in team_name or 'Spurs' in team_name %}
+        background: linear-gradient(180deg, #132257 0%, #0f1a47 100%);
+        border-bottom: 4px solid #ffffff;
+    {% elif 'Newcastle' in team_name %}
+        background: linear-gradient(180deg, #000000 0%, #333333 100%);
+        border-bottom: 4px solid #ffffff;
+    {% elif 'West Ham' in team_name %}
+        background: linear-gradient(180deg, #7a263a 0%, #661f2f 100%);
+        border-bottom: 4px solid #1bb1e7;
+    {% elif 'Brighton' in team_name %}
+        background: linear-gradient(180deg, #0057b8 0%, #004a9f 100%);
+        border-bottom: 4px solid #ffcd00;
+    {% elif 'Aston Villa' in team_name %}
+        background: linear-gradient(180deg, #670e36 0%, #55082b 100%);
+        border-bottom: 4px solid #95bfe5;
+    {% else %}
+        background: linear-gradient(180deg, #cc3333 0%, #aa1111 100%);
+        border-bottom: 4px solid #ffdd00;
+    {% endif %}
     border: none;
-    border-bottom: 4px solid #ffdd00;
     padding: 15px 0;
     margin: 0 0 0 0;
     text-align: center;
@@ -204,15 +278,48 @@
 }
 
 .player-info-line {
-    background: linear-gradient(180deg, #ffdd00 0%, #ccaa00 100%);
-    color: #001122;
+    {% set team_name = player.team.name if player.team else player.team_name or 'Unknown Team' %}
+    {% if 'Manchester United' in team_name or 'Man Utd' in team_name %}
+        background: linear-gradient(180deg, #ffdd00 0%, #ccaa00 100%);
+        color: #990000;
+    {% elif 'Liverpool' in team_name %}
+        background: linear-gradient(180deg, #f6eb61 0%, #d4c954 100%);
+        color: #c8102e;
+    {% elif 'Chelsea' in team_name %}
+        background: linear-gradient(180deg, #ffffff 0%, #e6e6e6 100%);
+        color: #034694;
+    {% elif 'Arsenal' in team_name %}
+        background: linear-gradient(180deg, #9c824a 0%, #8a7141 100%);
+        color: #ef0107;
+    {% elif 'Manchester City' in team_name or 'Man City' in team_name %}
+        background: linear-gradient(180deg, #ffce00 0%, #e6b800 100%);
+        color: #6cabdd;
+    {% elif 'Tottenham' in team_name or 'Spurs' in team_name %}
+        background: linear-gradient(180deg, #ffffff 0%, #e6e6e6 100%);
+        color: #132257;
+    {% elif 'Newcastle' in team_name %}
+        background: linear-gradient(180deg, #ffffff 0%, #e6e6e6 100%);
+        color: #000000;
+    {% elif 'West Ham' in team_name %}
+        background: linear-gradient(180deg, #1bb1e7 0%, #1899c7 100%);
+        color: #7a263a;
+    {% elif 'Brighton' in team_name %}
+        background: linear-gradient(180deg, #ffcd00 0%, #e6b800 100%);
+        color: #0057b8;
+    {% elif 'Aston Villa' in team_name %}
+        background: linear-gradient(180deg, #95bfe5 0%, #7fa8d1 100%);
+        color: #670e36;
+    {% else %}
+        background: linear-gradient(180deg, #ffdd00 0%, #ccaa00 100%);
+        color: #001122;
+    {% endif %}
     text-align: center;
     padding: 8px 0;
     margin: 0;
     font-family: 'Courier New', monospace;
     font-weight: bold;
     font-size: 14px;
-    border-top: 2px solid #001122;
+    border-top: 2px solid rgba(0,0,0,0.3);
     text-shadow: none;
 }
 </style>
