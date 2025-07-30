@@ -201,7 +201,7 @@
             <!-- SWOS-Style Available Players -->
             <div class="swos-players-container" style="max-height: 500px; overflow-y: auto;">
                 {% for player in available_players %}
-                <div class="swos-player-btn" data-position="{{ player.position }}" data-league="{{ player.league or 'Premier League' }}" data-fpl-value="{{ player.fpl_price or 0 }}" onclick="showPlayerProfile({{ player.id }})">
+                <div class="swos-player-btn" data-position="{{ player.position }}" data-league="{{ player.league or 'Premier League' }}" data-fpl-value="{{ player.fpl_price or 0 }}" onclick="showPlayerProfile('{{ player.id }}')">
                     <div class="swos-player-info">
                         <div class="swos-player-name">{{ player.name }}</div>
                         <div class="swos-player-team">{{ player.team.name if player.team else 'Unknown Team' }}</div>
@@ -503,24 +503,24 @@ document.addEventListener('DOMContentLoaded', function() {
                 playArcadeSound();
                 const playerId = this.dataset.playerId;
                 const roomId = {{ room.id }};
-            
-            // Disable button during request
-            this.disabled = true;
-            this.textContent = 'PICKING...';
-            
-            // Add visual feedback
-            this.style.background = 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%)';
-            
-            fetch('/make_pick', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    room_id: roomId,
-                    player_id: playerId
+                
+                // Disable button during request
+                this.disabled = true;
+                this.textContent = 'PICKING...';
+                
+                // Add visual feedback
+                this.style.background = 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%)';
+                
+                fetch('/make_pick', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        room_id: roomId,
+                        player_id: playerId
+                    })
                 })
-            })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
@@ -735,7 +735,7 @@ function pickPlayerFromProfile() {
     // Play arcade sound
     playArcadeSound();
     
-    const roomId = document.body.dataset.roomId;
+    const roomId = {{ room.id }};
     
     fetch('/make_pick', {
         method: 'POST',
