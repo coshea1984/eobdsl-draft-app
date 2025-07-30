@@ -101,7 +101,7 @@ def create_draft():
         flash('Error creating draft room. Please try again.', 'error')
         return redirect(url_for('draft_lobby'))
 
-@app.route('/join_draft/<int:room_id>')
+@app.route('/join_draft/<int:room_id>', methods=['GET', 'POST'])
 def join_draft(room_id):
     """Join an existing draft room"""
     room = DraftRoom.query.get_or_404(room_id)
@@ -110,8 +110,14 @@ def join_draft(room_id):
         flash('This draft has already started or finished.', 'error')
         return redirect(url_for('draft_lobby'))
     
-    session['current_room'] = room_id
-    return redirect(url_for('draft_room', room_id=room_id))
+    if request.method == 'POST':
+        manager_name = request.form.get('manager_name', 'Anonymous Manager')
+        session['manager_name'] = manager_name
+        session['current_room'] = room_id
+        return redirect(url_for('draft_room', room_id=room_id))
+    
+    # Show join form if GET request
+    return render_template('join_draft.html', room=room)
 
 @app.route('/draft_room/<int:room_id>')
 def draft_room(room_id):
@@ -291,14 +297,26 @@ def make_pick():
         player_id = request.json.get('player_id')
         manager_name = session.get('manager_name')
         
-        if not all([room_id, player_id, manager_name]):
-            return jsonify({'success': False, 'error': 'Missing required data'})
+        logging.info(f"Make pick attempt - Room: {room_id}, Player: {player_id}, Manager: {manager_name}")
+        
+        if not room_id or not player_id:
+            return jsonify({'success': False, 'error': 'Missing room_id or player_id'})
+        
+        if not manager_name:
+            return jsonify({'success': False, 'error': 'Manager name not found in session'})
         
         room = DraftRoom.query.get_or_404(room_id)
         participant = DraftParticipant.query.filter_by(room_id=room_id, name=manager_name).first()
         
         if not participant:
-            return jsonify({'success': False, 'error': 'Participant not found'})
+            # Try to find participant by room creator name if session doesn't match
+            participant = DraftParticipant.query.filter_by(room_id=room_id, name=room.creator_name).first()
+            if participant:
+                # Update session to match
+                session['manager_name'] = room.creator_name
+                logging.info(f"Updated session manager name to: {room.creator_name}")
+            else:
+                return jsonify({'success': False, 'error': f'Participant not found for manager: {manager_name}'})
         
         # Check if it's the participant's turn
         current_turn = draft_engine.get_current_turn(room_id)

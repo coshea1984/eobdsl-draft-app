@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Join Draft - {{ room.name }}{% endblock %}
+
+{% block page_title %}Join Draft{% endblock %}
+
+{% block content %}
+<div class="cm-form-container">
+    <div class="cm-form">
+        <h2>Join Draft: {{ room.name }}</h2>
+        <p>Created by: {{ room.creator_name }}</p>
+        <p>Max Participants: {{ room.max_participants }}</p>
+        
+        <form method="POST">
+            <div class="form-group">
+                <label for="manager_name">Your Manager Name:</label>
+                <input type="text" id="manager_name" name="manager_name" required 
+                       placeholder="Enter your manager name" class="form-input">
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="cm-button primary">Join Draft</button>
+                <a href="{{ url_for('draft_lobby') }}" class="cm-button secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
