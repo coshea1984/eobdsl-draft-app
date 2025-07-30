@@ -124,16 +124,16 @@ def draft_room(room_id):
     manager_name = session.get('manager_name', 'Anonymous')
     current_participant = next((p for p in participants if p.name == manager_name), None)
     
-    # Get available players (not yet drafted)
+    # Get available players (not yet drafted) - show both EPL and European players
     drafted_player_ids = [pick.player_id for pick in picks] if picks else []
     
     if drafted_player_ids:
         available_players = Player.query.filter(
             ~Player.id.in_(drafted_player_ids)
-        ).order_by(Player.fpl_price.desc()).limit(50).all()
+        ).order_by(Player.fpl_price.desc(), Player.goals_scored.desc()).limit(100).all()
     else:
-        # No picks yet, show top players by FPL value
-        available_players = Player.query.order_by(Player.fpl_price.desc()).limit(50).all()
+        # No picks yet, show top players by FPL value, then by goals for European players
+        available_players = Player.query.order_by(Player.fpl_price.desc(), Player.goals_scored.desc()).limit(100).all()
     
     return render_template('draft_room.html', 
                          room=room, 

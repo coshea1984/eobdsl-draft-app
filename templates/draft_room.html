@@ -198,12 +198,22 @@
                         <div class="swos-player-stats">£{{ "%.1f" | format(player.fpl_price or 0) }}M | {{ player.total_points or 0 }} pts</div>
                     </div>
                     <div class="swos-position pos-{{ player.position.lower() }}">{{ player.position }}</div>
-                    <button class="swos-pick-btn player-pick-btn" 
-                            data-player-id="{{ player.id }}"
-                            onclick="event.stopPropagation()"
-                            {% if room.status != 'active' %}disabled{% endif %}>
-                        PICK
-                    </button>
+                    {% if player.league == 'Premier League' %}
+                        <button class="swos-pick-btn player-pick-btn" 
+                                data-player-id="{{ player.id }}"
+                                onclick="event.stopPropagation()"
+                                {% if room.status != 'active' %}disabled{% endif %}>
+                            PICK
+                        </button>
+                    {% else %}
+                        <div class="league-badge-unavailable">
+                            {% if player.league == 'Bundesliga' %}BSL
+                            {% elif player.league == 'La Liga' %}LAL
+                            {% elif player.league == 'Ligue 1' %}LG1
+                            {% elif player.league == 'Serie A' %}SRA
+                            {% else %}EUR{% endif %}
+                        </div>
+                    {% endif %}
                 </div>
                 {% endfor %}
             </div>
