@@ -1,13 +1,17 @@
 {% extends "base.html" %}
 
-{% block title %}Player Search - Fantasy EPL Draft Assistant{% endblock %}
+{% block title %}Player Search - EOBDSL Draft App{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/swos_arcade.css') }}">
+<script src="{{ url_for('static', filename='js/swos_sounds.js') }}"></script>
+<script src="{{ url_for('static', filename='js/enhanced_swos_effects.js') }}"></script>
+<script src="{{ url_for('static', filename='js/phase_4_enhancements.js') }}"></script>
+{% endblock %}
 
 {% block content %}
-<!-- SWOS Arcade Header -->
-<div style="background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); border: 3px solid #3b82f6; border-radius: 8px; padding: 15px; margin-bottom: 20px; text-align: center;">
-    <h1 style="color: #fff; margin: 0; font-size: 18px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); animation: glow 2s ease-in-out infinite alternate;">
-        🔍 PLAYER DATABASE - 2024/25 SEASON
-    </h1>
+<!-- Enhanced SWOS Arcade Header -->
+<div class="main-header">
+    <h1>🔍 PLAYER DATABASE - 2024/25 SEASON</h1>
     <div style="color: #cbd5e1; font-size: 12px; margin-top: 5px;">
         {{ players|length }} ACTIVE PREMIER LEAGUE PLAYERS
     </div>
