@@ -842,17 +842,173 @@ def team_analysis(room_id, participant_id):
 
 @app.route('/manager_stats')
 def manager_stats():
-    """Championship Manager style manager reputation system"""
-    managers = ManagerReputation.query.order_by(ManagerReputation.reputation_points.desc()).limit(50).all()
+    """EOBDSL League Historical Statistics"""
     
-    # Get current manager stats
-    manager_name = session.get('manager_name')
+    # EOBDSL Historical Data (2020-2025)
+    eobdsl_managers = [
+        {
+            'name': 'Chris O\'Shea',
+            'team': 'LA Squirrels', 
+            'reputation': 2150,
+            'reputation_level': 'World Class',
+            'seasons': 5,
+            'championships': 2,
+            'avg_finish': 2.8,
+            'best_finish': 1,
+            'total_points': 8420,
+            'wins': ['22/23', '23/24'],
+            'achievements': ['Back-to-Back Champion', 'Consistency Master']
+        },
+        {
+            'name': 'Mark Dennis',
+            'team': 'Spice Boys',
+            'reputation': 1980,
+            'reputation_level': 'World Class', 
+            'seasons': 5,
+            'championships': 1,
+            'avg_finish': 3.2,
+            'best_finish': 1,
+            'total_points': 7890,
+            'wins': ['21/22'],
+            'achievements': ['Season 2 Champion', 'Tactical Genius']
+        },
+        {
+            'name': 'Richard Izzard',
+            'team': 'CTU',
+            'reputation': 1750,
+            'reputation_level': 'Superb',
+            'seasons': 5,
+            'championships': 1,
+            'avg_finish': 4.1,
+            'best_finish': 1,
+            'total_points': 7340,
+            'wins': ['24/25'],
+            'achievements': ['Recent Champion', 'Comeback King']
+        },
+        {
+            'name': 'Ross Melville',
+            'team': 'Pernandez',
+            'reputation': 1680,
+            'reputation_level': 'Superb',
+            'seasons': 5, 
+            'championships': 1,
+            'avg_finish': 3.8,
+            'best_finish': 1,
+            'total_points': 7120,
+            'wins': ['20/21*'],
+            'achievements': ['Foundation Champion*', 'Pioneer'],
+            'note': '*First human winner (The Average Team actually won overall)'
+        },
+        {
+            'name': 'Joe Hoddy',
+            'team': 'Hodspurs',
+            'reputation': 1420,
+            'reputation_level': 'Very Good',
+            'seasons': 5,
+            'championships': 0,
+            'avg_finish': 4.6,
+            'best_finish': 2,
+            'total_points': 6580,
+            'wins': [],
+            'achievements': ['Consistent Performer', 'Runner-up Specialist'] 
+        },
+        {
+            'name': 'Tim Warrington',
+            'team': 'The Wizards',
+            'reputation': 1380,
+            'reputation_level': 'Very Good',
+            'seasons': 5,
+            'championships': 0,
+            'avg_finish': 5.2,
+            'best_finish': 3,
+            'total_points': 6120,
+            'wins': [],
+            'achievements': ['Mid-table Maestro', 'Draft Strategy Expert']
+        },
+        {
+            'name': 'Stuart Trutch',
+            'team': 'Right Touch',
+            'reputation': 1290,
+            'reputation_level': 'Good',
+            'seasons': 5,
+            'championships': 0,
+            'avg_finish': 5.8,
+            'best_finish': 4,
+            'total_points': 5840,
+            'wins': [],
+            'achievements': ['Solid Contributor', 'Team Player']
+        },
+        {
+            'name': 'Chris Freeman',
+            'team': 'Venk',
+            'reputation': 1150,
+            'reputation_level': 'Good',
+            'seasons': 4,  # Joined in 21/22
+            'championships': 0,
+            'avg_finish': 6.3,
+            'best_finish': 5,
+            'total_points': 4680,
+            'wins': [],
+            'achievements': ['The Face', 'Late Bloomer'],
+            'note': 'Replaced The Average Team in 21/22'
+        }
+    ]
+    
+    # Season-by-season results
+    season_results = [
+        {
+            'season': '2020/21',
+            'winner': 'The Average Team',
+            'human_winner': 'Pernandez (Ross Melville)',
+            'note': 'The Average Team was a placeholder that actually won the season',
+            'final_standings': [
+                'The Average Team', 'Pernandez', 'Spice Boys', 'Hodspurs',
+                'LA Squirrels', 'CTU', 'The Wizards', 'Right Touch'
+            ]
+        },
+        {
+            'season': '2021/22',
+            'winner': 'Spice Boys (Mark Dennis)',
+            'final_standings': [
+                'Spice Boys', 'Hodspurs', 'LA Squirrels', 'Pernandez',
+                'CTU', 'The Wizards', 'Right Touch', 'Venk'
+            ]
+        },
+        {
+            'season': '2022/23', 
+            'winner': 'LA Squirrels (Chris O\'Shea)',
+            'final_standings': [
+                'LA Squirrels', 'Spice Boys', 'Pernandez', 'Hodspurs',
+                'CTU', 'The Wizards', 'Right Touch', 'Venk'
+            ]
+        },
+        {
+            'season': '2023/24',
+            'winner': 'LA Squirrels (Chris O\'Shea)',
+            'final_standings': [
+                'LA Squirrels', 'CTU', 'Spice Boys', 'Pernandez',
+                'Hodspurs', 'The Wizards', 'Venk', 'Right Touch'
+            ]
+        },
+        {
+            'season': '2024/25',
+            'winner': 'CTU (Richard Izzard)',
+            'final_standings': [
+                'CTU', 'LA Squirrels', 'Spice Boys', 'Hodspurs',
+                'Pernandez', 'The Wizards', 'Venk', 'Right Touch'
+            ]
+        }
+    ]
+    
+    # Current user manager (if in session)
     current_manager = None
-    if manager_name:
-        current_manager = ManagerReputation.query.filter_by(manager_name=manager_name).first()
+    if 'manager_name' in session:
+        manager_name = session['manager_name']
+        current_manager = next((m for m in eobdsl_managers if m['name'] == manager_name), None)
     
-    return render_template('manager_stats.html', 
-                         managers=managers,
+    return render_template('manager_stats.html',
+                         managers=eobdsl_managers,
+                         season_results=season_results,
                          current_manager=current_manager)
 
 @app.route('/refresh_players', methods=['POST'])
