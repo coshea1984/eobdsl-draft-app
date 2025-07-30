@@ -53,6 +53,15 @@ class Player(db.Model):
     season = db.Column(db.String(10), default='2024-25')  # Season identifier
     injury_status = db.Column(db.String(20), default='Available')  # Available, Injured, Suspended, Doubtful
     points_per_game = db.Column(db.Float, default=0.0)  # Calculated points per game
+    nationality = db.Column(db.String(50))  # Player nationality
+    age = db.Column(db.Integer)  # Player age
+    expected_goals = db.Column(db.Float)  # xG from advanced stats
+    expected_assists = db.Column(db.Float)  # xA from advanced stats
+    yellow_cards = db.Column(db.Integer, default=0)
+    red_cards = db.Column(db.Integer, default=0)
+    bonus = db.Column(db.Integer, default=0)
+    starts = db.Column(db.Integer, default=0)
+    team_name = db.Column(db.String(100))  # Team name for display
     
     # Relationships
     team = db.relationship('Team', backref='players')
