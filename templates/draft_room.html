@@ -367,45 +367,18 @@
     </div>
 </div>
 
-<!-- Enhanced Draft Room Controls -->
-<div class="draft-controls-panel">
-    <div class="controls-container">
-        
-        <!-- Left Controls -->
-        <div class="control-group">
-            <a href="{{ url_for('draft_lobby') }}" class="cm-control-btn back-btn">
-                <span class="btn-icon">🏠</span>
-                <span class="btn-text">Back to Lobby</span>
-            </a>
-            <button onclick="window.location.reload()" class="cm-control-btn refresh-btn">
-                <span class="btn-icon">🔄</span>
-                <span class="btn-text">Refresh</span>
-            </button>
-        </div>
-        
-        <!-- Center Status -->
-        <div class="status-display">
-            <div class="status-badge">
-                <span class="status-dot"></span>
-                <span class="status-text">DRAFT ACTIVE</span>
-            </div>
-        </div>
-        
-        <!-- Right Controls -->
-        <div class="control-group">
-            <button onclick="toggleAutoRefresh()" id="auto-refresh-btn" class="cm-control-btn auto-refresh-btn active">
-                <span class="btn-icon">⚡</span>
-                <span class="btn-text">Auto-Refresh: ON</span>
-            </button>
-            {% if current_participant %}
-            <a href="{{ url_for('team_analysis', room_id=room.id, participant_id=current_participant.id) }}" class="cm-control-btn team-btn">
-                <span class="btn-icon">⚽</span>
-                <span class="btn-text">My Team</span>
-            </a>
-            {% endif %}
-        </div>
-        
+<!-- Thin Top Draft Controls -->
+<div class="thin-draft-controls">
+    <a href="{{ url_for('draft_lobby') }}" class="thin-control-btn">🏠 Back</a>
+    <button onclick="window.location.reload()" class="thin-control-btn">🔄 Refresh</button>
+    <div class="thin-status-badge">
+        <span class="thin-status-dot"></span>
+        DRAFT ACTIVE
     </div>
+    <button onclick="toggleAutoRefresh()" id="auto-refresh-btn" class="thin-control-btn auto-refresh-active">⚡ Auto-Refresh: ON</button>
+    {% if current_participant %}
+    <a href="{{ url_for('team_analysis', room_id=room.id, participant_id=current_participant.id) }}" class="thin-control-btn">⚽ My Team</a>
+    {% endif %}
 </div>
 
 <script>
@@ -443,14 +416,13 @@ let autoRefreshEnabled = true;
 function toggleAutoRefresh() {
     autoRefreshEnabled = !autoRefreshEnabled;
     const btn = document.getElementById('auto-refresh-btn');
-    const btnText = btn.querySelector('.btn-text');
     
-    btnText.textContent = 'Auto-Refresh: ' + (autoRefreshEnabled ? 'ON' : 'OFF');
+    btn.textContent = '⚡ Auto-Refresh: ' + (autoRefreshEnabled ? 'ON' : 'OFF');
     
     if (autoRefreshEnabled) {
-        btn.classList.add('active');
+        btn.classList.add('auto-refresh-active');
     } else {
-        btn.classList.remove('active');
+        btn.classList.remove('auto-refresh-active');
     }
     
     if (window.draftManager) {
@@ -501,8 +473,8 @@ document.addEventListener('DOMContentLoaded', function() {
             button.addEventListener('click', function() {
                 // Play arcade sound
                 playArcadeSound();
-                const playerId = this.dataset.playerId;
-                const roomId = {{ room.id }};
+                const playerId = parseInt(this.dataset.playerId);
+                const roomId = parseInt({{ room.id }});
                 
                 // Disable button during request
                 this.disabled = true;

@@ -380,3 +380,75 @@ html, body, div, span, p, h1, h2, h3, h4, h5, h6 {
     background: #1a1f2e !important;
     color: #e8e8e8 !important;
 }
+
+/* Thin Draft Controls */
+.thin-draft-controls {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 40px;
+    background: linear-gradient(90deg, #0a0f1c 0%, #1a1f2e 50%, #0a0f1c 100%);
+    border-bottom: 2px solid #ff8c00;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 0 20px;
+    z-index: 1000;
+    font-size: 12px;
+    font-weight: bold;
+    box-shadow: 0 2px 10px rgba(255, 140, 0, 0.3);
+}
+
+.thin-control-btn {
+    background: linear-gradient(135deg, #ff8c00 0%, #ffa500 100%);
+    color: #0a0f1c;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.thin-control-btn:hover {
+    background: linear-gradient(135deg, #ffd700 0%, #ffb347 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(255, 215, 0, 0.4);
+}
+
+.auto-refresh-active {
+    background: linear-gradient(135deg, #00ff88 0%, #00cc66 100%) !important;
+}
+
+.thin-status-badge {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.thin-status-dot {
+    width: 8px;
+    height: 8px;
+    background: #00ff88;
+    border-radius: 50%;
+    animation: swos-pulse 1s infinite;
+}
+
+/* Adjust main content to account for fixed header */
+.draft-board {
+    margin-top: 50px;
+}
