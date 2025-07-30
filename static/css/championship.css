@@ -66,7 +66,7 @@ body {
     font-size: 16px;
     font-weight: bold;
     background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
-                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><radialGradient id="crowd" cx="50%" cy="100%" r="50%"><stop offset="0%" style="stop-color:%234ade80;stop-opacity:1" /><stop offset="100%" style="stop-color:%23166534;stop-opacity:1" /></radialGradient></defs><rect width="1200" height="800" fill="url(%23crowd)"/><rect x="100" y="600" width="1000" height="200" fill="%2322c55e" stroke="%23ffffff" stroke-width="4"/><circle cx="600" cy="700" r="80" fill="none" stroke="%23ffffff" stroke-width="3"/><rect x="0" y="650" width="100" height="100" fill="none" stroke="%23ffffff" stroke-width="3"/><rect x="1100" y="650" width="100" height="100" fill="none" stroke="%23ffffff" stroke-width="3"/><line x1="600" y1="600" x2="600" y2="800" stroke="%23ffffff" stroke-width="2"/></svg>');
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><radialGradient id="crowd" cx="50%" cy="100%" r="50%"><stop offset="0%" style="stop-color:%230f4a32;stop-opacity:1" /><stop offset="100%" style="stop-color:%230a2f20;stop-opacity:1" /></radialGradient></defs><rect width="1200" height="800" fill="url(%23crowd)"/><rect x="100" y="600" width="1000" height="200" fill="%230f4a32" stroke="%23ffffff" stroke-width="4"/><circle cx="600" cy="700" r="80" fill="none" stroke="%23ffffff" stroke-width="3"/><rect x="0" y="650" width="100" height="100" fill="none" stroke="%23ffffff" stroke-width="3"/><rect x="1100" y="650" width="100" height="100" fill="none" stroke="%23ffffff" stroke-width="3"/><line x1="600" y1="600" x2="600" y2="800" stroke="%23ffffff" stroke-width="2"/></svg>');
     background-size: cover;
     background-attachment: fixed;
     color: #000;
@@ -79,10 +79,10 @@ body {
     min-height: 100vh;
 }
 
-/* Left sidebar - EOBDSL green theme */
+/* Left sidebar - EOBDSL racing green theme */
 .sidebar {
     width: 200px;
-    background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+    background: linear-gradient(180deg, #0f4a32 0%, #0a2f20 100%);
     border-right: 2px solid #8b9dc3;
     padding: 0;
     position: fixed;
@@ -92,7 +92,7 @@ body {
 
 /* Sidebar header */
 .sidebar-header {
-    background: #166534;
+    background: #0a2f20;
     color: #ffd700;
     padding: 15px;
     text-align: center;
@@ -139,7 +139,7 @@ body {
 
 .nav-menu a.active {
     background: #ffd700;
-    color: #166534;
+    color: #0a2f20;
     font-weight: bold;
 }
 
