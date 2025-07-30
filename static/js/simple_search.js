@@ -108,8 +108,8 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log('Simple search interface loaded - child-friendly navigation active');
 });
 
-// Simple player profile popup
-function showPlayerProfile(playerId) {
+// Global functions for player profile
+window.showPlayerProfile = function(playerId) {
     fetch(`/api/player/${playerId}`)
         .then(response => response.json())
         .then(data => {
@@ -134,7 +134,7 @@ function showPlayerProfile(playerId) {
         });
 }
 
-function closePlayerProfile() {
+window.closePlayerProfile = function() {
     document.getElementById('player-profile-modal').style.display = 'none';
     
     if (window.swosSound) {
