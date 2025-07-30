@@ -62,6 +62,10 @@ class Player(db.Model):
     bonus = db.Column(db.Integer, default=0)
     starts = db.Column(db.Integer, default=0)
     team_name = db.Column(db.String(100))  # Team name for display
+    ict_index = db.Column(db.Float)  # ICT Index from FPL
+    influence = db.Column(db.Float)  # Influence score
+    creativity = db.Column(db.Float)  # Creativity score
+    threat = db.Column(db.Float)  # Threat score
     
     # Relationships
     team = db.relationship('Team', backref='players')
