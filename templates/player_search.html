@@ -8,7 +8,9 @@
 <script src="{{ url_for('static', filename='js/swos_sounds.js') }}"></script>
 <script>
 // Simple player profile functions - embedded directly for reliability
-function showPlayerProfile(playerId) {
+console.log('JavaScript functions loading...');
+
+window.showPlayerProfile = function(playerId) {
     console.log('Showing player profile for ID:', playerId);
     fetch(`/api/player/${playerId}`)
         .then(response => response.json())
@@ -36,7 +38,7 @@ function showPlayerProfile(playerId) {
         });
 }
 
-function closePlayerProfile() {
+window.closePlayerProfile = function() {
     console.log('Closing player profile');
     document.getElementById('player-profile-modal').style.display = 'none';
     
@@ -159,7 +161,7 @@ document.addEventListener('DOMContentLoaded', function() {
     <div style="max-height: 600px; overflow-y: auto;">
         {% for player in players %}
         <div class="swos-search-player" data-position="{{ player.position }}" 
-             onclick="showPlayerProfile({{ player.id }})"
+             onclick="alert('Player: {{ player.name }}\\nTeam: {{ player.team.name if player.team else 'Unknown Team' }}\\nPosition: {{ player.position }}\\nPrice: £{{ '%.1f'|format(player.price or 0) }}M\\nGoals: {{ player.goals_scored or 0 }}\\nAssists: {{ player.assists or 0 }}')"
              style="background: linear-gradient(135deg, #cd853f 0%, #a0522d 50%, #8b4513 100%); border: 1px solid #fff; border-radius: 3px; margin: 2px 0; padding: 8px; display: flex; align-items: center; cursor: pointer; transition: all 0.2s ease;">
             
             <!-- Position Badge -->
