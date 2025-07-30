@@ -206,52 +206,78 @@ def sync_fpl_data_route():
         
         if 'error' in result:
             flash('Failed to sync FPL data. Please try again.', 'error')
+            return redirect(request.referrer or url_for('index'))
         else:
             flash(f'Successfully synced {result["players_synced"]} players from FPL!', 'success')
+            return redirect(request.referrer or url_for('player_search'))
         
-        return jsonify(result)
     except Exception as e:
         logging.error(f"Error syncing FPL data: {e}")
-        return jsonify({'error': str(e)})
+        flash(f'Error syncing FPL data: {str(e)}', 'error')
+        return redirect(request.referrer or url_for('index'))
 
 
 
 @app.route('/defensive_analysis')
 def defensive_analysis():
     """Analysis page for new defensive contribution rules"""
-    integration_service = PlayerIntegrationService()
-    
-    # Get top defensive performers
-    top_defenders = Player.query.filter(
-        Player.position == 'DEF',
-        Player.potential_defensive_points > 0
-    ).order_by(Player.potential_defensive_points.desc()).limit(20).all()
-    
-    top_mids = Player.query.filter(
-        Player.position == 'MID',
-        Player.potential_defensive_points > 0
-    ).order_by(Player.potential_defensive_points.desc()).limit(20).all()
-    
-    # Get value picks
-    value_picks = integration_service.get_defensive_value_picks()
-    
-    # Position analysis
-    position_stats = {}
-    for position in ['GK', 'DEF', 'MID', 'FWD']:
-        players = Player.query.filter(Player.position == position).all()
-        if players:
-            avg_defensive = sum(p.potential_defensive_points or 0 for p in players) / len(players)
-            position_stats[position] = {
-                'count': len(players),
-                'avg_defensive_points': round(avg_defensive, 2),
-                'max_defensive_points': max((p.potential_defensive_points or 0) for p in players)
-            }
-    
-    return render_template('defensive_analysis.html',
-                         top_defenders=top_defenders,
-                         top_mids=top_mids,
-                         value_picks=value_picks[:15],
-                         position_stats=position_stats)
+    try:
+        # Safe initialization
+        top_defenders = []
+        top_mids = []
+        value_picks = []
+        position_stats = {}
+        
+        # Check if we have defensive data
+        if hasattr(Player, 'potential_defensive_points'):
+            try:
+                # Get top defensive performers safely
+                top_defenders = Player.query.filter(
+                    Player.position == 'DEF',
+                    Player.potential_defensive_points > 0
+                ).order_by(Player.potential_defensive_points.desc()).limit(20).all()
+                
+                top_mids = Player.query.filter(
+                    Player.position == 'MID',
+                    Player.potential_defensive_points > 0
+                ).order_by(Player.potential_defensive_points.desc()).limit(20).all()
+                
+                # Get value picks safely
+                try:
+                    integration_service = PlayerIntegrationService()
+                    value_picks = integration_service.get_defensive_value_picks()[:15]
+                except:
+                    value_picks = []
+                
+                # Position analysis safely
+                for position in ['GK', 'DEF', 'MID', 'FWD']:
+                    try:
+                        players = Player.query.filter(Player.position == position).all()
+                        if players:
+                            avg_defensive = sum(getattr(p, 'potential_defensive_points', 0) or 0 for p in players) / len(players)
+                            position_stats[position] = {
+                                'count': len(players),
+                                'avg_defensive_points': round(avg_defensive, 2),
+                                'max_defensive_points': max((getattr(p, 'potential_defensive_points', 0) or 0) for p in players)
+                            }
+                    except:
+                        position_stats[position] = {'count': 0, 'avg_defensive_points': 0, 'max_defensive_points': 0}
+            except Exception as e:
+                logging.error(f"Error querying defensive data: {e}")
+        
+        return render_template('defensive_analysis.html',
+                             top_defenders=top_defenders,
+                             top_mids=top_mids,
+                             value_picks=value_picks,
+                             position_stats=position_stats)
+    except Exception as e:
+        logging.error(f"Error in defensive analysis: {e}")
+        flash('Defensive analysis is currently unavailable. Please sync FPL data first.', 'error')
+        return render_template('defensive_analysis.html',
+                             top_defenders=[],
+                             top_mids=[],
+                             value_picks=[],
+                             position_stats={})
 
 @app.route('/api/players')
 def api_players():
@@ -315,49 +341,72 @@ def room_status(room_id):
 @app.route('/player_search')
 def player_search():
     """Enhanced player search with FPL data and defensive rules"""
-    search_query = request.args.get('q', '')
-    position_filter = request.args.get('position', '')
-    team_filter = request.args.get('team', '')
-    min_price = request.args.get('min_price', type=float)
-    max_price = request.args.get('max_price', type=float)
-    defensive_focus = request.args.get('defensive', type=bool, default=False)
-    
-    # Build query
-    query = Player.query
-    
-    if search_query:
-        query = query.filter(Player.name.ilike(f'%{search_query}%'))
-    
-    if position_filter:
-        query = query.filter(Player.position == position_filter)
-    
-    if team_filter:
-        query = query.join(Team).filter(Team.name.ilike(f'%{team_filter}%'))
-    
-    if min_price:
-        query = query.filter(Player.fpl_price >= min_price)
-    
-    if max_price:
-        query = query.filter(Player.fpl_price <= max_price)
-    
-    if defensive_focus:
-        query = query.filter(Player.potential_defensive_points > 0)
-        query = query.order_by(Player.potential_defensive_points.desc())
-    else:
-        query = query.order_by(Player.total_points.desc())
-    
-    players = query.limit(50).all()
-    
-    # Get teams for filter dropdown
-    teams = Team.query.all()
-    
-    return render_template('player_search.html', 
-                         players=players, 
-                         teams=teams,
-                         search_query=search_query,
-                         position_filter=position_filter,
-                         team_filter=team_filter,
-                         defensive_focus=defensive_focus)
+    try:
+        search_query = request.args.get('q', '')
+        position_filter = request.args.get('position', '')
+        team_filter = request.args.get('team', '')
+        min_price = request.args.get('min_price', type=float)
+        max_price = request.args.get('max_price', type=float)
+        defensive_focus = request.args.get('defensive', type=bool, default=False)
+        
+        # Build query with error handling
+        query = Player.query
+        
+        if search_query:
+            query = query.filter(Player.name.ilike(f'%{search_query}%'))
+        
+        if position_filter:
+            query = query.filter(Player.position == position_filter)
+        
+        # Simplified team filter to avoid join issues
+        if team_filter:
+            try:
+                query = query.join(Team).filter(Team.name.ilike(f'%{team_filter}%'))
+            except:
+                # Fallback if Team relationship fails
+                pass
+        
+        if min_price and hasattr(Player, 'fpl_price'):
+            query = query.filter(Player.fpl_price >= min_price)
+        
+        if max_price and hasattr(Player, 'fpl_price'):
+            query = query.filter(Player.fpl_price <= max_price)
+        
+        if defensive_focus and hasattr(Player, 'potential_defensive_points'):
+            query = query.filter(Player.potential_defensive_points > 0)
+            query = query.order_by(Player.potential_defensive_points.desc())
+        else:
+            # Use a safe fallback ordering
+            if hasattr(Player, 'total_points'):
+                query = query.order_by(Player.total_points.desc())
+            else:
+                query = query.order_by(Player.name)
+        
+        players = query.limit(50).all()
+        
+        # Get teams safely
+        try:
+            teams = Team.query.all()
+        except:
+            teams = []
+        
+        return render_template('player_search.html', 
+                             players=players, 
+                             teams=teams,
+                             search_query=search_query,
+                             position_filter=position_filter,
+                             team_filter=team_filter,
+                             defensive_focus=defensive_focus)
+    except Exception as e:
+        logging.error(f"Error in player search: {e}")
+        flash('Player search is currently unavailable. Please sync FPL data first.', 'error')
+        return render_template('player_search.html', 
+                             players=[], 
+                             teams=[],
+                             search_query='',
+                             position_filter='',
+                             team_filter='',
+                             defensive_focus=False)
 
 @app.route('/team_analysis/<int:room_id>/<int:participant_id>')
 def team_analysis(room_id, participant_id):

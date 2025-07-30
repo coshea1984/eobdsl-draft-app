@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error - Fantasy EPL Draft Assistant{% endblock %}
+
+{% block content %}
+<div class="cm-header">
+    <h1>Server Error</h1>
+    <p>Something went wrong on our end</p>
+</div>
+
+<div class="content-section">
+    <div class="section-header">Error Details</div>
+    <div class="section-content">
+        <div style="text-align: center; padding: 40px;">
+            <h3>Internal Server Error</h3>
+            <p>The server encountered an unexpected condition that prevented it from fulfilling the request.</p>
+            <br>
+            <a href="{{ url_for('index') }}" class="cm-button primary">Return to Main Menu</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
