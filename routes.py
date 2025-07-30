@@ -1158,3 +1158,98 @@ def not_found(error):
 def internal_error(error):
     db.session.rollback()
     return render_template('500.html'), 500
+
+
+@app.route("/manager_rankings")
+def manager_rankings():
+    """Display EOBDSL manager rankings and history"""
+    try:
+        # Connect to database and fetch manager data
+        conn = psycopg2.connect(os.environ.get("DATABASE_URL"))
+        cursor = conn.cursor()
+        
+        # Get all managers with their statistics
+        cursor.execute("""
+            SELECT 
+                manager_name, seasons_played, total_games, total_wins, total_draws,
+                total_losses, total_points, total_points_for, total_points_against,
+                goal_difference, avg_points_per_game, avg_points_for, avg_points_against,
+                current_season_position, average_position, best_season_finish,
+                worst_season_finish, championships, top_3_finishes
+            FROM eobdsl_managers 
+            ORDER BY 
+                CASE 
+                    WHEN average_position IS NULL THEN 999 
+                    ELSE average_position 
+                END ASC,
+                championships DESC,
+                avg_points_per_game DESC
+        """)
+        
+        managers_data = []
+        for row in cursor.fetchall():
+            manager_data = {
+                "manager_name": row[0],
+                "seasons_played": row[1],
+                "total_games": row[2],
+                "total_wins": row[3],
+                "total_draws": row[4],
+                "total_losses": row[5],
+                "total_points": row[6],
+                "total_points_for": row[7],
+                "total_points_against": row[8],
+                "goal_difference": row[9],
+                "avg_points_per_game": float(row[10]) if row[10] else 0.0,
+                "avg_points_for": float(row[11]) if row[11] else 0.0,
+                "avg_points_against": float(row[12]) if row[12] else 0.0,
+                "current_season_position": row[13],
+                "average_position": float(row[14]) if row[14] else None,
+                "best_season_finish": row[15],
+                "worst_season_finish": row[16],
+                "championships": row[17],
+                "top_3_finishes": row[18],
+                "season_positions": {}
+            }
+            managers_data.append(manager_data)
+        
+        # Get season history for each manager
+        for manager in managers_data:
+            cursor.execute("""
+                SELECT season, position 
+                FROM eobdsl_season_history eh
+                JOIN eobdsl_managers em ON eh.manager_id = em.id
+                WHERE em.manager_name = %s
+                ORDER BY season
+            """, (manager["manager_name"],))
+            
+            for season_row in cursor.fetchall():
+                manager["season_positions"][season_row[0]] = season_row[1]
+        
+        # Calculate summary statistics
+        cursor.execute("SELECT COUNT(*) FROM eobdsl_managers WHERE total_games > 0")
+        total_managers = cursor.fetchone()[0]
+        
+        cursor.execute("SELECT SUM(total_games) FROM eobdsl_managers")
+        total_games = cursor.fetchone()[0] or 0
+        
+        cursor.execute("SELECT MAX(championships) FROM eobdsl_managers")
+        max_championships = cursor.fetchone()[0] or 0
+        
+        cursor.close()
+        conn.close()
+        
+        return render_template("manager_rankings.html",
+                             managers=managers_data,
+                             total_managers=total_managers,
+                             total_games=total_games,
+                             max_championships=max_championships)
+        
+    except Exception as e:
+        logging.error(f"Error loading manager rankings: {e}")
+        return render_template("manager_rankings.html",
+                             managers=[],
+                             total_managers=0,
+                             total_games=0,
+                             max_championships=0,
+                             error="Failed to load manager rankings")
+
