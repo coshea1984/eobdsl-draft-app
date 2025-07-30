@@ -567,11 +567,13 @@ function sortPlayersByFPLValue() {
 let currentProfilePlayerId = null;
 
 function showPlayerProfile(playerId) {
+    console.log('Showing player profile for ID:', playerId);
     currentProfilePlayerId = playerId;
     
     fetch(`/api/player/${playerId}`)
         .then(response => response.json())
         .then(player => {
+            console.log('Player data received:', player);
             if (player.error) {
                 alert('Error loading player data: ' + player.error);
                 return;
@@ -582,13 +584,21 @@ function showPlayerProfile(playerId) {
             
             // Show modal with animation
             const modal = document.getElementById('player-profile-modal');
-            modal.style.display = 'block';
-            setTimeout(() => {
+            if (modal) {
+                modal.style.display = 'block';
                 modal.style.opacity = '1';
-            }, 10);
+                console.log('Modal shown successfully');
+            } else {
+                console.error('Modal element not found');
+                alert('Modal not found - please refresh the page');
+            }
             
             // Play arcade sound
-            playArcadeSound();
+            try {
+                playArcadeSound();
+            } catch (e) {
+                console.warn('Could not play sound:', e);
+            }
         })
         .catch(error => {
             console.error('Error fetching player data:', error);
@@ -605,6 +615,7 @@ function populatePlayerProfile(player) {
     document.getElementById('profile-position').textContent = player.position || '-';
     document.getElementById('profile-age').textContent = player.age || '-';
     document.getElementById('profile-nationality').textContent = player.nationality || '-';
+    document.getElementById('profile-league').textContent = player.league || '-';
     document.getElementById('profile-league').textContent = player.league || 'Premier League';
     
     // Season Stats
