@@ -35,59 +35,21 @@ class DraftParticipant(db.Model):
 
 class Player(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    api_id = db.Column(db.String(20), unique=True)
-    fpl_id = db.Column(db.Integer, unique=True)  # Fantasy Premier League ID
     name = db.Column(db.String(100), nullable=False)
     position = db.Column(db.String(10))  # GK, DEF, MID, FWD
     team_id = db.Column(db.Integer, db.ForeignKey('team.id'))
-    league = db.Column(db.String(50), default='Premier League')
-    nationality = db.Column(db.String(50))
-    age = db.Column(db.Integer)
-    market_value = db.Column(db.Float)
     fpl_price = db.Column(db.Float)  # Current FPL price
-    
-    # Performance stats
+    total_points = db.Column(db.Integer, default=0)
+    potential_defensive_points = db.Column(db.Integer, default=0)  # Points from new defensive rules
     goals_scored = db.Column(db.Integer, default=0)
     assists = db.Column(db.Integer, default=0)
-    appearances = db.Column(db.Integer, default=0)
-    minutes_played = db.Column(db.Integer, default=0)
-    yellow_cards = db.Column(db.Integer, default=0)
-    red_cards = db.Column(db.Integer, default=0)
-    
-    # FPL specific stats
-    total_points = db.Column(db.Integer, default=0)
-    points_per_game = db.Column(db.Float, default=0.0)
-    selected_by_percent = db.Column(db.Float, default=0.0)
-    form = db.Column(db.Float, default=0.0)  # FPL form rating
-    bonus_points = db.Column(db.Integer, default=0)
-    bps = db.Column(db.Integer, default=0)  # Bonus Points System score
-    ict_index = db.Column(db.Float, default=0.0)  # Influence, Creativity, Threat
-    
-    # Goalkeeper specific
-    saves = db.Column(db.Integer, default=0)
     clean_sheets = db.Column(db.Integer, default=0)
-    goals_conceded = db.Column(db.Integer, default=0)
-    
-    # Expected stats
-    expected_goals = db.Column(db.Float, default=0.0)
-    expected_assists = db.Column(db.Float, default=0.0)
-    expected_goals_conceded = db.Column(db.Float, default=0.0)
-    
-    # New 2025-26 defensive contribution stats
-    potential_defensive_points = db.Column(db.Integer, default=0)  # Points from new defensive rules
-    clearances = db.Column(db.Integer, default=0)
-    blocks = db.Column(db.Integer, default=0)
-    interceptions = db.Column(db.Integer, default=0)
-    tackles = db.Column(db.Integer, default=0)
-    recoveries = db.Column(db.Integer, default=0)  # For mids/forwards
-    
-    # Draft and fantasy context
-    injury_status = db.Column(db.String(20), default='Available')
-    fixture_difficulty = db.Column(db.Float, default=3.0)
-    league_coefficient = db.Column(db.Float, default=1.0)
-    adjusted_rating = db.Column(db.Float, default=0.0)
-    
-    last_updated = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    minutes = db.Column(db.Integer, default=0)
+    form = db.Column(db.Float, default=0.0)  # FPL form rating
+    selected_by_percent = db.Column(db.Float, default=0.0)
+    market_value = db.Column(db.Float)
+    adjusted_rating = db.Column(db.Integer, default=50)
+    league = db.Column(db.String(50), default='Premier League')
     
     # Relationships
     team = db.relationship('Team', backref='players')
@@ -115,14 +77,7 @@ class Team(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     short_name = db.Column(db.String(10))
-    league = db.Column(db.String(50), default='Premier League')
-    
-    # FPL team strength ratings
-    strength_overall = db.Column(db.Float, default=3.0)
-    strength_attack = db.Column(db.Float, default=3.0)
-    strength_defence = db.Column(db.Float, default=3.0)
-    
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    strength = db.Column(db.Integer, default=3)
 
 class ManagerReputation(db.Model):
     id = db.Column(db.Integer, primary_key=True)
