@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Defensive Analysis - New 2025/26 Rules{% endblock %}
+
+{% block content %}
+<div class="cm-header">
+    <h1>⚔️ Defensive Contribution Analysis</h1>
+    <p>Impact of new Fantasy Premier League defensive action rules</p>
+</div>
+
+<div class="content-section">
+    <div class="section-header">New Rules Explained</div>
+    <div class="section-content">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+            <div>
+                <h3 style="color: #2563eb;">Defenders</h3>
+                <div style="background: #eff6ff; padding: 15px; border-radius: 4px; border-left: 4px solid #2563eb;">
+                    <strong>10 CBIT Actions = 2 FPL Points</strong>
+                    <ul style="margin: 10px 0; padding-left: 20px;">
+                        <li>Clearances</li>
+                        <li>Blocks</li>
+                        <li>Interceptions</li>
+                        <li>Tackles</li>
+                    </ul>
+                </div>
+            </div>
+            <div>
+                <h3 style="color: #16a34a;">Midfielders & Forwards</h3>
+                <div style="background: #f0fdf4; padding: 15px; border-radius: 4px; border-left: 4px solid #16a34a;">
+                    <strong>12 CBIRT Actions = 2 FPL Points</strong>
+                    <ul style="margin: 10px 0; padding-left: 20px;">
+                        <li>Clearances</li>
+                        <li>Blocks</li>
+                        <li>Interceptions</li>
+                        <li>Recoveries (new!)</li>
+                        <li>Tackles</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+    <div class="content-section">
+        <div class="section-header">Top Defensive Defenders</div>
+        <div class="section-content">
+            <table class="cm-table">
+                <thead>
+                    <tr>
+                        <th>Player</th>
+                        <th>Team</th>
+                        <th>Price</th>
+                        <th>Def Pts</th>
+                        <th>Total Pts</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in top_defenders %}
+                    <tr>
+                        <td><strong>{{ player.name }}</strong></td>
+                        <td>{{ player.team.name if player.team else '-' }}</td>
+                        <td>£{{ "%.1f"|format(player.fpl_price or 0) }}m</td>
+                        <td><strong style="color: #16a34a;">{{ player.potential_defensive_points }}</strong></td>
+                        <td>{{ player.total_points or 0 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="content-section">
+        <div class="section-header">Top Defensive Midfielders</div>
+        <div class="section-content">
+            <table class="cm-table">
+                <thead>
+                    <tr>
+                        <th>Player</th>
+                        <th>Team</th>
+                        <th>Price</th>
+                        <th>Def Pts</th>
+                        <th>Total Pts</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in top_mids %}
+                    <tr>
+                        <td><strong>{{ player.name }}</strong></td>
+                        <td>{{ player.team.name if player.team else '-' }}</td>
+                        <td>£{{ "%.1f"|format(player.fpl_price or 0) }}m</td>
+                        <td><strong style="color: #16a34a;">{{ player.potential_defensive_points }}</strong></td>
+                        <td>{{ player.total_points or 0 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="content-section">
+    <div class="section-header">Best Value Defensive Picks</div>
+    <div class="section-content">
+        <p style="margin-bottom: 15px; color: #666;">Players offering the best defensive points per £m spent (under £6.0m)</p>
+        <table class="cm-table">
+            <thead>
+                <tr>
+                    <th>Player</th>
+                    <th>Position</th>
+                    <th>Team</th>
+                    <th>Price</th>
+                    <th>Def Pts</th>
+                    <th>Value Ratio</th>
+                    <th>Total Pts</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in value_picks %}
+                <tr>
+                    <td><strong>{{ player.name }}</strong></td>
+                    <td><span class="pos-{{ player.position.lower() }}">{{ player.position }}</span></td>
+                    <td>{{ player.team }}</td>
+                    <td>£{{ "%.1f"|format(player.price) }}m</td>
+                    <td><strong style="color: #16a34a;">{{ player.defensive_points }}</strong></td>
+                    <td><strong style="color: #dc2626;">{{ player.value_ratio }}</strong></td>
+                    <td>{{ player.total_points }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="content-section">
+    <div class="section-header">Position Impact Analysis</div>
+    <div class="section-content">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+            {% for position, stats in position_stats.items() %}
+            <div style="background: white; border: 2px solid #ddd; border-radius: 8px; padding: 20px; text-align: center;">
+                <h3 class="pos-{{ position.lower() }}">{{ position }}</h3>
+                <div style="font-size: 24px; font-weight: bold; color: #333; margin: 10px 0;">{{ stats.count }}</div>
+                <div style="color: #666;">players</div>
+                <hr style="margin: 15px 0;">
+                <div style="color: #16a34a; font-weight: bold;">{{ stats.avg_defensive_points }}</div>
+                <div style="color: #666; font-size: 12px;">avg defensive pts</div>
+                <div style="color: #dc2626; font-weight: bold; margin-top: 10px;">{{ stats.max_defensive_points }}</div>
+                <div style="color: #666; font-size: 12px;">max defensive pts</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div style="text-align: center; margin: 30px 0;">
+    <a href="{{ url_for('player_search') }}" class="cm-button primary">Back to Player Search</a>
+    <a href="{{ url_for('player_search', defensive=1) }}" class="cm-button">View All Defensive Players</a>
+</div>
+
+{% endblock %}

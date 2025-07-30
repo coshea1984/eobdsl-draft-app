@@ -35,6 +35,10 @@
                     <span class="nav-icon">🔍</span> Player Search
                 </a></li>
                 
+                <li><a href="{{ url_for('defensive_analysis') }}" class="nav-link {% if request.endpoint == 'defensive_analysis' %}active{% endif %}">
+                    <span class="nav-icon">⚔️</span> Defensive Analysis
+                </a></li>
+                
                 <li><a href="{{ url_for('manager_stats') }}" class="nav-link {% if request.endpoint == 'manager_stats' %}active{% endif %}">
                     <span class="nav-icon">📊</span> Manager Stats
                 </a></li>

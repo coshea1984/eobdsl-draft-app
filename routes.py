@@ -1,9 +1,10 @@
 from flask import render_template, request, jsonify, session, redirect, url_for, flash
 from app import app, db
-from models import DraftRoom, DraftParticipant, Player, DraftPick, ManagerReputation, LeagueCoefficient
+from models import DraftRoom, DraftParticipant, Player, DraftPick, ManagerReputation, LeagueCoefficient, Team
 from services.football_api import FootballAPIService
 from services.ai_draft import AIManager
 from services.draft_engine import DraftEngine
+from services.player_integration import PlayerIntegrationService, sync_fpl_data
 import json
 import random
 import logging
@@ -172,28 +173,115 @@ def make_pick():
         # Make the pick
         pick_number = len(DraftPick.query.filter_by(room_id=room_id).all()) + 1
         
-        pick = DraftPick(
+        new_pick = DraftPick(
             room_id=room_id,
             participant_id=participant.id,
             player_id=player_id,
             pick_number=pick_number,
             round_number=room.current_round
         )
-        db.session.add(pick)
+        db.session.add(new_pick)
         
         # Update room state
-        draft_engine.advance_pick(room_id)
+        room.current_pick = pick_number + 1
         
         db.session.commit()
         
-        # Process next turn (AI picks)
+        # Process next turn
         draft_engine.process_turn(room_id)
         
-        return jsonify({'success': True})
+        return jsonify({'success': True, 'pick_number': pick_number})
         
     except Exception as e:
         logging.error(f"Error making pick: {e}")
         return jsonify({'success': False, 'error': str(e)})
+
+# FPL Data Integration Routes
+@app.route('/sync_fpl_data', methods=['POST'])
+def sync_fpl_data_route():
+    """Sync official Fantasy Premier League data"""
+    try:
+        integration_service = PlayerIntegrationService()
+        result = integration_service.perform_full_sync()
+        
+        if 'error' in result:
+            flash('Failed to sync FPL data. Please try again.', 'error')
+        else:
+            flash(f'Successfully synced {result["players_synced"]} players from FPL!', 'success')
+        
+        return jsonify(result)
+    except Exception as e:
+        logging.error(f"Error syncing FPL data: {e}")
+        return jsonify({'error': str(e)})
+
+
+
+@app.route('/defensive_analysis')
+def defensive_analysis():
+    """Analysis page for new defensive contribution rules"""
+    integration_service = PlayerIntegrationService()
+    
+    # Get top defensive performers
+    top_defenders = Player.query.filter(
+        Player.position == 'DEF',
+        Player.potential_defensive_points > 0
+    ).order_by(Player.potential_defensive_points.desc()).limit(20).all()
+    
+    top_mids = Player.query.filter(
+        Player.position == 'MID',
+        Player.potential_defensive_points > 0
+    ).order_by(Player.potential_defensive_points.desc()).limit(20).all()
+    
+    # Get value picks
+    value_picks = integration_service.get_defensive_value_picks()
+    
+    # Position analysis
+    position_stats = {}
+    for position in ['GK', 'DEF', 'MID', 'FWD']:
+        players = Player.query.filter(Player.position == position).all()
+        if players:
+            avg_defensive = sum(p.potential_defensive_points or 0 for p in players) / len(players)
+            position_stats[position] = {
+                'count': len(players),
+                'avg_defensive_points': round(avg_defensive, 2),
+                'max_defensive_points': max((p.potential_defensive_points or 0) for p in players)
+            }
+    
+    return render_template('defensive_analysis.html',
+                         top_defenders=top_defenders,
+                         top_mids=top_mids,
+                         value_picks=value_picks[:15],
+                         position_stats=position_stats)
+
+@app.route('/api/players')
+def api_players():
+    """API endpoint for player data"""
+    # For AJAX requests in draft room
+    position = request.args.get('position', '')
+    limit = request.args.get('limit', 20, type=int)
+    
+    query = Player.query
+    if position:
+        query = query.filter(Player.position == position)
+    
+    players = query.order_by(Player.total_points.desc()).limit(limit).all()
+    
+    players_data = []
+    for player in players:
+        players_data.append({
+            'id': player.id,
+            'name': player.name,
+            'position': player.position,
+            'team': player.team.name if player.team else '',
+            'fpl_price': player.fpl_price,
+            'total_points': player.total_points,
+            'points_per_game': player.points_per_game,
+            'form': player.form,
+            'selected_by_percent': player.selected_by_percent,
+            'defensive_points': player.potential_defensive_points
+        })
+    
+    return jsonify(players_data)
 
 @app.route('/api/room_status/<int:room_id>')
 def room_status(room_id):
@@ -226,47 +314,50 @@ def room_status(room_id):
 
 @app.route('/player_search')
 def player_search():
-    """Player search and analysis"""
-    # Get search parameters
-    position = request.args.get('position', '')
-    team = request.args.get('team', '')
-    league = request.args.get('league', '')
-    min_value = request.args.get('min_value', 0, type=float)
-    max_value = request.args.get('max_value', 100, type=float)
+    """Enhanced player search with FPL data and defensive rules"""
+    search_query = request.args.get('q', '')
+    position_filter = request.args.get('position', '')
+    team_filter = request.args.get('team', '')
+    min_price = request.args.get('min_price', type=float)
+    max_price = request.args.get('max_price', type=float)
+    defensive_focus = request.args.get('defensive', type=bool, default=False)
     
     # Build query
     query = Player.query
     
-    if position:
-        query = query.filter(Player.position == position)
-    if team:
-        query = query.filter(Player.team.contains(team))
-    if league:
-        query = query.filter(Player.league == league)
-    if min_value:
-        query = query.filter(Player.market_value >= min_value)
-    if max_value:
-        query = query.filter(Player.market_value <= max_value)
+    if search_query:
+        query = query.filter(Player.name.ilike(f'%{search_query}%'))
     
-    players = query.order_by(Player.adjusted_rating.desc()).limit(100).all()
+    if position_filter:
+        query = query.filter(Player.position == position_filter)
     
-    # Get unique values for filters
-    positions = db.session.query(Player.position).distinct().all()
-    teams = db.session.query(Player.team).distinct().limit(50).all()
-    leagues = db.session.query(Player.league).distinct().all()
+    if team_filter:
+        query = query.join(Team).filter(Team.name.ilike(f'%{team_filter}%'))
+    
+    if min_price:
+        query = query.filter(Player.fpl_price >= min_price)
+    
+    if max_price:
+        query = query.filter(Player.fpl_price <= max_price)
+    
+    if defensive_focus:
+        query = query.filter(Player.potential_defensive_points > 0)
+        query = query.order_by(Player.potential_defensive_points.desc())
+    else:
+        query = query.order_by(Player.total_points.desc())
+    
+    players = query.limit(50).all()
+    
+    # Get teams for filter dropdown
+    teams = Team.query.all()
     
     return render_template('player_search.html', 
-                         players=players,
-                         positions=[p[0] for p in positions],
-                         teams=[t[0] for t in teams],
-                         leagues=[l[0] for l in leagues],
-                         filters={
-                             'position': position,
-                             'team': team,
-                             'league': league,
-                             'min_value': min_value,
-                             'max_value': max_value
-                         })
+                         players=players, 
+                         teams=teams,
+                         search_query=search_query,
+                         position_filter=position_filter,
+                         team_filter=team_filter,
+                         defensive_focus=defensive_focus)
 
 @app.route('/team_analysis/<int:room_id>/<int:participant_id>')
 def team_analysis(room_id, participant_id):

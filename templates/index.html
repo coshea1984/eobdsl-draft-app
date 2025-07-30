@@ -31,8 +31,14 @@
             
             <!-- Player Search -->
             <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/gfc48bbd38e104f729b83638dd90823436757b5d5b521b5b6c8bea509374d278c03b336e00fc0e2f508773f7e7e4e897eae3fa357c9bf992f1758ea85d4ee3bec_1280.jpg'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
-                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">Player & Staff Search</h3>
-                <a href="{{ url_for('player_search') }}" class="cm-button" style="font-size: 12px; padding: 8px 16px;">Search Database</a>
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">Player Database</h3>
+                <a href="{{ url_for('player_search') }}" class="cm-button" style="font-size: 12px; padding: 8px 16px;">Search Players</a>
+            </div>
+            
+            <!-- Defensive Analysis -->
+            <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 300\"><rect width=\"400\" height=\"300\" fill=\"%23166534\"/><circle cx=\"200\" cy=\"150\" r=\"80\" fill=\"none\" stroke=\"%23ffffff\" stroke-width=\"2\"/><rect x=\"160\" y=\"100\" width=\"80\" height=\"20\" fill=\"%23dc2626\" rx=\"10\"/><text x=\"200\" y=\"114\" text-anchor=\"middle\" fill=\"white\" font-size=\"12\">DEFENSE</text></svg>'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">⚔️ Defensive Analysis</h3>
+                <a href="{{ url_for('defensive_analysis') }}" class="cm-button" style="font-size: 12px; padding: 8px 16px;">New 2025/26 Rules</a>
             </div>
             
             <!-- Team Analysis -->
@@ -47,11 +53,11 @@
                 <a href="{{ url_for('manager_stats') }}" class="cm-button" style="font-size: 12px; padding: 8px 16px;">View Stats</a>
             </div>
             
-            <!-- Update Database -->
-            <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/g5a761ec7ce8f5ba4315c6cbd7092b30a9697bb13128cde2b9895c06387aa4eb55794f02deceafba845f251c18c2e6e0374f6a7fca94e487fa4babd1078bebb5f_1280.jpg'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
-                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">Database Update</h3>
-                <form method="POST" action="{{ url_for('refresh_players') }}" style="display: inline;">
-                    <button type="submit" class="cm-button" style="font-size: 12px; padding: 8px 16px;">Refresh Data</button>
+            <!-- Sync FPL Data -->
+            <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 300\"><rect width=\"400\" height=\"300\" fill=\"%232563eb\"/><circle cx=\"200\" cy=\"150\" r=\"50\" fill=\"none\" stroke=\"%23ffffff\" stroke-width=\"3\"/><path d=\"M180 130 L200 150 L220 130\" stroke=\"%23ffffff\" stroke-width=\"3\" fill=\"none\"/><text x=\"200\" y=\"200\" text-anchor=\"middle\" fill=\"white\" font-size=\"14\">FPL</text></svg>'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">Sync FPL Data</h3>
+                <form method="POST" action="{{ url_for('sync_fpl_data_route') }}" style="display: inline;">
+                    <button type="submit" class="cm-button" style="font-size: 12px; padding: 8px 16px;">Update Database</button>
                 </form>
             </div>
             
@@ -71,11 +77,12 @@
                 </div>
                 <div>
                     <strong>Features:</strong><br>
-                    ✅ Real-time player data<br>
-                    ✅ AI draft opponents<br>
-                    ✅ Formation analysis<br>
-                    ✅ Transfer adjustments<br>
-                    ✅ League coefficients
+                    ⚡ Official FPL data sync<br>
+                    ⚔️ New defensive rules 2025/26<br>
+                    🤖 AI draft opponents<br>
+                    📊 Formation analysis<br>
+                    🏆 League coefficients<br>
+                    📈 Player performance predictions
                 </div>
             </div>
         </div>
