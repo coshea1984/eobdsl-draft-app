@@ -52,7 +52,7 @@ class AIManager:
             personality = self.personalities.get(participant.bot_personality, self.personalities['balanced'])
             
             # Sort available players by FPL value first (highest to lowest)
-            available_players = sorted(available_players, key=lambda x: x.price, reverse=True)
+            available_players = sorted(available_players, key=lambda x: getattr(x, 'fpl_price', 0), reverse=True)
             
             # Filter players based on position needs, personality, and budget
             candidate_players = self.filter_candidates(
@@ -90,7 +90,8 @@ class AIManager:
             score = 0
             
             # 1. FPL Value Score (30% weight) - Higher price = better player generally
-            fpl_score = min(player.price / 15.0, 1.0) * 30
+            fpl_price = getattr(player, 'fpl_price', 0)
+            fpl_score = min(fpl_price / 15.0, 1.0) * 30
             
             # 2. Position Need Score (25% weight)
             position_need = team_needs.get(player.position, 0)
@@ -110,8 +111,8 @@ class AIManager:
             
             # 4. Value for Money Score (15% weight) - Performance per £M
             vfm_score = 0
-            if player.price > 0 and hasattr(player, 'total_points') and player.total_points:
-                value_ratio = player.total_points / player.price
+            if fpl_price > 0 and hasattr(player, 'total_points') and player.total_points:
+                value_ratio = player.total_points / fpl_price
                 vfm_score = min(value_ratio / 20.0, 1.0) * 15
             
             # 5. Injury Risk Penalty (10% weight) - Lower score for injury-prone players
@@ -130,7 +131,7 @@ class AIManager:
             
             # Apply personality risk tolerance
             risk_factor = personality.get('risk_tolerance', 0.5)
-            if player.price > personality.get('value_threshold', 20.0):
+            if fpl_price > personality.get('value_threshold', 20.0):
                 if risk_factor > 0.7:
                     total_score *= 1.1  # Bonus for high-risk personalities
                 elif risk_factor < 0.4:
@@ -144,7 +145,8 @@ class AIManager:
         logging.info(f"🤖 AI {participant.manager_name} analyzing {len(scored_players)} players")
         if scored_players:
             best_player, best_score = scored_players[0]
-            logging.info(f"🎯 Best choice: {best_player.name} (£{best_player.price}M) - Score: {best_score:.1f}")
+            player_price = getattr(best_player, 'fpl_price', 0)
+            logging.info(f"🎯 Best choice: {best_player.name} (£{player_price}M) - Score: {best_score:.1f}")
             return best_player
         
         return None
@@ -158,7 +160,7 @@ class AIManager:
         
         for player in available_players:
             # Check budget constraint (must be affordable)
-            if player.price > budget:
+            if getattr(player, 'fpl_price', 0) > budget:
                 continue
                 
             # Priority boost for needed positions
@@ -172,11 +174,11 @@ class AIManager:
                 candidates.append(player)
                 
             # Don't exclude too harshly - AI should consider good value players
-            if player.price >= 4.0:  # Minimum quality threshold
+            if getattr(player, 'fpl_price', 0) >= 4.0:  # Minimum quality threshold
                 candidates.append(player)
                 
         # Sort by FPL value (better players first) and limit results
-        candidates = sorted(set(candidates), key=lambda x: x.price, reverse=True)
+        candidates = sorted(set(candidates), key=lambda x: getattr(x, 'fpl_price', 0), reverse=True)
         return candidates[:25]  # Reasonable candidate pool
     
     def score_players(self, players, personality, team_needs):

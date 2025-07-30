@@ -511,7 +511,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
                 
                 const playerId = this.dataset.playerId;
-                const roomId = {{ room.id }};
+                const roomId = document.querySelector('html').dataset.roomId;
                 
                 console.log('Picking player:', playerId, 'in room:', roomId);
                 
