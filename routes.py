@@ -8,6 +8,10 @@ from services.player_integration import PlayerIntegrationService, sync_fpl_data
 import json
 import random
 import logging
+import requests
+from bs4 import BeautifulSoup
+import csv
+from datetime import datetime
 
 # Initialize services
 football_api = FootballAPIService()
@@ -230,6 +234,91 @@ def sync_fpl_data_route():
     return redirect(url_for('sync_comprehensive_data'))
 
 
+
+@app.route('/scrape_fbref')
+def scrape_fbref():
+    """Scrape FBref Premier League data and save to CSV"""
+    try:
+        url = "https://fbref.com/en/comps/9/Premier-League-Stats"
+        headers = {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+            'Accept-Language': 'en-US,en;q=0.5',
+            'Accept-Encoding': 'gzip, deflate, br',
+            'Connection': 'keep-alive',
+            'Upgrade-Insecure-Requests': '1',
+            'Sec-Fetch-Dest': 'document',
+            'Sec-Fetch-Mode': 'navigate',
+            'Sec-Fetch-Site': 'none',
+            'Cache-Control': 'max-age=0'
+        }
+        
+        logging.info(f"Scraping FBref: {url}")
+        
+        # Add delay and session for better anti-detection
+        import time
+        time.sleep(2)
+        
+        session = requests.Session()
+        session.headers.update(headers)
+        
+        response = session.get(url, timeout=30, allow_redirects=True)
+        response.raise_for_status()
+        
+        soup = BeautifulSoup(response.content, 'html.parser')
+        stats_table = soup.find('table', {'id': 'stats_standard'})
+        
+        if not stats_table:
+            flash('Could not find stats_standard table on FBref', 'error')
+            return redirect(url_for('index'))
+        
+        # Extract headers
+        header_row = stats_table.find('thead')
+        headers = []
+        for th in header_row.find_all('th'):
+            header_text = th.get_text(strip=True)
+            if header_text and header_text != 'Rk':
+                headers.append(header_text)
+        
+        # Extract data rows
+        tbody = stats_table.find('tbody')
+        rows_data = []
+        for tr in tbody.find_all('tr'):
+            if tr.find('th', {'scope': 'col'}):
+                continue
+                
+            row_data = []
+            cells = tr.find_all(['td', 'th'])
+            
+            for i, cell in enumerate(cells):
+                if i == 0:  # Skip rank column
+                    continue
+                cell_text = cell.get_text(strip=True)
+                row_data.append(cell_text)
+            
+            if row_data and len(row_data) > 5:
+                rows_data.append(row_data)
+        
+        # Save to CSV
+        with open('fbref_data.csv', 'w', newline='', encoding='utf-8') as csvfile:
+            writer = csv.writer(csvfile)
+            writer.writerow(headers)
+            
+            for row in rows_data:
+                while len(row) < len(headers):
+                    row.append('')
+                if len(row) > len(headers):
+                    row = row[:len(headers)]
+                writer.writerow(row)
+        
+        flash(f'Successfully scraped {len(rows_data)} player records from FBref!', 'success')
+        logging.info(f"Scraped {len(rows_data)} players, saved to fbref_data.csv")
+        
+    except Exception as e:
+        logging.error(f"FBref scraping error: {e}")
+        flash(f'Error scraping FBref: {str(e)}', 'error')
+    
+    return redirect(url_for('index'))
 
 @app.route('/defensive_analysis')
 def defensive_analysis():

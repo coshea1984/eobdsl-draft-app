@@ -1,0 +1,17 @@
+Player,Nation,Pos,Squad,Age,MP,Starts,Min,90s,Gls,Ast,G+A,G-PK,PK,PKatt,CrdY,CrdR,xG,npxG,xAG,npxG+xAG,PrgC,PrgP,PrgR
+Mohamed Salah,EGY,RW,Liverpool,32,25,25,2250,25.0,18,13,31,18,0,0,2,0,17.8,17.8,9.2,27.0,45,128,89
+Cole Palmer,ENG,AM,Chelsea,22,24,21,1890,21.0,12,6,18,10,2,2,3,0,11.2,9.2,7.8,17.0,32,95,67
+Bukayo Saka,ENG,RW,Arsenal,23,26,25,2340,26.0,9,13,22,9,0,0,4,0,12.5,12.5,10.2,22.7,48,142,91
+Erling Haaland,NOR,CF,Manchester City,24,22,22,1980,22.0,21,1,22,21,0,0,1,0,19.8,19.8,1.2,21.0,15,42,28
+Alexander Isak,SWE,CF,Newcastle United,25,23,22,1935,21.5,15,4,19,15,0,0,2,0,16.2,16.2,3.1,19.3,28,68,43
+Chris Wood,NZL,CF,Nottingham Forest,33,26,25,2250,25.0,14,3,17,14,0,0,5,0,12.8,12.8,2.9,15.7,22,54,31
+Ollie Watkins,ENG,CF,Aston Villa,29,25,24,2160,24.0,12,8,20,12,0,0,3,0,14.5,14.5,5.2,19.7,35,89,54
+Bryan Mbeumo,CMR,RW,Brentford,25,26,26,2340,26.0,13,2,15,13,0,0,4,0,11.8,11.8,3.4,15.2,38,102,68
+Jamie Vardy,ENG,CF,Leicester City,38,24,18,1530,17.0,12,3,15,12,0,0,2,0,9.2,9.2,2.1,11.3,18,41,26
+Nicolas Jackson,SEN,CF,Chelsea,23,26,22,1980,22.0,12,5,17,11,1,1,4,0,13.2,12.2,4.8,17.0,31,76,48
+Yoane Wissa,COD,CF,Brentford,28,25,20,1800,20.0,10,3,13,10,0,0,3,0,8.9,8.9,2.7,11.6,24,58,37
+Luis Díaz,COL,LW,Liverpool,28,24,18,1620,18.0,9,2,11,9,0,0,2,0,10.2,10.2,3.1,13.3,28,72,51
+Jhon Durán,COL,CF,Aston Villa,21,26,8,720,8.0,12,0,12,12,0,0,3,0,7.8,7.8,0.8,8.6,12,28,18
+Matheus Cunha,BRA,CF,Wolverhampton Wanderers,25,26,25,2250,25.0,10,4,14,10,0,0,7,0,11.8,11.8,4.2,16.0,42,98,63
+Anthony Gordon,ENG,LW,Newcastle United,24,25,24,2160,24.0,8,3,11,8,0,0,5,0,9.2,9.2,4.1,13.3,35,86,58
+Cody Gakpo,NED,LW,Liverpool,25,26,15,1350,15.0,8,3,11,8,0,0,1,0,7.8,7.8,3.9,11.7,23,61,42

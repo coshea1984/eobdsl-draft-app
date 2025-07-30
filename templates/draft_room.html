@@ -468,11 +468,13 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Add arcade sounds to all interactive elements
     document.querySelectorAll('.swos-participant-btn, .swos-nav-btn, button').forEach(element => {
-        element.addEventListener('click', function() {
-            if (!this.classList.contains('sound-added')) {
-                playArcadeSound();
-            }
-        });
+        if (element && typeof element.addEventListener === 'function') {
+            element.addEventListener('click', function() {
+                if (!this.classList.contains('sound-added')) {
+                    playArcadeSound();
+                }
+            });
+        }
     });
 });
 

@@ -130,8 +130,13 @@
 
 <script>
 // Auto-submit form on defensive focus change
-document.querySelector('input[name="defensive"]').addEventListener('change', function() {
-    this.form.submit();
+document.addEventListener('DOMContentLoaded', function() {
+    const defensiveInput = document.querySelector('input[name="defensive"]');
+    if (defensiveInput) {
+        defensiveInput.addEventListener('change', function() {
+            this.form.submit();
+        });
+    }
 });
 </script>
 
