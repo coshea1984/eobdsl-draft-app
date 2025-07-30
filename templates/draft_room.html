@@ -323,6 +323,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // Handle SWOS navigation filters
     document.querySelectorAll('.swos-nav-btn').forEach(button => {
         button.addEventListener('click', function() {
+            // Play arcade sound
+            playArcadeSound();
             // Update active state
             document.querySelectorAll('.swos-nav-btn').forEach(btn => btn.classList.remove('swos-nav-active'));
             this.classList.add('swos-nav-active');
@@ -341,6 +343,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // Handle player pick buttons
     document.querySelectorAll('.player-pick-btn').forEach(button => {
         button.addEventListener('click', function() {
+            // Play arcade sound
+            playArcadeSound();
             const playerId = this.dataset.playerId;
             const roomId = {{ room.id }};
             
@@ -438,6 +442,38 @@ document.addEventListener('DOMContentLoaded', function() {
             notification.style.display = 'none';
         }, 3000);
     }
+    
+    // Arcade sound effect function
+    function playArcadeSound() {
+        try {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(600, audioContext.currentTime + 0.1);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        } catch (e) {
+            // Fallback - no sound if audio context fails
+        }
+    }
+    
+    // Add arcade sounds to all interactive elements
+    document.querySelectorAll('.swos-participant-btn, .swos-nav-btn, button').forEach(element => {
+        element.addEventListener('click', function() {
+            if (!this.classList.contains('sound-added')) {
+                playArcadeSound();
+            }
+        });
+    });
 });
 
 

@@ -3,129 +3,107 @@
 {% block title %}Player Search - Fantasy EPL Draft Assistant{% endblock %}
 
 {% block content %}
-<div class="cm-header">
-    <h1>Player Database - 2025/26 Season</h1>
-    <p>Including new defensive contribution rules</p>
+<!-- SWOS Arcade Header -->
+<div style="background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); border: 3px solid #3b82f6; border-radius: 8px; padding: 15px; margin-bottom: 20px; text-align: center;">
+    <h1 style="color: #fff; margin: 0; font-size: 18px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); animation: glow 2s ease-in-out infinite alternate;">
+        🔍 PLAYER DATABASE - 2024/25 SEASON
+    </h1>
+    <div style="color: #cbd5e1; font-size: 12px; margin-top: 5px;">
+        {{ players|length }} ACTIVE PREMIER LEAGUE PLAYERS
+    </div>
 </div>
 
-<div class="content-section">
-    <div class="section-header">Search Filters</div>
-    <div class="section-content">
-        <form method="GET" action="{{ url_for('player_search') }}" class="cm-form">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
-                <div class="form-group">
-                    <label for="q">Player Name:</label>
-                    <input type="text" id="q" name="q" value="{{ search_query }}" class="form-control" placeholder="Search players...">
+<!-- SWOS Search Controls -->
+<div style="background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); border: 2px solid #3b82f6; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+    <form method="GET" action="{{ url_for('player_search') }}" id="swos-search-form">
+        <!-- Control Row 1 -->
+        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+            <div style="flex: 2;">
+                <input type="text" name="q" value="{{ search_query }}" 
+                       placeholder="SEARCH PLAYER NAME..." 
+                       style="width: 100%; padding: 8px; border: 2px solid #fff; border-radius: 4px; background: #000; color: #fff; font-weight: bold; font-size: 11px;">
+            </div>
+            <button type="button" class="swos-filter-btn swos-filter-active" data-position="">ALL</button>
+            <button type="button" class="swos-filter-btn" data-position="GK">GK</button>
+            <button type="button" class="swos-filter-btn" data-position="DEF">DEF</button>
+        </div>
+        
+        <!-- Control Row 2 -->
+        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+            <button type="button" class="swos-filter-btn" data-position="MID">MID</button>
+            <button type="button" class="swos-filter-btn" data-position="FWD">FWD</button>
+            <div style="flex: 1;">
+                <input type="number" name="min_price" value="{{ request.args.get('min_price', '') }}" 
+                       placeholder="MIN £" step="0.1" min="0" max="20"
+                       style="width: 100%; padding: 8px; border: 2px solid #fff; border-radius: 4px; background: #000; color: #fff; font-weight: bold; font-size: 11px;">
+            </div>
+            <div style="flex: 1;">
+                <input type="number" name="max_price" value="{{ request.args.get('max_price', '') }}" 
+                       placeholder="MAX £" step="0.1" min="0" max="20"
+                       style="width: 100%; padding: 8px; border: 2px solid #fff; border-radius: 4px; background: #000; color: #fff; font-weight: bold; font-size: 11px;">
+            </div>
+        </div>
+        
+        <!-- Control Row 3 -->
+        <div style="display: flex; gap: 8px;">
+            <button type="submit" class="swos-action-btn">SEARCH</button>
+            <button type="button" class="swos-action-btn" onclick="window.location.href='{{ url_for('player_search') }}'">CLEAR</button>
+            <button type="button" class="swos-action-btn" onclick="window.location.href='{{ url_for('index') }}'">BACK</button>
+            {% if defensive_focus %}
+            <div style="flex: 1; background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); border: 2px solid #fef08a; border-radius: 4px; padding: 8px; text-align: center;">
+                <span style="color: #fff; font-weight: bold; font-size: 10px; text-shadow: 1px 1px 2px rgba(0,0,0,0.7);">⚔️ DEFENSIVE MODE</span>
+            </div>
+            {% endif %}
+        </div>
+        
+        <input type="hidden" name="position" id="position-filter" value="{{ position_filter }}">
+        <input type="hidden" name="defensive" value="{{ '1' if defensive_focus else '' }}">
+    </form>
+</div>
+
+<!-- SWOS Player Results -->
+<div style="background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); border: 2px solid #3b82f6; border-radius: 6px; padding: 8px;">
+    {% if players %}
+    <div style="max-height: 600px; overflow-y: auto;">
+        {% for player in players %}
+        <div class="swos-search-player" data-position="{{ player.position }}" 
+             style="background: linear-gradient(135deg, #cd853f 0%, #a0522d 50%, #8b4513 100%); border: 1px solid #fff; border-radius: 3px; margin: 2px 0; padding: 8px; display: flex; align-items: center; cursor: pointer; transition: all 0.2s ease;">
+            
+            <!-- Position Badge -->
+            <div class="swos-player-pos pos-{{ player.position.lower() }}" 
+                 style="background: {% if player.position == 'GK' %}#22c55e{% elif player.position == 'DEF' %}#3b82f6{% elif player.position == 'MID' %}#eab308{% else %}#dc2626{% endif %}; 
+                        color: #fff; padding: 4px 8px; border-radius: 3px; font-size: 10px; font-weight: bold; margin-right: 10px; min-width: 35px; text-align: center;">
+                {{ player.position }}
+            </div>
+            
+            <!-- Player Info -->
+            <div style="flex: 1; color: #fff;">
+                <div style="font-weight: bold; font-size: 12px; text-shadow: 1px 1px 2px rgba(0,0,0,0.7);">
+                    {{ player.name }}
                 </div>
-                
-                <div class="form-group">
-                    <label for="position">Position:</label>
-                    <select name="position" id="position" class="form-control">
-                        <option value="">All Positions</option>
-                        <option value="GK" {% if position_filter == 'GK' %}selected{% endif %}>Goalkeeper</option>
-                        <option value="DEF" {% if position_filter == 'DEF' %}selected{% endif %}>Defender</option>
-                        <option value="MID" {% if position_filter == 'MID' %}selected{% endif %}>Midfielder</option>
-                        <option value="FWD" {% if position_filter == 'FWD' %}selected{% endif %}>Forward</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label for="team">Team:</label>
-                    <select name="team" id="team" class="form-control">
-                        <option value="">All Teams</option>
-                        {% for team in teams %}
-                        <option value="{{ team.name }}" {% if team_filter == team.name %}selected{% endif %}>{{ team.name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label for="min_price">Min Price (£m):</label>
-                    <input type="number" step="0.1" name="min_price" id="min_price" class="form-control" placeholder="4.0">
-                </div>
-                
-                <div class="form-group">
-                    <label for="max_price">Max Price (£m):</label>
-                    <input type="number" step="0.1" name="max_price" id="max_price" class="form-control" placeholder="15.0">
-                </div>
-                
-                <div class="form-group">
-                    <label>
-                        <input type="checkbox" name="defensive" value="1" {% if defensive_focus %}checked{% endif %}> 
-                        Focus on Defensive Contributors
-                    </label>
-                    <small style="color: #666;">Show players who benefit from new defensive action rules</small>
+                <div style="font-size: 9px; opacity: 0.8;">
+                    {{ player.team.name if player.team else 'Unknown Team' }} • 
+                    {{ player.total_points or 0 }} pts • 
+                    {{ "%.1f"|format(player.points_per_game or 0) }} PPG
+                    {% if defensive_focus and player.potential_defensive_points > 0 %}
+                    • <span style="color: #22c55e;">⚔️{{ player.potential_defensive_points }}</span>
+                    {% endif %}
                 </div>
             </div>
             
-            <div style="margin-top: 20px;">
-                <button type="submit" class="cm-button primary">Search Players</button>
-                <a href="{{ url_for('player_search') }}" class="cm-button">Clear Filters</a>
-                <a href="{{ url_for('defensive_analysis') }}" class="cm-button">Defensive Analysis</a>
+            <!-- Price Display -->
+            <div style="background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); border: 1px solid #fff; color: #fff; padding: 6px 10px; font-weight: bold; font-size: 11px; border-radius: 3px; text-shadow: 1px 1px 2px rgba(0,0,0,0.7);">
+                £{{ "%.1f"|format(player.fpl_price or 0) }}M
             </div>
-        </form>
-    </div>
-</div>
-
-<div class="content-section">
-    <div class="section-header">
-        Player Results ({{ players|length }} found)
-        {% if defensive_focus %}
-        <span style="color: #dc2626; font-weight: bold;">★ Defensive Focus Mode</span>
-        {% endif %}
-    </div>
-    <div class="section-content">
-        {% if players %}
-        <table class="cm-table">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Pos</th>
-                    <th>Team</th>
-                    <th>Price</th>
-                    <th>Total Pts</th>
-                    <th>PPG</th>
-                    <th>Form</th>
-                    <th>Selected %</th>
-                    {% if defensive_focus %}
-                    <th>Def Pts ⚔️</th>
-                    {% endif %}
-                    <th>xG</th>
-                    <th>xA</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for player in players %}
-                <tr>
-                    <td><strong>{{ player.name }}</strong></td>
-                    <td><span class="pos-{{ player.position.lower() }}">{{ player.position }}</span></td>
-                    <td>{{ player.team.name if player.team else '-' }}</td>
-                    <td>£{{ "%.1f"|format(player.fpl_price or 0) }}m</td>
-                    <td>{{ player.total_points or 0 }}</td>
-                    <td>{{ "%.1f"|format(player.points_per_game or 0) }}</td>
-                    <td>{{ "%.1f"|format(player.form or 0) }}</td>
-                    <td>{{ "%.1f"|format(player.selected_by_percent or 0) }}%</td>
-                    {% if defensive_focus %}
-                    <td>
-                        {% if player.potential_defensive_points > 0 %}
-                        <strong style="color: #16a34a;">{{ player.potential_defensive_points }}</strong>
-                        {% else %}
-                        <span style="color: #6b7280;">0</span>
-                        {% endif %}
-                    </td>
-                    {% endif %}
-                    <td>{{ "%.1f"|format(player.expected_goals or 0) }}</td>
-                    <td>{{ "%.1f"|format(player.expected_assists or 0) }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-        <div style="text-align: center; padding: 40px; color: #666;">
-            <h3>No players found</h3>
-            <p>Try adjusting your search filters or <a href="{{ url_for('sync_fpl_data_route') }}" class="cm-button primary">Sync FPL Data</a></p>
         </div>
-        {% endif %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 40px; color: #cbd5e1;">
+        <div style="font-size: 16px; font-weight: bold; margin-bottom: 10px;">NO PLAYERS FOUND</div>
+        <div style="font-size: 12px; opacity: 0.8;">TRY ADJUSTING YOUR SEARCH FILTERS</div>
+    </div>
+    {% endif %}
     </div>
 </div>
 
