@@ -1,8 +1,8 @@
-# Championship Manager 2001/02 - Fantasy EPL Draft
+# EOBDSL Draft App - Fantasy EPL Draft
 
 ## Overview
 
-This project is a web-based fantasy football draft application inspired by the classic Championship Manager 2001/02 interface. It allows users to create and participate in snake-style fantasy football drafts with AI-powered bot opponents, featuring real player data integration and sophisticated draft mechanics.
+This project is a web-based fantasy football draft application with SWOS (Sensible World of Soccer) 96/97 arcade styling. It allows users to create and participate in snake-style fantasy football drafts with AI-powered bot opponents, featuring real player data integration and sophisticated draft mechanics.
 
 ## User Preferences
 
@@ -18,9 +18,9 @@ Preferred communication style: Simple, everyday language.
 
 ### Frontend Architecture
 - **Template Engine**: Jinja2 (Flask's default)
-- **CSS Framework**: Custom Championship Manager-inspired styling
+- **CSS Framework**: Custom SWOS 96/97-inspired arcade styling
 - **JavaScript**: Vanilla JavaScript with ES6 classes for real-time draft functionality
-- **UI Design**: Retro Championship Manager 2001/02 aesthetic with sidebar navigation
+- **UI Design**: Retro SWOS 96/97 arcade aesthetic with sidebar navigation
 
 ### Data Layer
 - **SQLAlchemy Models**: Object-relational mapping for database entities
@@ -76,7 +76,7 @@ Preferred communication style: Simple, everyday language.
 
 ### Static Assets
 - **External Images**: Pixabay integration for background imagery
-- **Custom CSS**: Championship Manager-inspired styling system
+- **Custom CSS**: SWOS 96/97 arcade-inspired styling system
 - **JavaScript Modules**: Modular frontend functionality (draft management, formations)
 
 ## Deployment Strategy
@@ -123,5 +123,10 @@ Preferred communication style: Simple, everyday language.
 - **Eliminated Legacy UI**: Successfully removed all "ugly stacked buttons and Excel-style tables" as requested
 - **Maintained Functionality**: Preserved all search and filtering capabilities while achieving authentic SWOS aesthetic
 - **Audio System**: Web Audio API implementation with graceful fallback for unsupported browsers
+
+## Complete Rebranding (July 30, 2025)
+- **App Name Change**: Fully rebranded from "Championship Manager" to "EOBDSL Draft App" across all files
+- **UI References**: Updated all template headers, sidebar navigation, CSS comments, and JavaScript references
+- **Documentation Update**: Modified replit.md to reflect new branding and SWOS 96/97 arcade aesthetic focus
 
 The application combines nostalgic gaming aesthetics with modern web technologies to create an engaging fantasy football draft experience, supporting both human players and sophisticated AI opponents in a real-time multiplayer environment.

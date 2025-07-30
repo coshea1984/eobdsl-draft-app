@@ -150,7 +150,7 @@ body {
     padding: 0;
 }
 
-/* Championship Manager style header */
+/* EOBDSL Draft App style header */
 .cm-header {
     background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
     color: white;
@@ -189,7 +189,7 @@ body {
     padding: 15px;
 }
 
-/* Championship Manager style tables */
+/* EOBDSL Draft App style tables */
 .cm-table {
     width: 100%;
     border-collapse: collapse;
@@ -232,7 +232,7 @@ body {
 .pos-mid { color: #16a34a; font-weight: bold; }
 .pos-fwd { color: #ea580c; font-weight: bold; }
 
-/* Championship Manager style buttons */
+/* EOBDSL Draft App style buttons */
 .cm-button {
     background: linear-gradient(180deg, #f0f0f0 0%, #d4d4d4 100%);
     border: 3px outset #d4d4d4;

@@ -1,4 +1,4 @@
-// Championship Manager style draft functionality
+// EOBDSL Draft App style draft functionality
 class DraftManager {
     constructor(roomId) {
         this.roomId = roomId;
@@ -393,7 +393,7 @@ document.addEventListener('DOMContentLoaded', function() {
         window.formationManager = new FormationManager(pitchElement);
     }
     
-    // Add Championship Manager style interactions
+    // Add EOBDSL Draft App style interactions
     setupCMInteractions();
 });
 
