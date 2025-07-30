@@ -1,0 +1,100 @@
+{
+  "Mohamed Salah": {
+    "status": "success",
+    "data": {
+      "searched_name": "Mohamed Salah",
+      "found_name": "Mohamed Salah",
+      "current_club": "Free agent",
+      "market_value": "Not disclosed",
+      "transfer_history": [
+        {
+          "season": "",
+          "from_club": "Premier League",
+          "to_club": "301"
+        }
+      ],
+      "injury_history": {
+        "total_injuries": 12,
+        "total_days_missed": 188
+      },
+      "profile_url": "https://www.transfermarkt.com/mohamed-salah/profil/spieler/148455",
+      "scraped_at": "2025-07-30T05:40:13.794498"
+    }
+  },
+  "Cole Palmer": {
+    "status": "success",
+    "data": {
+      "searched_name": "Cole Palmer",
+      "found_name": "Cole Palmer",
+      "current_club": "Free agent",
+      "market_value": "Not disclosed",
+      "transfer_history": [],
+      "injury_history": {
+        "total_injuries": 5,
+        "total_days_missed": 144
+      },
+      "profile_url": "https://www.transfermarkt.com/cole-palmer/profil/spieler/568177",
+      "scraped_at": "2025-07-30T05:40:18.315961"
+    }
+  },
+  "Bukayo Saka": {
+    "status": "success",
+    "data": {
+      "searched_name": "Bukayo Saka",
+      "found_name": "Bukayo Saka",
+      "current_club": "Free agent",
+      "market_value": "Not disclosed",
+      "transfer_history": [
+        {
+          "season": "",
+          "from_club": "Premier League",
+          "to_club": "195"
+        }
+      ],
+      "injury_history": {
+        "total_injuries": 10,
+        "total_days_missed": 190
+      },
+      "profile_url": "https://www.transfermarkt.com/bukayo-saka/profil/spieler/433177",
+      "scraped_at": "2025-07-30T05:40:23.219011"
+    }
+  },
+  "Erling Haaland": {
+    "status": "success",
+    "data": {
+      "searched_name": "Erling Haaland",
+      "found_name": "Erling Haaland",
+      "current_club": "Free agent",
+      "market_value": "Not disclosed",
+      "transfer_history": [],
+      "injury_history": {
+        "total_injuries": 15,
+        "total_days_missed": 277
+      },
+      "profile_url": "https://www.transfermarkt.com/erling-haaland/profil/spieler/418560",
+      "scraped_at": "2025-07-30T05:40:28.145191"
+    }
+  },
+  "Alexander Isak": {
+    "status": "success",
+    "data": {
+      "searched_name": "Alexander Isak",
+      "found_name": "Alexander Isak",
+      "current_club": "Free agent",
+      "market_value": "Not disclosed",
+      "transfer_history": [
+        {
+          "season": "",
+          "from_club": "LaLiga",
+          "to_club": "105"
+        }
+      ],
+      "injury_history": {
+        "total_injuries": 15,
+        "total_days_missed": 337
+      },
+      "profile_url": "https://www.transfermarkt.com/alexander-isak/profil/spieler/349066",
+      "scraped_at": "2025-07-30T05:40:33.480472"
+    }
+  }
+}

@@ -5,6 +5,7 @@ from services.football_api import FootballAPIService
 from services.ai_draft import AIManager
 from services.draft_engine import DraftEngine
 from services.player_integration import PlayerIntegrationService, sync_fpl_data
+from services.transfermarkt_scraper import get_transfermarkt_profile
 import json
 import random
 import logging
@@ -322,6 +323,28 @@ def scrape_fbref():
         logging.info(f"Saved demo data with {len(demo_data)} top players")
     
     return redirect(url_for('index'))
+
+@app.route('/transfermarkt_profile/<player_name>')
+def transfermarkt_profile(player_name):
+    """Get Transfermarkt profile data for a specific player"""
+    try:
+        logging.info(f"Fetching Transfermarkt profile for: {player_name}")
+        profile_data = get_transfermarkt_profile(player_name)
+        
+        if 'error' in profile_data:
+            flash(f'Could not find Transfermarkt data for {player_name}: {profile_data["error"]}', 'warning')
+            return jsonify(profile_data), 404
+        
+        flash(f'Successfully retrieved Transfermarkt data for {profile_data["found_name"]}', 'success')
+        return jsonify(profile_data)
+        
+    except Exception as e:
+        logging.error(f"Error fetching Transfermarkt profile: {e}")
+        error_data = {
+            'error': f'Server error while fetching data for {player_name}',
+            'searched_name': player_name
+        }
+        return jsonify(error_data), 500
 
 @app.route('/defensive_analysis')
 def defensive_analysis():
