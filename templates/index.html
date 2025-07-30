@@ -36,9 +36,10 @@
             </div>
             
             <!-- Defensive Analysis -->
-            <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 300\"><rect width=\"400\" height=\"300\" fill=\"%23166534\"/><circle cx=\"200\" cy=\"150\" r=\"80\" fill=\"none\" stroke=\"%23ffffff\" stroke-width=\"2\"/><rect x=\"160\" y=\"100\" width=\"80\" height=\"20\" fill=\"%23dc2626\" rx=\"10\"/><text x=\"200\" y=\"114\" text-anchor=\"middle\" fill=\"white\" font-size=\"12\">DEFENSE</text></svg>'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
-                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">⚔️ Defensive Analysis</h3>
-                <a href="{{ url_for('defensive_analysis') }}" class="cm-button" style="font-size: 12px; padding: 8px 16px;">New 2025/26 Rules</a>
+            <div style="background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), #166534; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center; position: relative;">
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.2; font-size: 60px; color: white;">⚔️</div>
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); position: relative; z-index: 2;">⚔️ Defensive Analysis</h3>
+                <a href="{{ url_for('defensive_analysis') }}" class="cm-button" style="font-size: 12px; padding: 8px 16px; position: relative; z-index: 2;">New 2025/26 Rules</a>
             </div>
             
             <!-- Team Analysis -->
@@ -54,9 +55,10 @@
             </div>
             
             <!-- Enhanced Data Sync -->
-            <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 300\"><rect width=\"400\" height=\"300\" fill=\"%232563eb\"/><circle cx=\"200\" cy=\"150\" r=\"50\" fill=\"none\" stroke=\"%23ffffff\" stroke-width=\"3\"/><path d=\"M180 130 L200 150 L220 130\" stroke=\"%23ffffff\" stroke-width=\"3\" fill=\"none\"/><text x=\"200\" y=\"180\" text-anchor=\"middle\" fill=\"white\" font-size=\"12\">FPL+FBref</text><text x=\"200\" y=\"200\" text-anchor=\"middle\" fill=\"white\" font-size=\"12\">+Understat</text></svg>'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
-                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">⚡ Sync Live Data</h3>
-                <form method="POST" action="{{ url_for('sync_comprehensive_data') }}" style="display: inline;">
+            <div style="background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), #2563eb; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center; position: relative;">
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.2; font-size: 60px; color: white;">⚡</div>
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); position: relative; z-index: 2;">⚡ Sync Live Data</h3>
+                <form method="POST" action="{{ url_for('sync_comprehensive_data') }}" style="display: inline; position: relative; z-index: 2;">
                     <button type="submit" class="cm-button" style="font-size: 12px; padding: 8px 16px;">Fetch Real Data</button>
                 </form>
             </div>
