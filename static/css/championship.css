@@ -79,10 +79,10 @@ body {
     min-height: 100vh;
 }
 
-/* Left sidebar - Championship Manager blue */
+/* Left sidebar - EOBDSL green theme */
 .sidebar {
     width: 200px;
-    background: linear-gradient(180deg, #2c5aa0 0%, #1e3f73 100%);
+    background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
     border-right: 2px solid #8b9dc3;
     padding: 0;
     position: fixed;
@@ -92,7 +92,7 @@ body {
 
 /* Sidebar header */
 .sidebar-header {
-    background: #1a365d;
+    background: #166534;
     color: #ffd700;
     padding: 15px;
     text-align: center;
@@ -139,7 +139,7 @@ body {
 
 .nav-menu a.active {
     background: #ffd700;
-    color: #1a365d;
+    color: #166534;
     font-weight: bold;
 }
 
