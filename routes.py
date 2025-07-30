@@ -1176,7 +1176,8 @@ def manager_rankings():
                 total_losses, total_points, total_points_for, total_points_against,
                 goal_difference, avg_points_per_game, avg_points_for, avg_points_against,
                 current_season_position, average_position, best_season_finish,
-                worst_season_finish, championships, top_3_finishes
+                worst_season_finish, championships, top_3_finishes, luck_index,
+                h2h_vs_points_differential, unluck_factor, season_by_season_luck
             FROM eobdsl_managers 
             ORDER BY 
                 CASE 
@@ -1209,6 +1210,10 @@ def manager_rankings():
                 "worst_season_finish": row[16],
                 "championships": row[17],
                 "top_3_finishes": row[18],
+                "luck_index": float(row[19]) if row[19] else None,
+                "h2h_vs_points_differential": float(row[20]) if row[20] else None,
+                "unluck_factor": float(row[21]) if row[21] else None,
+                "season_by_season_luck": row[22],
                 "season_positions": {}
             }
             managers_data.append(manager_data)
