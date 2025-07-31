@@ -19,57 +19,57 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0;">
             
             <!-- Start New Game -->
-            <div class="cm-main-menu-button" style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/g37eb40fbf8966b60085db4a5b42dd3a8bfb49cdeac27667577dc3ef9d52f85a04230b18e8a317541e2622266aca055f8835d9201873630e7315074f00327670b_1280.jpg'); background-size: cover; background-position: center; border: 3px solid #8b9dc3; border-radius: 6px; padding: 40px; text-align: center; transition: all 0.3s ease; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.3);">
-                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); font-size: 16px; font-weight: bold;">Start New Draft</h3>
-                <a href="{{ url_for('draft_lobby') }}" class="cm-button primary" style="font-size: 12px; padding: 10px 20px; background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%); border: 2px solid #1d4ed8; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;">Create Draft Room</a>
+            <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/g37eb40fbf8966b60085db4a5b42dd3a8bfb49cdeac27667577dc3ef9d52f85a04230b18e8a317541e2622266aca055f8835d9201873630e7315074f00327670b_1280.jpg'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">Start New Draft</h3>
+                <a href="{{ url_for('draft_lobby') }}" class="cm-button primary" style="font-size: 12px; padding: 8px 16px;">Create Draft Room</a>
             </div>
             
             <!-- Quick Start Game -->
-            <div class="cm-main-menu-button" style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/g503c93907b096e67f44b7a31226821fdb459b5d8a7d419118425da3bac78c5a3d2b6185d21f7a707bf4ada5cb697e081f871f8e95e30c3d0cbcbc0041371b7f0_1280.jpg'); background-size: cover; background-position: center; border: 3px solid #8b9dc3; border-radius: 6px; padding: 40px; text-align: center; transition: all 0.3s ease; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.3);">
-                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); font-size: 16px; font-weight: bold;">Quick Start Draft</h3>
+            <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/g503c93907b096e67f44b7a31226821fdb459b5d8a7d419118425da3bac78c5a3d2b6185d21f7a707bf4ada5cb697e081f871f8e95e30c3d0cbcbc0041371b7f0_1280.jpg'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">Quick Start Draft</h3>
                 <form method="POST" action="{{ url_for('create_draft') }}" style="display: inline;">
                     <input type="hidden" name="room_name" value="Quick Draft {{ range(1000, 9999) | random }}">
                     <input type="hidden" name="manager_name" value="Manager {{ range(100, 999) | random }}">
                     <input type="hidden" name="max_participants" value="8">
-                    <button type="submit" class="cm-button primary" style="font-size: 12px; padding: 10px 20px; background: linear-gradient(180deg, #10b981 0%, #047857 100%); border: 2px solid #047857; color: white; border-radius: 4px; font-weight: bold;">Start Now</button>
+                    <button type="submit" class="cm-button primary" style="font-size: 12px; padding: 8px 16px;">Start Now</button>
                 </form>
             </div>
             
             <!-- Player Search -->
-            <div class="cm-main-menu-button" style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/gfc48bbd38e104f729b83638dd90823436757b5d5b521b5b6c8bea509374d278c03b336e00fc0e2f508773f7e7e4e897eae3fa357c9bf992f1758ea85d4ee3bec_1280.jpg'); background-size: cover; background-position: center; border: 3px solid #8b9dc3; border-radius: 6px; padding: 40px; text-align: center; transition: all 0.3s ease; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.3);">
-                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); font-size: 16px; font-weight: bold;">Player Database</h3>
-                <a href="{{ url_for('player_search') }}" class="cm-button" style="font-size: 12px; padding: 10px 20px; background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%); border: 2px solid #d97706; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;">Search Players</a>
+            <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/gfc48bbd38e104f729b83638dd90823436757b5d5b521b5b6c8bea509374d278c03b336e00fc0e2f508773f7e7e4e897eae3fa357c9bf992f1758ea85d4ee3bec_1280.jpg'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">Player Database</h3>
+                <a href="{{ url_for('player_search') }}" class="cm-button" style="font-size: 12px; padding: 8px 16px;">Search Players</a>
             </div>
             
             <!-- Draft Rules -->
-            <div class="cm-main-menu-button" style="background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), #7c2d12; border: 3px solid #8b9dc3; border-radius: 6px; padding: 40px; text-align: center; position: relative; transition: all 0.3s ease; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.3);">
+            <div style="background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), #7c2d12; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center; position: relative;">
                 <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.2; font-size: 60px; color: white;">📜</div>
-                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); position: relative; z-index: 2; font-size: 16px; font-weight: bold;">📜 Draft Rules</h3>
-                <a href="{{ url_for('rules') }}" class="cm-button" style="font-size: 12px; padding: 10px 20px; position: relative; z-index: 2; background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%); border: 2px solid #991b1b; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;">View Complete Rules</a>
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); position: relative; z-index: 2;">📜 Draft Rules</h3>
+                <a href="{{ url_for('rules') }}" class="cm-button" style="font-size: 12px; padding: 8px 16px; position: relative; z-index: 2;">View Complete Rules</a>
             </div>
             
             <!-- Team Analysis -->
-            <div class="cm-main-menu-button" style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/g0a3dfc6df32254325372951ff79a8ec81256f9a83f871f4141aa25a8871655b07d4e080abf934cd8c5fb0c3f3851a7dae9f2db21420657b36ac4b858bdd258f9_1280.jpg'); background-size: cover; background-position: center; border: 3px solid #8b9dc3; border-radius: 6px; padding: 40px; text-align: center; transition: all 0.3s ease; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.3);">
-                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); font-size: 16px; font-weight: bold;">Formation Analysis</h3>
-                <button onclick="showFormationDemo()" class="cm-button" style="font-size: 12px; padding: 10px 20px; background: linear-gradient(180deg, #8b5cf6 0%, #7c3aed 100%); border: 2px solid #7c3aed; color: white; border-radius: 4px; font-weight: bold;">View Tactics</button>
+            <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/g0a3dfc6df32254325372951ff79a8ec81256f9a83f871f4141aa25a8871655b07d4e080abf934cd8c5fb0c3f3851a7dae9f2db21420657b36ac4b858bdd258f9_1280.jpg'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">Formation Analysis</h3>
+                <button onclick="showFormationDemo()" class="cm-button" style="font-size: 12px; padding: 8px 16px;">View Tactics</button>
             </div>
             
             <!-- Manager Stats -->
-            <div class="cm-main-menu-button" style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/gd9d081df8c06428529dc5f351533616af59090ef81051721a3037028889a386d1af109056e50bbb103af6e56b13ae740e8979d2e9e7cd7c50cee323029c47b7b_1280.jpg'); background-size: cover; background-position: center; border: 3px solid #8b9dc3; border-radius: 6px; padding: 40px; text-align: center; transition: all 0.3s ease; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.3);">
-                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); font-size: 16px; font-weight: bold;">Manager Rankings</h3>
-                <a href="{{ url_for('manager_stats') }}" class="cm-button" style="font-size: 12px; padding: 10px 20px; background: linear-gradient(180deg, #ec4899 0%, #db2777 100%); border: 2px solid #db2777; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;">View Stats</a>
+            <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/gd9d081df8c06428529dc5f351533616af59090ef81051721a3037028889a386d1af109056e50bbb103af6e56b13ae740e8979d2e9e7cd7c50cee323029c47b7b_1280.jpg'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">Manager Rankings</h3>
+                <a href="{{ url_for('manager_stats') }}" class="cm-button" style="font-size: 12px; padding: 8px 16px;">View Stats</a>
             </div>
             
             <!-- Enhanced Data Sync -->
-            <div class="cm-main-menu-button" style="background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), #2563eb; border: 3px solid #8b9dc3; border-radius: 6px; padding: 40px; text-align: center; position: relative; transition: all 0.3s ease; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.3);">
+            <div style="background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), #2563eb; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center; position: relative;">
                 <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.2; font-size: 60px; color: white;">⚡</div>
-                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); position: relative; z-index: 2; font-size: 16px; font-weight: bold;">⚡ European Data Sync</h3>
+                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); position: relative; z-index: 2;">⚡ European Data Sync</h3>
                 <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; position: relative; z-index: 2;">
                     <form method="POST" action="{{ url_for('sync_comprehensive_data') }}" style="display: inline;">
-                        <button type="submit" class="cm-button" style="font-size: 11px; padding: 8px 12px; background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%); border: 2px solid #1d4ed8; color: white; border-radius: 4px; font-weight: bold;">FPL Data</button>
+                        <button type="submit" class="cm-button" style="font-size: 12px; padding: 8px 16px;">FPL Data</button>
                     </form>
-                    <a href="/fetch-understat" class="cm-button" style="font-size: 11px; padding: 8px 12px; text-decoration: none; background: linear-gradient(180deg, #10b981 0%, #047857 100%); border: 2px solid #047857; color: white; border-radius: 4px; font-weight: bold;">📊 Understat xG</a>
-                    <a href="/understat-status" class="cm-button" style="font-size: 11px; padding: 8px 12px; text-decoration: none; background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%); border: 2px solid #d97706; color: white; border-radius: 4px; font-weight: bold;">📈 Data Status</a>
+                    <a href="/fetch-understat" class="cm-button" style="font-size: 12px; padding: 8px 16px; text-decoration: none;">📊 Understat xG</a>
+                    <a href="/understat-status" class="cm-button" style="font-size: 12px; padding: 8px 16px; text-decoration: none;">📈 Data Status</a>
                 </div>
             </div>
             
