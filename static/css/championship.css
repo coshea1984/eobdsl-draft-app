@@ -235,41 +235,72 @@ body {
 .pos-mid { color: #16a34a; font-weight: bold; }
 .pos-fwd { color: #ea580c; font-weight: bold; }
 
-/* EOBDSL Draft App style buttons */
+/* Championship Manager style buttons - Clean & Simple */
 .cm-button {
-    background: linear-gradient(180deg, #f0f0f0 0%, #d4d4d4 100%);
-    border: 3px outset #d4d4d4;
-    padding: 12px 24px;
-    font-size: 16px;
-    font-weight: bold;
-    font-family: inherit;
-    cursor: pointer;
+    background: linear-gradient(to bottom, #e8e8e8 0%, #d0d0d0 50%, #b8b8b8 100%);
+    border: 2px solid #999999;
     border-radius: 4px;
-    margin: 5px;
-    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
-    transition: all 0.1s ease;
-    min-width: 120px;
+    color: #333333;
+    font-family: 'Arial', sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 8px 16px;
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-block;
+    transition: all 0.2s ease;
+    box-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    min-width: 100px;
+    text-align: center;
+    margin: 3px;
 }
 
 .cm-button:hover {
-    background: linear-gradient(180deg, #e0e0e0 0%, #c4c4c4 100%);
+    background: linear-gradient(to bottom, #f0f0f0 0%, #e0e0e0 50%, #d0d0d0 100%);
+    border-color: #666666;
+    transform: translateY(-1px);
+    box-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+    text-decoration: none;
+    color: #333333;
 }
 
 .cm-button:active {
-    border: 2px inset #d4d4d4;
-    background: #c4c4c4;
+    background: linear-gradient(to bottom, #c8c8c8 0%, #b0b0b0 50%, #a0a0a0 100%);
+    transform: translateY(1px);
+    box-shadow: inset 1px 1px 2px rgba(0,0,0,0.3);
 }
 
 .cm-button.primary {
-    background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+    background: linear-gradient(to bottom, #4a90e2 0%, #357abd 50%, #2c6aa0 100%);
+    border: 2px solid #1e5a96;
     color: white;
-    border: 2px outset #3b82f6;
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+}
+
+.cm-button.primary:hover {
+    background: linear-gradient(to bottom, #5ba0f2 0%, #4085cd 50%, #3570b0 100%);
+    border-color: #1a4d82;
+    color: white;
+    text-decoration: none;
+}
+
+.cm-button.primary:active {
+    background: linear-gradient(to bottom, #2c6aa0 0%, #1e5a96 50%, #15437a 100%);
 }
 
 .cm-button.danger {
-    background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+    background: linear-gradient(to bottom, #dc2626 0%, #b91c1c 50%, #991b1b 100%);
+    border: 2px solid #7f1d1d;
     color: white;
-    border: 2px outset #dc2626;
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+}
+
+.cm-button.danger:hover {
+    background: linear-gradient(to bottom, #ef4444 0%, #dc2626 50%, #b91c1c 100%);
+    border-color: #991b1b;
+    color: white;
+    text-decoration: none;
 }
 
 /* Forms */
