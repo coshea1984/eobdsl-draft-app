@@ -158,11 +158,15 @@
                             {% if loop.index == 1 %}
                             <span style="color: #dc2626; font-weight: bold;">CHAMPION</span>
                             {% elif loop.index <= 3 %}
-                            <span style="color: #ea580c;">PIZZA EXPRESS</span>
-                            {% elif loop.index <= 6 %}
+                            <img src="{{ url_for('static', filename='images/pizza_express_logo.jpg') }}" alt="Pizza Express" style="height: 20px; width: 20px; border-radius: 50%; vertical-align: middle;">
+                            {% elif loop.index <= 7 %}
                             <span style="color: #16a34a;">MID-TABLE</span>
-                            {% else %}
-                            <span style="color: #6b7280;">RELEGATION</span>
+                            {% elif loop.index == 8 %}
+                                {% if season == '2020/21' %}
+                                <span style="color: #8b5a2b; font-weight: bold; animation: pulse 2s infinite;">PRE-STEAK ERA</span>
+                                {% else %}
+                                <span style="color: #8b5a2b; font-weight: bold; animation: sizzle 1.5s infinite;">STEAK</span>
+                                {% endif %}
                             {% endif %}
                         </td>
                     </tr>
@@ -314,6 +318,19 @@
 
 .podium-row:hover {
     background: rgba(234, 88, 12, 0.1) !important;
+}
+
+/* Animations for status labels */
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.05); }
+}
+
+@keyframes sizzle {
+    0%, 100% { transform: translateX(0px) scale(1); color: #8b5a2b; }
+    25% { transform: translateX(-1px) scale(1.02); color: #a0522d; }
+    50% { transform: translateX(1px) scale(1.05); color: #cd853f; }
+    75% { transform: translateX(-1px) scale(1.02); color: #a0522d; }
 }
 </style>
 {% endblock %}
