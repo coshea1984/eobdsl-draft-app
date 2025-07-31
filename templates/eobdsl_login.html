@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}EOBDSL Team Login{% endblock %}
+
+{% block page_title %}Official EOBDSL Live Draft{% endblock %}
+
+{% block content %}
+<!-- EOBDSL Premium Login Interface -->
+<div style="text-align: center; margin-bottom: 30px; padding: 30px; background: linear-gradient(135deg, #0a2f20 0%, #0f4a32 100%); border-radius: 8px; border: 3px solid #ffd700;">
+    <img src="{{ url_for('static', filename='images/eobdsl_logo.png') }}" alt="EOBDSL Super League" style="height: 120px; width: auto; margin-bottom: 15px;">
+    <h1 style="color: #ffd700; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); font-size: 24px;">🏆 Official Live Draft Authentication</h1>
+    <p style="color: #ffffff; margin: 10px 0; font-size: 14px;">Enter your team's secret keyword to access the premium live draft room</p>
+</div>
+
+<div class="content-section">
+    <div class="section-header">Team Authentication</div>
+    <div class="section-content">
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div style="margin: 15px 0; padding: 10px; border-radius: 4px; 
+                    {% if category == 'error' %}background: #fee; border: 1px solid #fcc; color: #c33;{% else %}background: #efe; border: 1px solid #cfc; color: #363;{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Team Login Form -->
+        <div style="max-width: 500px; margin: 0 auto; background: linear-gradient(135deg, #0f4a32 0%, #0a2f20 100%); padding: 30px; border-radius: 8px; border: 2px solid #8b9dc3;">
+            <form method="POST" action="{{ url_for('eobdsl_authenticate') }}">
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; color: #ffd700; font-weight: bold; margin-bottom: 8px; font-size: 14px;">
+                        Team Keyword:
+                    </label>
+                    <input type="password" name="keyword" required 
+                           style="width: 100%; padding: 12px; border: 2px solid #8b9dc3; border-radius: 4px; 
+                                  background: #ffffff; color: #333333; font-size: 16px; font-family: 'Courier New', monospace;"
+                           placeholder="Enter your team's secret keyword">
+                </div>
+                
+                <div style="text-align: center; margin-top: 25px;">
+                    <button type="submit" class="cm-button primary" style="font-size: 14px; padding: 12px 24px; min-width: 150px;">
+                        🏆 Access Live Draft
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Official Teams List -->
+        <div style="margin-top: 40px; background: rgba(255,255,255,0.9); padding: 25px; border-radius: 8px; border: 2px solid #8b9dc3;">
+            <h3 style="text-align: center; color: #0f4a32; margin-bottom: 20px; font-size: 18px;">🏆 EOBDSL Super League Teams</h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; max-width: 600px; margin: 0 auto;">
+                <div style="background: linear-gradient(135deg, #0f4a32 0%, #0a2f20 100%); color: white; padding: 12px; border-radius: 6px; text-align: center; font-weight: bold;">
+                    LA Squirrels
+                </div>
+                <div style="background: linear-gradient(135deg, #0f4a32 0%, #0a2f20 100%); color: white; padding: 12px; border-radius: 6px; text-align: center; font-weight: bold;">
+                    Venk
+                </div>
+                <div style="background: linear-gradient(135deg, #0f4a32 0%, #0a2f20 100%); color: white; padding: 12px; border-radius: 6px; text-align: center; font-weight: bold;">
+                    Wizards
+                </div>
+                <div style="background: linear-gradient(135deg, #0f4a32 0%, #0a2f20 100%); color: white; padding: 12px; border-radius: 6px; text-align: center; font-weight: bold;">
+                    CTU
+                </div>
+                <div style="background: linear-gradient(135deg, #0f4a32 0%, #0a2f20 100%); color: white; padding: 12px; border-radius: 6px; text-align: center; font-weight: bold;">
+                    Hodspurs
+                </div>
+                <div style="background: linear-gradient(135deg, #0f4a32 0%, #0a2f20 100%); color: white; padding: 12px; border-radius: 6px; text-align: center; font-weight: bold;">
+                    Right Touch
+                </div>
+                <div style="background: linear-gradient(135deg, #0f4a32 0%, #0a2f20 100%); color: white; padding: 12px; border-radius: 6px; text-align: center; font-weight: bold;">
+                    Spice Boys
+                </div>
+                <div style="background: linear-gradient(135deg, #0f4a32 0%, #0a2f20 100%); color: white; padding: 12px; border-radius: 6px; text-align: center; font-weight: bold;">
+                    Olympic Torch
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px; color: #666; font-size: 12px;">
+                Each team has been provided with a unique keyword for secure access
+            </div>
+        </div>
+        
+        <!-- Back to Main Menu -->
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="{{ url_for('index') }}" class="cm-button" style="font-size: 12px; padding: 8px 16px;">
+                ← Back to Main Menu
+            </a>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

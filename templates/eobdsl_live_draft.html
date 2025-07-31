@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+
+{% block title %}EOBDSL Live Draft - {{ team.team_name }}{% endblock %}
+
+{% block page_title %}🏆 EOBDSL Super League Live Draft{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Premium EOBDSL Styling */
+body {
+    background: linear-gradient(135deg, #0a2f20 0%, #0f4a32 50%, #0a2f20 100%);
+}
+
+.premium-draft-container {
+    background: linear-gradient(135deg, #0f4a32 0%, #0a2f20 100%);
+    border: 3px solid #ffd700;
+    border-radius: 12px;
+    padding: 25px;
+    margin: 20px 0;
+    box-shadow: 0 8px 25px rgba(255, 215, 0, 0.3);
+}
+
+.team-badge {
+    background: linear-gradient(135deg, #ffd700 0%, #ffb347 100%);
+    color: #0a2f20;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: bold;
+    display: inline-block;
+    margin: 5px;
+    box-shadow: 0 2px 8px rgba(255, 215, 0, 0.4);
+}
+
+.ai-advisor {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+    border: 2px solid #60a5fa;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 15px 0;
+    color: white;
+}
+
+.player-recommendation {
+    background: rgba(255, 255, 255, 0.95);
+    border: 2px solid #0f4a32;
+    border-radius: 6px;
+    padding: 12px;
+    margin: 8px 0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.player-recommendation:hover {
+    background: #f0f8ff;
+    border-color: #ffd700;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+}
+
+.draft-status {
+    background: linear-gradient(90deg, #0a2f20 0%, #0f4a32 50%, #0a2f20 100%);
+    border: 2px solid #ffd700;
+    color: #ffd700;
+    padding: 12px;
+    text-align: center;
+    font-weight: bold;
+    border-radius: 6px;
+    margin: 15px 0;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Premium EOBDSL Header -->
+<div style="text-align: center; margin-bottom: 20px; padding: 20px; background: linear-gradient(135deg, #0a2f20 0%, #0f4a32 100%); border-radius: 8px; border: 3px solid #ffd700;">
+    <img src="{{ url_for('static', filename='images/eobdsl_logo.png') }}" alt="EOBDSL Super League" style="height: 80px; width: auto; margin-bottom: 10px;">
+    <h1 style="color: #ffd700; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); font-size: 22px;">Live Draft Room</h1>
+    <div style="color: white; margin-top: 8px;">Welcome, <span class="team-badge">{{ team.team_name }}</span></div>
+</div>
+
+<!-- Draft Status -->
+<div class="draft-status" id="draft-status">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>Round: <span id="current-round">{{ room.current_round }}</span></div>
+        <div>Pick: <span id="current-pick">{{ room.current_pick }}</span></div>
+        <div>Teams: <span id="teams-joined">{{ room.current_participants }}</span>/8</div>
+    </div>
+</div>
+
+<!-- Participants List -->
+<div class="premium-draft-container">
+    <div class="section-header" style="color: #ffd700;">🏆 Draft Participants</div>
+    <div id="participants-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 15px;">
+        {% for participant in room.participants %}
+        <div class="team-badge" style="text-align: center;">
+            {{ participant.name }}
+            <div style="font-size: 10px; opacity: 0.8;">Pick #{{ participant.draft_position }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if room.current_participants < 8 %}
+    <div style="text-align: center; margin-top: 20px; color: #ffd700;">
+        ⏳ Waiting for more teams to join... ({{ 8 - room.current_participants }} remaining)
+    </div>
+    {% endif %}
+</div>
+
+<!-- AI Draft Advisor -->
+<div class="ai-advisor">
+    <h3 style="margin: 0 0 10px 0; color: #60a5fa;">🤖 AI Draft Advisor</h3>
+    <div id="ai-recommendations">
+        <p style="margin: 5px 0;">Analyzing current draft position and team needs...</p>
+        <p style="font-size: 12px; opacity: 0.8;">Recommendations will appear when it's your turn to pick.</p>
+    </div>
+</div>
+
+<!-- Player Search and Recommendations -->
+<div class="premium-draft-container">
+    <div class="section-header" style="color: #ffd700;">Player Search</div>
+    
+    <!-- Quick Filters -->
+    <div style="margin: 15px 0; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="cm-button" onclick="filterByPosition('ALL')" style="font-size: 11px; padding: 6px 12px;">All</button>
+        <button class="cm-button" onclick="filterByPosition('GK')" style="font-size: 11px; padding: 6px 12px;">GK</button>
+        <button class="cm-button" onclick="filterByPosition('DEF')" style="font-size: 11px; padding: 6px 12px;">DEF</button>
+        <button class="cm-button" onclick="filterByPosition('MID')" style="font-size: 11px; padding: 6px 12px;">MID</button>
+        <button class="cm-button" onclick="filterByPosition('FWD')" style="font-size: 11px; padding: 6px 12px;">FWD</button>
+    </div>
+    
+    <!-- Search Input -->
+    <input type="text" id="player-search" placeholder="Search players..." 
+           style="width: 100%; padding: 10px; border: 2px solid #8b9dc3; border-radius: 4px; margin-bottom: 15px;">
+    
+    <!-- Recommended Players -->
+    <div id="recommended-players">
+        <div style="text-align: center; color: #666; padding: 20px;">
+            Loading player recommendations...
+        </div>
+    </div>
+</div>
+
+<!-- Draft Actions -->
+<div style="text-align: center; margin: 20px 0;">
+    {% if room.current_participants >= 8 and room.status == 'waiting' %}
+    <button class="cm-button primary" onclick="startDraft()" style="font-size: 14px; padding: 12px 24px;">
+        🚀 Start Live Draft
+    </button>
+    {% endif %}
+    
+    <a href="{{ url_for('eobdsl_logout') }}" class="cm-button" style="font-size: 12px; padding: 8px 16px; margin-left: 10px;">
+        Logout
+    </a>
+</div>
+
+<script>
+// Live draft functionality
+let currentRoomId = {{ room.id }};
+let currentTeam = '{{ team.team_name }}';
+let autoRefresh = null;
+
+// Start auto-refresh for live updates
+function startAutoRefresh() {
+    autoRefresh = setInterval(updateDraftStatus, 3000);
+}
+
+// Update draft status
+function updateDraftStatus() {
+    fetch(`/api/draft_status/${currentRoomId}`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('current-round').textContent = data.current_round;
+            document.getElementById('current-pick').textContent = data.current_pick;
+            document.getElementById('teams-joined').textContent = data.current_participants;
+            
+            // Update AI recommendations if it's our turn
+            if (data.current_turn === currentTeam && data.status === 'active') {
+                loadAIRecommendations();
+            }
+        })
+        .catch(error => console.error('Error updating draft status:', error));
+}
+
+// Load AI recommendations
+function loadAIRecommendations() {
+    fetch(`/api/ai_recommendations/${currentRoomId}`)
+        .then(response => response.json())
+        .then(data => {
+            const container = document.getElementById('ai-recommendations');
+            if (data.recommendations && data.recommendations.length > 0) {
+                container.innerHTML = `
+                    <p style="color: #60a5fa; font-weight: bold;">Your turn to pick! Here are my top recommendations:</p>
+                    ${data.recommendations.map(rec => `
+                        <div class="player-recommendation" onclick="selectPlayer(${rec.player_id})">
+                            <strong>${rec.player_name}</strong> (${rec.position}) - £${rec.fpl_price}m
+                            <div style="font-size: 12px; margin-top: 5px; color: #666;">
+                                ${rec.reason}
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+            }
+        })
+        .catch(error => console.error('Error loading AI recommendations:', error));
+}
+
+// Filter players by position
+function filterByPosition(position) {
+    fetch(`/api/players_by_position/${position}`)
+        .then(response => response.json())
+        .then(data => {
+            displayPlayers(data.players);
+        })
+        .catch(error => console.error('Error filtering players:', error));
+}
+
+// Display players
+function displayPlayers(players) {
+    const container = document.getElementById('recommended-players');
+    if (players.length === 0) {
+        container.innerHTML = '<div style="text-align: center; color: #666; padding: 20px;">No players found.</div>';
+        return;
+    }
+    
+    container.innerHTML = players.map(player => `
+        <div class="player-recommendation" onclick="selectPlayer(${player.id})">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <strong>${player.name}</strong> (${player.position})
+                    <div style="font-size: 11px; color: #666;">${player.team_name}</div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-weight: bold;">£${player.fpl_price}m</div>
+                    <div style="font-size: 11px; color: #666;">${player.total_points || 0} pts</div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Select a player
+function selectPlayer(playerId) {
+    if (confirm('Are you sure you want to draft this player?')) {
+        fetch('/api/make_pick', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                room_id: currentRoomId,
+                player_id: playerId,
+                team_name: currentTeam
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Player drafted successfully!');
+                updateDraftStatus();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error making pick:', error);
+            alert('Error making pick. Please try again.');
+        });
+    }
+}
+
+// Start draft
+function startDraft() {
+    if (confirm('Start the official EOBDSL live draft?')) {
+        fetch(`/api/start_draft/${currentRoomId}`, {method: 'POST'})
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Draft started!');
+                    startAutoRefresh();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => console.error('Error starting draft:', error));
+    }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    // Load initial player list
+    filterByPosition('ALL');
+    
+    // Set up search
+    document.getElementById('player-search').addEventListener('input', function() {
+        const searchTerm = this.value;
+        if (searchTerm.length >= 2) {
+            fetch(`/api/search_players?q=${encodeURIComponent(searchTerm)}`)
+                .then(response => response.json())
+                .then(data => displayPlayers(data.players))
+                .catch(error => console.error('Error searching players:', error));
+        } else if (searchTerm.length === 0) {
+            filterByPosition('ALL');
+        }
+    });
+    
+    // Start auto-refresh if draft is active
+    {% if room.status == 'active' %}
+    startAutoRefresh();
+    {% endif %}
+});
+</script>
+{% endblock %}

@@ -15,10 +15,23 @@ class DraftRoom(db.Model):
     snake_direction = db.Column(db.String(10), default='forward')  # forward, reverse
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     draft_order = db.Column(db.Text)  # JSON string of draft order
+    is_live_eobdsl = db.Column(db.Boolean, default=False)  # Special EOBDSL live draft
     
     # Relationships
     participants = db.relationship('DraftParticipant', backref='room', lazy=True, cascade='all, delete-orphan')
     picks = db.relationship('DraftPick', backref='room', lazy=True, cascade='all, delete-orphan')
+
+class EOBDSLTeam(db.Model):
+    """Official EOBDSL teams with authentication keywords"""
+    id = db.Column(db.Integer, primary_key=True)
+    team_name = db.Column(db.String(100), nullable=False, unique=True)
+    login_keyword = db.Column(db.String(50), nullable=False, unique=True)
+    manager_name = db.Column(db.String(100))  # Optional real manager name
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    
+    def __repr__(self):
+        return f'<EOBDSLTeam {self.team_name}>'
 
 class DraftParticipant(db.Model):
     id = db.Column(db.Integer, primary_key=True)

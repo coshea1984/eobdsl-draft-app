@@ -1,6 +1,6 @@
 from flask import render_template, request, jsonify, session, redirect, url_for, flash
 from app import app, db
-from models import DraftRoom, DraftParticipant, Player, DraftPick, ManagerReputation, LeagueCoefficient, Team
+from models import DraftRoom, DraftParticipant, Player, DraftPick, ManagerReputation, LeagueCoefficient, Team, EOBDSLTeam
 from services.football_api import FootballAPIService
 from services.ai_draft import AIManager
 from services.draft_engine import DraftEngine
@@ -27,6 +27,249 @@ draft_engine = DraftEngine()
 def index():
     """Championship Manager style main menu"""
     return render_template('index.html')
+
+@app.route('/eobdsl_login')
+def eobdsl_login():
+    """EOBDSL team login page"""
+    return render_template('eobdsl_login.html')
+
+@app.route('/eobdsl_authenticate', methods=['POST'])
+def eobdsl_authenticate():
+    """Authenticate EOBDSL team with keyword"""
+    keyword = request.form.get('keyword', '').strip().lower()
+    
+    # Check if keyword matches any team
+    team = EOBDSLTeam.query.filter_by(login_keyword=keyword).first()
+    
+    if team:
+        session['eobdsl_team_id'] = team.id
+        session['eobdsl_team_name'] = team.team_name
+        session['manager_name'] = team.team_name
+        flash(f'Welcome, {team.team_name}!', 'success')
+        return redirect(url_for('eobdsl_live_draft'))
+    else:
+        flash('Invalid team keyword. Please check with your league administrator.', 'error')
+        return redirect(url_for('eobdsl_login'))
+
+@app.route('/eobdsl_live_draft')
+def eobdsl_live_draft():
+    """Premium EOBDSL Live Draft room"""
+    if 'eobdsl_team_id' not in session:
+        flash('Please authenticate with your team keyword first.', 'error')
+        return redirect(url_for('eobdsl_login'))
+    
+    team_id = session['eobdsl_team_id']
+    team = EOBDSLTeam.query.get(team_id)
+    
+    # Check for existing live EOBDSL draft room
+    live_room = DraftRoom.query.filter_by(is_live_eobdsl=True, status='waiting').first()
+    
+    if not live_room:
+        # Create the live EOBDSL draft room
+        live_room = DraftRoom(
+            name='🏆 EOBDSL Super League Official Draft',
+            creator_name='EOBDSL System',
+            max_participants=8,
+            is_live_eobdsl=True
+        )
+        db.session.add(live_room)
+        db.session.commit()
+    
+    # Check if this team is already in the draft
+    existing_participant = DraftParticipant.query.filter_by(
+        room_id=live_room.id,
+        name=team.team_name
+    ).first()
+    
+    if not existing_participant:
+        # Add team to draft
+        participant = DraftParticipant(
+            room_id=live_room.id,
+            name=team.team_name,
+            draft_position=live_room.current_participants + 1,
+            team_name=team.team_name
+        )
+        db.session.add(participant)
+        live_room.current_participants += 1
+        db.session.commit()
+    
+    session['current_room'] = live_room.id
+    return render_template('eobdsl_live_draft.html', room=live_room, team=team)
+
+@app.route('/eobdsl_logout')
+def eobdsl_logout():
+    """Logout from EOBDSL team"""
+    session.pop('eobdsl_team_id', None)
+    session.pop('eobdsl_team_name', None)
+    session.pop('manager_name', None)
+    flash('Successfully logged out from EOBDSL team.', 'info')
+    return redirect(url_for('index'))
+
+# API Endpoints for Live Draft
+@app.route('/api/draft_status/<int:room_id>')
+def api_draft_status(room_id):
+    """Get current draft status"""
+    room = DraftRoom.query.get_or_404(room_id)
+    
+    # Determine whose turn it is
+    current_turn = None
+    if room.status == 'active' and room.participants:
+        current_participant = next((p for p in room.participants if p.draft_position == room.current_pick), None)
+        if current_participant:
+            current_turn = current_participant.name
+    
+    return jsonify({
+        'current_round': room.current_round,
+        'current_pick': room.current_pick,
+        'current_participants': room.current_participants,
+        'status': room.status,
+        'current_turn': current_turn
+    })
+
+@app.route('/api/ai_recommendations/<int:room_id>')
+def api_ai_recommendations(room_id):
+    """Get AI player recommendations"""
+    room = DraftRoom.query.get_or_404(room_id)
+    
+    # Get top available players with AI reasoning
+    available_players = Player.query.filter(
+        ~Player.id.in_([pick.player_id for pick in room.picks])
+    ).order_by(Player.fpl_price.desc()).limit(5).all()
+    
+    recommendations = []
+    for player in available_players:
+        # AI reasoning based on player stats
+        reason = generate_ai_reasoning(player)
+        recommendations.append({
+            'player_id': player.id,
+            'player_name': player.name,
+            'position': player.position,
+            'fpl_price': player.fpl_price,
+            'reason': reason
+        })
+    
+    return jsonify({'recommendations': recommendations})
+
+@app.route('/api/players_by_position/<position>')
+def api_players_by_position(position):
+    """Get players by position"""
+    query = Player.query
+    
+    if position != 'ALL':
+        query = query.filter_by(position=position)
+    
+    players = query.filter(Player.fpl_price.isnot(None)).order_by(Player.fpl_price.desc()).limit(50).all()
+    
+    return jsonify({
+        'players': [{
+            'id': p.id,
+            'name': p.name,
+            'position': p.position,
+            'team_name': p.team_name,
+            'fpl_price': p.fpl_price,
+            'total_points': p.total_points
+        } for p in players]
+    })
+
+@app.route('/api/search_players')
+def api_search_players():
+    """Search players by name"""
+    search_term = request.args.get('q', '').strip()
+    
+    if len(search_term) < 2:
+        return jsonify({'players': []})
+    
+    players = Player.query.filter(
+        Player.name.ilike(f'%{search_term}%')
+    ).filter(Player.fpl_price.isnot(None)).order_by(Player.fpl_price.desc()).limit(20).all()
+    
+    return jsonify({
+        'players': [{
+            'id': p.id,
+            'name': p.name,
+            'position': p.position,
+            'team_name': p.team_name,
+            'fpl_price': p.fpl_price,
+            'total_points': p.total_points
+        } for p in players]
+    })
+
+@app.route('/api/make_pick', methods=['POST'])
+def api_make_pick():
+    """Make a draft pick"""
+    data = request.get_json()
+    room_id = data.get('room_id')
+    player_id = data.get('player_id')
+    team_name = data.get('team_name')
+    
+    room = DraftRoom.query.get_or_404(room_id)
+    player = Player.query.get_or_404(player_id)
+    
+    # Verify it's this team's turn
+    current_participant = next((p for p in room.participants if p.draft_position == room.current_pick), None)
+    if not current_participant or current_participant.name != team_name:
+        return jsonify({'success': False, 'error': 'Not your turn to pick'})
+    
+    # Check if player is already drafted
+    existing_pick = DraftPick.query.filter_by(room_id=room_id, player_id=player_id).first()
+    if existing_pick:
+        return jsonify({'success': False, 'error': 'Player already drafted'})
+    
+    # Make the pick
+    pick = DraftPick(
+        room_id=room_id,
+        participant_id=current_participant.id,
+        player_id=player_id,
+        pick_number=room.current_pick,
+        round_number=room.current_round
+    )
+    db.session.add(pick)
+    
+    # Update draft state
+    draft_engine.advance_pick(room)
+    db.session.commit()
+    
+    return jsonify({'success': True})
+
+@app.route('/api/start_draft/<int:room_id>', methods=['POST'])
+def api_start_draft(room_id):
+    """Start the draft"""
+    room = DraftRoom.query.get_or_404(room_id)
+    
+    if room.current_participants < 8:
+        return jsonify({'success': False, 'error': 'Need 8 teams to start'})
+    
+    if room.status != 'waiting':
+        return jsonify({'success': False, 'error': 'Draft already started'})
+    
+    room.status = 'active'
+    db.session.commit()
+    
+    return jsonify({'success': True})
+
+def generate_ai_reasoning(player):
+    """Generate AI reasoning for player recommendations"""
+    reasons = []
+    
+    if player.fpl_price and player.fpl_price >= 10:
+        reasons.append("Premium player with high ceiling")
+    elif player.fpl_price and player.fpl_price <= 5:
+        reasons.append("Great value pick for budget flexibility")
+    
+    if player.total_points and player.total_points > 100:
+        reasons.append("Consistent performer with strong season stats")
+    elif player.form and player.form > 5:
+        reasons.append("In excellent recent form")
+    
+    if not reasons:
+        reasons.append("Solid option with good potential")
+    
+    # Combine into 2 sentences max
+    reason_text = ". ".join(reasons[:2])
+    if not reason_text.endswith('.'):
+        reason_text += '.'
+    
+    return reason_text
 
 @app.route('/draft_lobby')
 def draft_lobby():
