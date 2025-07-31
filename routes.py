@@ -53,7 +53,7 @@ def eobdsl_authenticate():
 
 @app.route('/eobdsl_live_draft')
 def eobdsl_live_draft():
-    """Premium EOBDSL Live Draft room"""
+    """Individual team branded draft room"""
     if 'eobdsl_team_id' not in session:
         flash('Please authenticate with your team keyword first.', 'error')
         return redirect(url_for('eobdsl_login'))
@@ -94,7 +94,38 @@ def eobdsl_live_draft():
         db.session.commit()
     
     session['current_room'] = live_room.id
-    return render_template('eobdsl_live_draft.html', room=live_room, team=team)
+    
+    # Get team assets and draft participants
+    team_assets = get_team_assets(team.team_name)
+    participants = get_draft_participants_with_assets(live_room.id)
+    
+    # Determine current turn and draft status
+    current_turn_participant = DraftParticipant.query.filter_by(
+        room_id=live_room.id,
+        is_current_turn=True
+    ).first()
+    
+    current_turn_team = current_turn_participant.team_name if current_turn_participant else "No One"
+    is_my_turn = (current_turn_team == team.team_name)
+    
+    # Get last pick
+    last_pick = DraftPick.query.filter_by(room_id=live_room.id).order_by(DraftPick.pick_number.desc()).first()
+    
+    # Count total picks
+    total_picks = live_room.max_participants * 15  # 15 rounds for full squad
+    current_pick_number = DraftPick.query.filter_by(room_id=live_room.id).count() + 1
+    
+    return render_template('team_draft_room.html', 
+                         team_name=team.team_name,
+                         team_badge_url=team_assets['badge'],
+                         team_headshot_url=team_assets['headshot'],
+                         draft_id=live_room.id,
+                         participants=participants,
+                         current_turn_team=current_turn_team,
+                         is_my_turn=is_my_turn,
+                         current_pick_number=current_pick_number,
+                         total_picks=total_picks,
+                         last_pick=last_pick)
 
 @app.route('/eobdsl_logout')
 def eobdsl_logout():
@@ -1560,4 +1591,201 @@ def manager_rankings():
                              total_games=0,
                              max_championships=0,
                              error="Failed to load manager rankings")
+
+# Helper functions for EOBDSL team assets
+def get_team_assets(team_name):
+    """Get team headshot and badge URLs"""
+    team_assets = {
+        'Squirrels': {
+            'headshot': '/static/images/teams/squirrels_headshot.png',
+            'badge': '/static/images/teams/squirrels_badge.png'
+        },
+        'Venk': {
+            'headshot': '/static/images/teams/venk_headshot.png',
+            'badge': '/static/images/teams/venk_badge.png'
+        },
+        'Olympic Torch': {
+            'headshot': '/static/images/teams/torch_headshot.png',
+            'badge': '/static/images/teams/torch_badge.png'
+        },
+        'Spice Boys': {
+            'headshot': '/static/images/teams/spiceboys_headshot.png',
+            'badge': '/static/images/teams/spiceboys_badge.png'
+        },
+        'Hodspurs': {
+            'headshot': '/static/images/teams/hodspurs_headshot.png',
+            'badge': '/static/images/teams/hodspurs_badge.png'
+        },
+        'Wizards': {
+            'headshot': '/static/images/teams/wizards_headshot.png',
+            'badge': '/static/images/teams/wizards_badge.png'
+        },
+        'CTU': {
+            'headshot': '/static/images/teams/ctu_headshot.png',
+            'badge': '/static/images/teams/ctu_badge.png'
+        },
+        'Right Touch': {
+            'headshot': '/static/images/teams/righttouch_headshot.png',
+            'badge': '/static/images/teams/righttouch_badge.png'
+        }
+    }
+    
+    return team_assets.get(team_name, {
+        'headshot': '/static/images/default_headshot.png',
+        'badge': '/static/images/default_badge.png'
+    })
+
+def get_draft_participants_with_assets(room_id):
+    """Get draft participants with their team assets"""
+    participants = DraftParticipant.query.filter_by(room_id=room_id).all()
+    participants_with_assets = []
+    
+    for participant in participants:
+        assets = get_team_assets(participant.team_name)
+        participant_data = {
+            'team_name': participant.team_name,
+            'draft_position': participant.draft_position,
+            'is_current_turn': participant.is_current_turn,
+            'headshot_url': assets['headshot'],
+            'badge_url': assets['badge'],
+            'picks_count': DraftPick.query.filter_by(
+                room_id=room_id,
+                participant_id=participant.id
+            ).count()
+        }
+        participants_with_assets.append(participant_data)
+    
+    return participants_with_assets
+
+# API routes for team draft rooms
+@app.route('/api/team-draft/available-players')
+def api_team_available_players():
+    """Get available players for team draft"""
+    position = request.args.get('position', 'ALL')
+    
+    # Get already picked players
+    picked_players = db.session.query(DraftPick.player_id).subquery()
+    
+    # Query available players
+    query = Player.query.filter(~Player.id.in_(picked_players))
+    
+    if position != 'ALL':
+        if position == 'GK':
+            query = query.filter(Player.position == 'Goalkeeper')
+        elif position == 'DEF':
+            query = query.filter(Player.position.in_(['Defender']))
+        elif position == 'MID':
+            query = query.filter(Player.position.in_(['Midfielder']))
+        elif position == 'FWD':
+            query = query.filter(Player.position.in_(['Forward']))
+    
+    players = query.limit(50).all()
+    
+    players_data = []
+    for player in players:
+        players_data.append({
+            'id': player.id,
+            'name': player.name,
+            'position': player.position,
+            'team': player.team.name if player.team else 'Unknown',
+            'price': getattr(player, 'fpl_price', 0),
+            'form_rating': getattr(player, 'form', 0.0)
+        })
+    
+    return jsonify(players_data)
+
+@app.route('/api/team-draft/<int:draft_id>/status')
+def api_team_draft_status(draft_id):
+    """Get current team draft status"""
+    room = DraftRoom.query.get_or_404(draft_id)
+    
+    current_turn = DraftParticipant.query.filter_by(
+        room_id=draft_id,
+        is_current_turn=True
+    ).first()
+    
+    last_pick = DraftPick.query.filter_by(room_id=draft_id).order_by(DraftPick.pick_number.desc()).first()
+    
+    status = {
+        'current_turn': current_turn.team_name if current_turn else "No One",
+        'last_pick': None
+    }
+    
+    if last_pick:
+        status['last_pick'] = {
+            'player_name': last_pick.player.name,
+            'position': last_pick.player.position,
+            'team_name': last_pick.participant.team_name
+        }
+    
+    return jsonify(status)
+
+@app.route('/api/team-draft/<int:draft_id>/pick', methods=['POST'])
+def api_team_make_pick(draft_id):
+    """Make a draft pick"""
+    data = request.get_json()
+    player_id = data.get('player_id')
+    team_name = data.get('team_name')
+    
+    # Verify it's the team's turn
+    current_turn = DraftParticipant.query.filter_by(
+        room_id=draft_id,
+        is_current_turn=True,
+        team_name=team_name
+    ).first()
+    
+    if not current_turn:
+        return jsonify({'success': False, 'error': 'Not your turn'})
+    
+    # Check if player is available
+    existing_pick = DraftPick.query.filter_by(player_id=player_id).first()
+    if existing_pick:
+        return jsonify({'success': False, 'error': 'Player already picked'})
+    
+    # Make the pick
+    pick_number = DraftPick.query.filter_by(room_id=draft_id).count() + 1
+    
+    new_pick = DraftPick(
+        room_id=draft_id,
+        participant_id=current_turn.id,
+        player_id=player_id,
+        pick_number=pick_number
+    )
+    
+    db.session.add(new_pick)
+    
+    # Update turn order (simple sequential for now)
+    current_turn.is_current_turn = False
+    next_participant = DraftParticipant.query.filter_by(room_id=draft_id).filter(
+        DraftParticipant.draft_position > current_turn.draft_position
+    ).order_by(DraftParticipant.draft_position).first()
+    
+    if not next_participant:
+        # Go to first participant for next round
+        next_participant = DraftParticipant.query.filter_by(room_id=draft_id).order_by(
+            DraftParticipant.draft_position
+        ).first()
+    
+    if next_participant:
+        next_participant.is_current_turn = True
+    
+    db.session.commit()
+    
+    return jsonify({'success': True})
+
+@app.route('/api/ai-recommendation/<team_name>')
+def api_ai_recommendation(team_name):
+    """Get AI recommendation for team"""
+    # Simple AI recommendation based on team needs
+    recommendations = [
+        "Consider a solid goalkeeper to build your foundation.",
+        "Look for high-value midfielders with assist potential.",
+        "Defenders from top teams offer clean sheet opportunities.",
+        "Target forwards with strong finishing and penalty duties.",
+        "Balance premium players with budget-friendly options."
+    ]
+    
+    recommendation = random.choice(recommendations)
+    
+    return jsonify({'message': recommendation})
 

@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+
+{% block title %}{{ team_name }} - Live EOBDSL Draft{% endblock %}
+
+{% block page_title %}{{ team_name }} Draft Room{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Team-specific branded styling */
+.team-draft-room {
+    background: linear-gradient(135deg, #0a2f20 0%, #0f4a32 50%, #1a1a2e 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.team-header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 25px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 12px;
+    border: 2px solid #ffd700;
+}
+
+.team-logo {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    margin: 0 auto 15px;
+    border: 3px solid #ffd700;
+}
+
+.team-headshot {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+}
+
+/* Blackjack table style draft area */
+.draft-table {
+    background: linear-gradient(135deg, #0f4a32 0%, #1a3c2a 100%);
+    border-radius: 20px;
+    border: 3px solid #ffd700;
+    padding: 30px;
+    margin: 20px 0;
+    position: relative;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+}
+
+.draft-table::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    border-radius: 15px;
+    pointer-events: none;
+}
+
+.current-turn {
+    text-align: center;
+    background: radial-gradient(circle, rgba(255,215,0,0.2) 0%, transparent 70%);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.turn-indicator {
+    font-size: 24px;
+    font-weight: bold;
+    color: #ffd700;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    margin-bottom: 10px;
+}
+
+.last-pick {
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 15px;
+    text-align: center;
+    margin-top: 15px;
+}
+
+.draft-participants {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.participant-card {
+    background: rgba(0,0,0,0.3);
+    border: 2px solid #8b9dc3;
+    border-radius: 8px;
+    padding: 15px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.participant-card.current-turn {
+    border-color: #ffd700;
+    background: rgba(255,215,0,0.1);
+}
+
+.participant-card.my-team {
+    border-color: #00ff88;
+    background: rgba(0,255,136,0.1);
+}
+
+.player-search-panel {
+    background: rgba(0,0,0,0.4);
+    border: 2px solid #8b9dc3;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.players-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.player-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid #8b9dc3;
+    border-radius: 6px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.player-card:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: #ffd700;
+    transform: translateY(-2px);
+}
+
+.position-filters {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+    justify-content: center;
+}
+
+.position-btn {
+    background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+    border: 1px solid #8b9dc3;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.position-btn:hover, .position-btn.active {
+    background: linear-gradient(135deg, #ffd700 0%, #f6ad55 100%);
+    color: #000;
+    border-color: #ffd700;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="team-draft-room">
+    <!-- Team Header -->
+    <div class="team-header">
+        <div class="team-logo" style="background-image: url('{{ team_badge_url }}'); background-size: cover; background-position: center;"></div>
+        <h1 style="color: #ffd700; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">{{ team_name }}</h1>
+        <p style="color: white; margin: 5px 0;">Live EOBDSL Draft Room</p>
+        <div class="team-headshot" style="background-image: url('{{ team_headshot_url }}'); background-size: cover; background-position: center; margin: 15px auto 0;"></div>
+    </div>
+
+    <!-- Draft Table (Blackjack Style) -->
+    <div class="draft-table">
+        <div class="current-turn">
+            <div class="turn-indicator" id="current-turn-display">
+                {{ current_turn_team }}'s Turn
+            </div>
+            <div style="color: #ffffff; font-size: 14px;">
+                Pick {{ current_pick_number }} of {{ total_picks }}
+            </div>
+        </div>
+
+        <!-- Draft Participants -->
+        <div class="draft-participants" id="participants-grid">
+            {% for participant in participants %}
+            <div class="participant-card {% if participant.is_current_turn %}current-turn{% endif %} {% if participant.team_name == team_name %}my-team{% endif %}">
+                <div class="team-headshot" style="background-image: url('{{ participant.headshot_url }}'); background-size: cover; background-position: center; margin: 0 auto 10px;"></div>
+                <h4 style="color: white; margin: 0; font-size: 12px;">{{ participant.team_name }}</h4>
+                <div style="color: #cccccc; font-size: 10px; margin-top: 5px;">
+                    {{ participant.picks_count }} picks
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="last-pick" id="last-pick-display">
+            {% if last_pick %}
+            <div style="color: #ffd700; font-weight: bold; margin-bottom: 5px;">Last Pick:</div>
+            <div style="color: white;">{{ last_pick.player_name }} ({{ last_pick.position }}) - {{ last_pick.team_name }}</div>
+            {% else %}
+            <div style="color: #cccccc;">Draft starting soon...</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Player Search Panel -->
+    <div class="player-search-panel">
+        <h3 style="color: white; margin-bottom: 15px;">Available Players</h3>
+        
+        <!-- Position Filters -->
+        <div class="position-filters">
+            <button class="position-btn active" data-position="ALL">ALL</button>
+            <button class="position-btn" data-position="GK">GK</button>
+            <button class="position-btn" data-position="DEF">DEF</button>
+            <button class="position-btn" data-position="MID">MID</button>
+            <button class="position-btn" data-position="FWD">FWD</button>
+        </div>
+
+        <!-- Search Input -->
+        <div style="text-align: center; margin-bottom: 15px;">
+            <input type="text" id="player-search" placeholder="Search players..." 
+                   style="background: rgba(0,0,0,0.3); border: 1px solid #8b9dc3; color: white; padding: 8px 12px; border-radius: 4px; width: 300px;">
+        </div>
+
+        <!-- Players Grid -->
+        <div class="players-grid" id="players-grid">
+            <!-- Players will be loaded via JavaScript -->
+        </div>
+    </div>
+
+    <!-- AI Advisor -->
+    {% if is_my_turn %}
+    <div style="background: rgba(0,100,255,0.1); border: 2px solid #3b82f6; border-radius: 8px; padding: 20px; margin: 20px 0;">
+        <h4 style="color: #60a5fa; margin-bottom: 10px;">🤖 AI Draft Advisor</h4>
+        <div id="ai-recommendation" style="color: white; font-style: italic;">
+            Analyzing current draft position and team needs...
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Team Controls -->
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="{{ url_for('eobdsl_login') }}" class="cm-button" style="margin-right: 10px;">Switch Team</a>
+        <button onclick="location.reload()" class="cm-button primary">Refresh Draft</button>
+    </div>
+</div>
+
+<script>
+// Real-time draft updates
+let currentDraftId = {{ draft_id }};
+let currentTeam = '{{ team_name }}';
+let isMyTurn = {{ 'true' if is_my_turn else 'false' }};
+
+// Load available players
+function loadAvailablePlayers(position = 'ALL') {
+    fetch(`/api/team-draft/available-players?position=${position}`)
+        .then(response => response.json())
+        .then(players => {
+            const grid = document.getElementById('players-grid');
+            grid.innerHTML = '';
+            
+            players.forEach(player => {
+                const card = document.createElement('div');
+                card.className = 'player-card';
+                card.innerHTML = `
+                    <h4 style="color: white; margin: 0 0 5px 0; font-size: 12px;">${player.name}</h4>
+                    <div style="color: #ffd700; font-size: 10px;">${player.position} - ${player.team}</div>
+                    <div style="color: #cccccc; font-size: 9px; margin-top: 5px;">
+                        £${player.price}m | Form: ${player.form_rating}
+                    </div>
+                `;
+                
+                card.onclick = () => showPlayerProfile(player.id);
+                grid.appendChild(card);
+            });
+        });
+}
+
+// Position filtering
+document.querySelectorAll('.position-btn').forEach(btn => {
+    btn.onclick = () => {
+        document.querySelectorAll('.position-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        loadAvailablePlayers(btn.dataset.position);
+    };
+});
+
+// Player search
+document.getElementById('player-search').oninput = (e) => {
+    const searchTerm = e.target.value.toLowerCase();
+    document.querySelectorAll('.player-card').forEach(card => {
+        const playerName = card.querySelector('h4').textContent.toLowerCase();
+        card.style.display = playerName.includes(searchTerm) ? 'block' : 'none';
+    });
+};
+
+// Show player profile modal
+function showPlayerProfile(playerId) {
+    // This will integrate with the existing player profile modal system
+    fetch(`/api/player/${playerId}`)
+        .then(response => response.json())
+        .then(player => {
+            // Show detailed player modal with pick option if it's my turn
+            console.log('Player profile:', player);
+        });
+}
+
+// Pick player function
+function pickPlayer(playerId) {
+    if (!isMyTurn) {
+        alert('It\'s not your turn to pick!');
+        return;
+    }
+    
+    fetch(`/api/team-draft/${currentDraftId}/pick`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            player_id: playerId,
+            team_name: currentTeam
+        })
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            location.reload(); // Refresh to show updated draft state
+        } else {
+            alert('Pick failed: ' + result.error);
+        }
+    });
+}
+
+// Auto-refresh draft status every 5 seconds
+setInterval(() => {
+    fetch(`/api/team-draft/${currentDraftId}/status`)
+        .then(response => response.json())
+        .then(status => {
+            // Update turn indicator
+            document.getElementById('current-turn-display').textContent = status.current_turn + "'s Turn";
+            
+            // Update last pick
+            if (status.last_pick) {
+                document.getElementById('last-pick-display').innerHTML = `
+                    <div style="color: #ffd700; font-weight: bold; margin-bottom: 5px;">Last Pick:</div>
+                    <div style="color: white;">${status.last_pick.player_name} (${status.last_pick.position}) - ${status.last_pick.team_name}</div>
+                `;
+            }
+            
+            // Update if it's my turn
+            isMyTurn = (status.current_turn === currentTeam);
+        });
+}, 5000);
+
+// Load initial players
+loadAvailablePlayers();
+
+// Get AI recommendation if it's my turn
+if (isMyTurn) {
+    fetch(`/api/ai-recommendation/${currentTeam}`)
+        .then(response => response.json())
+        .then(recommendation => {
+            document.getElementById('ai-recommendation').textContent = recommendation.message;
+        });
+}
+</script>
+{% endblock %}
