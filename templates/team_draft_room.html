@@ -175,10 +175,19 @@
         <div class="team-headshot" style="background-image: url('{{ team_headshot_url }}'); background-size: cover; background-position: center; margin: 15px auto 0;"></div>
     </div>
 
+    <!-- Draft Controls -->
+    {% if draft_room.status == 'waiting' and is_my_turn %}
+    <div class="draft-controls" style="text-align: center; margin: 20px 0;">
+        <button onclick="startDraft()" class="cm-button primary" id="start-draft-btn" style="font-size: 16px; padding: 12px 24px; background: #dc2626; animation: pulse 2s infinite;">
+            🚀 START DRAFT
+        </button>
+    </div>
+    {% endif %}
+
     <!-- Draft Table (Blackjack Style) -->
     <div class="draft-table">
         <div class="current-turn">
-            <div class="turn-indicator" id="current-turn-display">
+            <div class="turn-indicator" id="current-turn-display" class="{% if is_my_turn %}my-turn-highlight{% endif %}">
                 {{ current_turn_team }}'s Turn
             </div>
             <div style="color: #ffffff; font-size: 14px;">
@@ -206,6 +215,29 @@
             {% else %}
             <div style="color: #cccccc;">Draft starting soon...</div>
             {% endif %}
+        </div>
+    </div>
+
+    <!-- My Roster Panel -->
+    <div class="roster-panel" style="background: rgba(0,0,0,0.4); border: 2px solid #00ff88; border-radius: 8px; padding: 20px; margin: 20px 0;">
+        <h3 style="color: #00ff88; margin-bottom: 15px;">{{ team_name }} Roster</h3>
+        <div id="my-roster" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;">
+            <div class="position-group">
+                <h4 style="color: white; text-align: center;">GK</h4>
+                <div id="roster-gk" class="roster-position"></div>
+            </div>
+            <div class="position-group">
+                <h4 style="color: white; text-align: center;">DEF</h4>
+                <div id="roster-def" class="roster-position"></div>
+            </div>
+            <div class="position-group">
+                <h4 style="color: white; text-align: center;">MID</h4>
+                <div id="roster-mid" class="roster-position"></div>
+            </div>
+            <div class="position-group">
+                <h4 style="color: white; text-align: center;">FWD</h4>
+                <div id="roster-fwd" class="roster-position"></div>
+            </div>
         </div>
     </div>
 
@@ -362,13 +394,166 @@ setInterval(() => {
 // Load initial players
 loadAvailablePlayers();
 
+// Start draft function
+function startDraft() {
+    if (confirm('Start the EOBDSL draft? This cannot be undone!')) {
+        fetch(`/api/team-draft/${currentDraftId}/start`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                document.getElementById('start-draft-btn').style.display = 'none';
+                location.reload();
+            } else {
+                alert('Failed to start draft: ' + result.error);
+            }
+        });
+    }
+}
+
+// Update roster display
+function updateRoster() {
+    fetch(`/api/team-draft/${currentDraftId}/roster/${currentTeam}`)
+        .then(response => response.json())
+        .then(roster => {
+            ['gk', 'def', 'mid', 'fwd'].forEach(position => {
+                const container = document.getElementById(`roster-${position}`);
+                container.innerHTML = '';
+                if (roster[position]) {
+                    roster[position].forEach(player => {
+                        const playerDiv = document.createElement('div');
+                        playerDiv.className = 'roster-player';
+                        playerDiv.textContent = player.name;
+                        container.appendChild(playerDiv);
+                    });
+                }
+            });
+        });
+}
+
+// Update draft analysis
+function updateDraftAnalysis() {
+    fetch(`/api/team-draft/${currentDraftId}/analysis`)
+        .then(response => response.json())
+        .then(analysis => {
+            analysis.forEach(team => {
+                const teamElement = document.querySelector(`[data-team="${team.name}"]`);
+                if (teamElement) {
+                    const strengthFill = teamElement.querySelector('.strength-fill');
+                    const strengthScore = teamElement.querySelector('.strength-score');
+                    strengthFill.style.width = `${team.strength_percentage}%`;
+                    strengthScore.textContent = `${team.total_points} pts`;
+                }
+            });
+        });
+}
+
+// Enhanced auto-refresh with roster and analysis updates
+setInterval(() => {
+    fetch(`/api/team-draft/${currentDraftId}/status`)
+        .then(response => response.json())
+        .then(status => {
+            // Update turn indicator
+            const turnDisplay = document.getElementById('current-turn-display');
+            turnDisplay.textContent = status.current_turn + "'s Turn";
+            
+            // Highlight if it's my turn
+            if (status.current_turn === currentTeam) {
+                turnDisplay.classList.add('my-turn-highlight');
+                isMyTurn = true;
+            } else {
+                turnDisplay.classList.remove('my-turn-highlight');
+                isMyTurn = false;
+            }
+            
+            // Update last pick
+            if (status.last_pick) {
+                document.getElementById('last-pick-display').innerHTML = `
+                    <div style="color: #ffd700; font-weight: bold; margin-bottom: 5px;">Last Pick:</div>
+                    <div style="color: white;">${status.last_pick.player_name} (${status.last_pick.position}) - ${status.last_pick.team_name}</div>
+                `;
+            }
+            
+            // Update roster and analysis
+            updateRoster();
+            updateDraftAnalysis();
+        });
+}, 3000);
+
 // Get AI recommendation if it's my turn
 if (isMyTurn) {
     fetch(`/api/ai-recommendation/${currentTeam}`)
         .then(response => response.json())
         .then(recommendation => {
-            document.getElementById('ai-recommendation').textContent = recommendation.message;
-        });
+            const aiElement = document.getElementById('ai-recommendation');
+            if (aiElement) {
+                aiElement.textContent = recommendation.message;
+            }
+        })
+        .catch(error => console.log('AI recommendation not available'));
 }
+
+// Initial load
+updateRoster();
+updateDraftAnalysis();
 </script>
+
+<!-- Draft Live Indicator -->
+{% if draft_room.status == 'active' %}
+<div class="draft-live-indicator" style="position: fixed; bottom: 20px; left: 20px; z-index: 1000;">
+    <span class="live-pulse" style="background: #dc2626; color: white; padding: 8px 16px; border-radius: 20px; animation: pulse 2s infinite; font-weight: bold;">
+        🔴 DRAFT LIVE
+    </span>
+</div>
+{% endif %}
+
+<!-- Real-time Draft Analysis Bar -->
+<div class="draft-analysis-bar" style="position: fixed; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.9); border-top: 2px solid #ffd700; padding: 15px; z-index: 999;">
+    <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; max-width: 1200px; margin: 0 auto;">
+        <div id="analysis-title" style="grid-column: 1 / -1; text-align: center; color: #ffd700; font-weight: bold; margin-bottom: 10px;">
+            Draft Analysis - Real-time Team Strength
+        </div>
+        {% for participant in participants %}
+        <div class="team-analysis" data-team="{{ participant.team_name }}" style="text-align: center;">
+            <div style="color: white; font-size: 12px; margin-bottom: 5px;">{{ participant.team_name }}</div>
+            <div class="strength-bar" style="background: #333; height: 20px; border-radius: 10px; position: relative; overflow: hidden;">
+                <div class="strength-fill" style="background: linear-gradient(90deg, #dc2626 0%, #f59e0b 50%, #10b981 100%); height: 100%; width: 0%; transition: width 0.5s ease;"></div>
+            </div>
+            <div class="strength-score" style="color: #cccccc; font-size: 10px; margin-top: 3px;">0 pts</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+@keyframes pulse {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.05); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+.my-turn-highlight {
+    color: #00ff88 !important;
+    text-shadow: 0 0 10px #00ff88 !important;
+}
+
+.roster-position {
+    min-height: 100px;
+    border: 1px dashed #666;
+    border-radius: 5px;
+    padding: 5px;
+}
+
+.roster-player {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid #8b9dc3;
+    border-radius: 5px;
+    padding: 8px;
+    margin: 2px 0;
+    font-size: 12px;
+    color: white;
+}
+</style>
+
 {% endblock %}

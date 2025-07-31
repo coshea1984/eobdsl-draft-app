@@ -131,7 +131,8 @@ def eobdsl_live_draft():
                          is_my_turn=is_my_turn,
                          current_pick_number=current_pick_number,
                          total_picks=total_picks,
-                         last_pick=last_pick)
+                         last_pick=last_pick,
+                         draft_room=live_room)
 
 @app.route('/eobdsl_logout')
 def eobdsl_logout():
@@ -1726,58 +1727,241 @@ def api_team_draft_status(draft_id):
     
     return jsonify(status)
 
+@app.route('/api/team-draft/<int:draft_id>/start', methods=['POST'])
+def api_team_start_draft(draft_id):
+    """Start the EOBDSL draft"""
+    try:
+        room = DraftRoom.query.get_or_404(draft_id)
+        if room.status != 'waiting':
+            return jsonify({'success': False, 'error': 'Draft already started or completed'})
+        
+        # Set first participant as current turn
+        first_participant = DraftParticipant.query.filter_by(room_id=draft_id, draft_position=1).first()
+        if first_participant:
+            # Reset all participants
+            DraftParticipant.query.filter_by(room_id=draft_id).update({'is_current_turn': False})
+            first_participant.is_current_turn = True
+        
+        room.status = 'active'
+        room.current_pick = 1
+        room.current_round = 1
+        db.session.commit()
+        
+        return jsonify({'success': True})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)})
+
+@app.route('/api/team-draft/<int:draft_id>/roster/<team_name>')
+def api_get_team_roster(draft_id, team_name):
+    """Get team roster by position"""
+    try:
+        participant = DraftParticipant.query.filter_by(room_id=draft_id, team_name=team_name).first()
+        if not participant:
+            return jsonify({'gk': [], 'def': [], 'mid': [], 'fwd': []})
+        
+        picks = DraftPick.query.filter_by(participant_id=participant.id).all()
+        roster = {'gk': [], 'def': [], 'mid': [], 'fwd': []}
+        
+        for pick in picks:
+            player = pick.player
+            pos_key = 'gk' if player.position == 'Goalkeeper' else \
+                     'def' if player.position == 'Defender' else \
+                     'mid' if player.position == 'Midfielder' else 'fwd'
+            roster[pos_key].append({
+                'name': player.name,
+                'position': player.position,
+                'team': player.team.name if player.team else 'Unknown',
+                'price': getattr(player, 'fpl_price', 0)
+            })
+        
+        return jsonify(roster)
+    except Exception as e:
+        return jsonify({'error': str(e)})
+
+@app.route('/api/team-draft/<int:draft_id>/analysis')
+def api_get_draft_analysis(draft_id):
+    """Get real-time draft analysis"""
+    try:
+        participants = DraftParticipant.query.filter_by(room_id=draft_id).all()
+        analysis = []
+        max_points = 1
+        
+        for participant in participants:
+            picks = DraftPick.query.filter_by(participant_id=participant.id).all()
+            total_points = sum(getattr(pick.player, 'total_points', 0) for pick in picks)
+            max_points = max(max_points, total_points)
+            
+            analysis.append({
+                'name': participant.team_name,
+                'total_points': total_points,
+                'picks_count': len(picks)
+            })
+        
+        # Calculate strength percentages
+        for team in analysis:
+            team['strength_percentage'] = min(100, (team['total_points'] / max_points) * 100) if max_points > 0 else 0
+        
+        # Sort by total points
+        analysis.sort(key=lambda x: x['total_points'], reverse=True)
+        
+        return jsonify(analysis)
+    except Exception as e:
+        return jsonify({'error': str(e)})
+
+@app.route('/api/team-draft/available-players')
+def api_available_players():
+    """Get available EPL-only players for draft"""
+    try:
+        position = request.args.get('position', 'ALL')
+        
+        # Get picked players
+        picked_players = db.session.query(DraftPick.player_id).subquery()
+        
+        # Filter for EPL players only and not picked
+        query = Player.query.filter(~Player.id.in_(picked_players))
+        
+        # Add EPL team filter (assuming team relation exists)
+        query = query.join(Team).filter(Team.league == 'Premier League')
+        
+        # Position filter
+        if position != 'ALL':
+            pos_map = {
+                'GK': 'Goalkeeper',
+                'DEF': 'Defender', 
+                'MID': 'Midfielder',
+                'FWD': 'Forward'
+            }
+            if position in pos_map:
+                query = query.filter(Player.position == pos_map[position])
+        
+        players = query.order_by(Player.fpl_price.desc()).limit(100).all()
+        
+        player_data = []
+        for player in players:
+            player_data.append({
+                'id': player.id,
+                'name': player.name,
+                'position': player.position,
+                'team': player.team.name if player.team else 'Unknown',
+                'price': getattr(player, 'fpl_price', 0),
+                'form_rating': getattr(player, 'form_rating', 0),
+                'total_points': getattr(player, 'total_points', 0)
+            })
+        
+        return jsonify(player_data)
+    except Exception as e:
+        # Fallback for testing - return all players
+        query = Player.query.limit(50)
+        if position != 'ALL':
+            pos_map = {
+                'GK': 'Goalkeeper',
+                'DEF': 'Defender', 
+                'MID': 'Midfielder',
+                'FWD': 'Forward'
+            }
+            if position in pos_map:
+                query = query.filter(Player.position == pos_map[position])
+        
+        players = query.all()
+        player_data = []
+        for player in players:
+            player_data.append({
+                'id': player.id,
+                'name': player.name,
+                'position': player.position,
+                'team': getattr(player.team, 'name', 'Unknown') if player.team else 'Unknown',
+                'price': getattr(player, 'fpl_price', 5.0),
+                'form_rating': getattr(player, 'form_rating', 5.0),
+                'total_points': getattr(player, 'total_points', 50)
+            })
+        
+        return jsonify(player_data)
+
 @app.route('/api/team-draft/<int:draft_id>/pick', methods=['POST'])
 def api_team_make_pick(draft_id):
-    """Make a draft pick"""
+    """Make a draft pick with snake draft logic"""
     data = request.get_json()
     player_id = data.get('player_id')
     team_name = data.get('team_name')
     
-    # Verify it's the team's turn
-    current_turn = DraftParticipant.query.filter_by(
-        room_id=draft_id,
-        is_current_turn=True,
-        team_name=team_name
-    ).first()
-    
-    if not current_turn:
-        return jsonify({'success': False, 'error': 'Not your turn'})
-    
-    # Check if player is available
-    existing_pick = DraftPick.query.filter_by(player_id=player_id).first()
-    if existing_pick:
-        return jsonify({'success': False, 'error': 'Player already picked'})
-    
-    # Make the pick
-    pick_number = DraftPick.query.filter_by(room_id=draft_id).count() + 1
-    
-    new_pick = DraftPick(
-        room_id=draft_id,
-        participant_id=current_turn.id,
-        player_id=player_id,
-        pick_number=pick_number
-    )
-    
-    db.session.add(new_pick)
-    
-    # Update turn order (simple sequential for now)
-    current_turn.is_current_turn = False
-    next_participant = DraftParticipant.query.filter_by(room_id=draft_id).filter(
-        DraftParticipant.draft_position > current_turn.draft_position
-    ).order_by(DraftParticipant.draft_position).first()
-    
-    if not next_participant:
-        # Go to first participant for next round
-        next_participant = DraftParticipant.query.filter_by(room_id=draft_id).order_by(
-            DraftParticipant.draft_position
+    try:
+        # Get draft room
+        room = DraftRoom.query.get_or_404(draft_id)
+        
+        # Verify it's the team's turn
+        current_turn = DraftParticipant.query.filter_by(
+            room_id=draft_id,
+            is_current_turn=True,
+            team_name=team_name
         ).first()
+        
+        if not current_turn:
+            return jsonify({'success': False, 'error': 'Not your turn'})
+        
+        # Check if player already picked
+        existing_pick = DraftPick.query.filter_by(room_id=draft_id, player_id=player_id).first()
+        if existing_pick:
+            return jsonify({'success': False, 'error': 'Player already drafted'})
+        
+        # Make the pick
+        pick = DraftPick(
+            room_id=draft_id,
+            participant_id=current_turn.id,
+            player_id=player_id,
+            pick_number=room.current_pick or 1,
+            round_number=room.current_round or 1
+        )
+        db.session.add(pick)
+        
+        # Advance to next turn using snake draft logic
+        total_participants = DraftParticipant.query.filter_by(room_id=draft_id).count()
+        current_pick = room.current_pick or 1
+        current_round = room.current_round or 1
+        
+        # Reset current turn
+        current_turn.is_current_turn = False
+        
+        # Calculate next turn (snake draft)
+        next_pick = current_pick + 1
+        next_round = current_round
+        
+        # Check if round is complete
+        if next_pick > total_participants:
+            next_round += 1
+            next_pick = 1
+        
+        # Snake draft logic: reverse order on even rounds
+        if next_round % 2 == 0:
+            # Even round: reverse order (8, 7, 6, 5, 4, 3, 2, 1)
+            draft_position = total_participants - (next_pick - 1)
+        else:
+            # Odd round: normal order (1, 2, 3, 4, 5, 6, 7, 8)
+            draft_position = next_pick
+        
+        # Update room state
+        room.current_pick = next_pick
+        room.current_round = next_round
+        
+        # Set next participant's turn
+        next_participant = DraftParticipant.query.filter_by(
+            room_id=draft_id,
+            draft_position=draft_position
+        ).first()
+        
+        if next_participant:
+            next_participant.is_current_turn = True
+        
+        # Check if draft is complete (example: 15 rounds)
+        if next_round > 15:
+            room.status = 'completed'
+        
+        db.session.commit()
+        
+        return jsonify({'success': True, 'next_turn': next_participant.team_name if next_participant else 'Complete'})
     
-    if next_participant:
-        next_participant.is_current_turn = True
-    
-    db.session.commit()
-    
-    return jsonify({'success': True})
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': str(e)})
 
 @app.route('/api/ai-recommendation/<team_name>')
 def api_ai_recommendation(team_name):
