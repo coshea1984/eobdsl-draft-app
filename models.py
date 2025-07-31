@@ -42,6 +42,7 @@ class DraftParticipant(db.Model):
     draft_position = db.Column(db.Integer)
     team_name = db.Column(db.String(50))
     budget_remaining = db.Column(db.Float, default=100.0)
+    is_current_turn = db.Column(db.Boolean, default=False)
     
     # Relationships
     picks = db.relationship('DraftPick', backref='participant', lazy=True)
