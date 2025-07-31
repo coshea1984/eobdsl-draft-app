@@ -159,7 +159,7 @@
                             <span style="color: #dc2626; font-weight: bold;">CHAMPION</span>
                             {% elif loop.index <= 3 %}
                             <img src="{{ url_for('static', filename='images/pizza_express_logo.jpg') }}" alt="Pizza Express" style="height: 20px; width: 20px; border-radius: 50%; vertical-align: middle;">
-                            {% elif loop.index <= 7 %}
+                            {% elif loop.index == 7 %}
                             <span style="color: #16a34a;">MID-TABLE</span>
                             {% elif loop.index == 8 %}
                                 {% if season == '2020/21' %}
@@ -167,6 +167,8 @@
                                 {% else %}
                                 <span style="color: #8b5a2b; font-weight: bold; animation: sizzle 1.5s infinite;">STEAK</span>
                                 {% endif %}
+                            {% else %}
+                            <span style="color: #16a34a;">MID-TABLE</span>
                             {% endif %}
                         </td>
                     </tr>
