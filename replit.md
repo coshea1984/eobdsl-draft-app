@@ -96,6 +96,24 @@ Preferred communication style: Simple, everyday language.
 - **Hot Reload**: Automatic server restart on file changes
 - **Local Database**: SQLite fallback for easy local development
 
+## Recent Updates (July 31, 2025)
+
+### Team-Based Live EOBDSL Draft System Complete (5:20 PM)
+- **Individual Team Authentication**: Successfully implemented keyword-based team login system with 8 official EOBDSL teams
+- **Team Keywords Working**: Squirrels(nuts), Venk(steak), Torch(boat), Spice Boys(spencer), Hodspurs(oj), Wizards(bridesmaid), CTU(snake), Right Touch(righttouch)
+- **Branded Draft Rooms**: Each team gets personalized draft room with team headshots, badges, and custom styling
+- **Blackjack Table Interface**: Draft table shows current turn in center, all 8 participants around table, and last pick display
+- **Database Schema Fixed**: Added missing `is_live_eobdsl` and `is_current_turn` columns to resolve server errors
+- **Real-Time Draft System**: Teams can pick players with instant updates and position filtering
+- **Player Profile Integration**: Click any player to view detailed stats modal with performance data
+
+### Technical Achievements (July 31, 2025)
+- **EOBDSLTeam Model**: Created dedicated team authentication system with secure keyword matching
+- **Live Draft Logic**: Single shared draft room for all 8 teams with snake draft turn management
+- **Team Asset System**: Automated headshot and badge loading for personalized branding
+- **API Endpoints**: Separate team-draft API routes for player selection and status updates
+- **Session Management**: Secure team authentication with Flask sessions and redirect protection
+
 ## Recent Updates (July 30, 2025)
 
 ### EOBDSL Historical Data Integration (July 30, 2025)
