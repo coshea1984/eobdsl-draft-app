@@ -966,6 +966,14 @@ def team_analysis(room_id, participant_id):
 def manager_stats():
     """EOBDSL League Historical Statistics"""
     
+    # Load season history from JSON file
+    season_history = {}
+    try:
+        with open('data/season_history.json', 'r') as f:
+            season_history = json.load(f)
+    except Exception as e:
+        logging.error(f"Error loading season history: {e}")
+    
     # EOBDSL Historical Data (2020-2025)
     eobdsl_managers = [
         {
@@ -1131,7 +1139,8 @@ def manager_stats():
     return render_template('manager_stats.html',
                          managers=eobdsl_managers,
                          season_results=season_results,
-                         current_manager=current_manager)
+                         current_manager=current_manager,
+                         season_history=season_history)
 
 @app.route('/refresh_players', methods=['POST'])
 def refresh_players():

@@ -89,6 +89,52 @@
     </div>
 </div>
 
+<!-- Season by Season Points History -->
+<div class="content-section">
+    <div class="section-header">📈 Season by Season Points History</div>
+    <div class="section-content">
+        {% for season, results in season_history.items() %}
+        <div class="season-points-section">
+            <h4 class="season-title">{{ season }}</h4>
+            <table class="cm-table points-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">Position</th>
+                        <th>Team</th>
+                        <th style="width: 80px;">Points</th>
+                        <th style="width: 100px;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in results %}
+                    <tr class="{% if loop.index == 1 %}champion-row{% elif loop.index <= 3 %}podium-row{% endif %}">
+                        <td style="text-align: center; font-weight: bold;">
+                            {% if loop.index == 1 %}🏆 1st{% elif loop.index == 2 %}🥈 2nd{% elif loop.index == 3 %}🥉 3rd{% else %}{{ loop.index }}{% if loop.index == 4 %}th{% elif loop.index == 5 %}th{% elif loop.index == 6 %}th{% elif loop.index == 7 %}th{% elif loop.index == 8 %}th{% endif %}{% endif %}
+                        </td>
+                        <td style="font-weight: bold;">{{ entry.team }}</td>
+                        <td style="text-align: center; font-weight: bold; {% if loop.index == 1 %}color: #dc2626;{% elif loop.index <= 3 %}color: #ea580c;{% endif %}">
+                            {{ entry.points }}
+                        </td>
+                        <td style="text-align: center; font-size: 10px;">
+                            {% if loop.index == 1 %}
+                            <span style="color: #dc2626; font-weight: bold;">CHAMPION</span>
+                            {% elif loop.index <= 3 %}
+                            <span style="color: #ea580c;">PODIUM</span>
+                            {% elif loop.index <= 6 %}
+                            <span style="color: #16a34a;">MID-TABLE</span>
+                            {% else %}
+                            <span style="color: #6b7280;">RELEGATION</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
 <!-- Season History -->
 <div class="content-section">
     <div class="section-header">📈 Season-by-Season History</div>
@@ -169,6 +215,46 @@
 .current-turn {
     background-color: #dbeafe !important;
     border-left: 3px solid #3b82f6;
+}
+
+/* Season Points History Styling */
+.season-points-section {
+    margin-bottom: 30px;
+    background: #1a2332;
+    border: 1px solid #2d4059;
+    border-radius: 6px;
+    padding: 15px;
+}
+
+.season-title {
+    color: #ffa500;
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0 0 15px 0;
+    text-align: center;
+    text-shadow: 0 0 5px rgba(255, 165, 0, 0.5);
+}
+
+.points-table {
+    margin: 0;
+    background: #0f1419;
+}
+
+.points-table th {
+    background: #2d4059;
+    color: #ffa500;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.champion-row {
+    background: rgba(220, 38, 38, 0.1) !important;
+    border-left: 3px solid #dc2626;
+}
+
+.podium-row {
+    background: rgba(234, 88, 12, 0.1) !important;
+    border-left: 3px solid #ea580c;
 }
 </style>
 {% endblock %}

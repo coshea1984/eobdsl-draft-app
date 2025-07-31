@@ -1,0 +1,172 @@
+{
+    "2020/21": [
+        {
+            "team": "Avg Team",
+            "points": 66
+        },
+        {
+            "team": "Olympic Torch",
+            "points": 65
+        },
+        {
+            "team": "Wizards of Woz",
+            "points": 64
+        },
+        {
+            "team": "CTU",
+            "points": 61
+        },
+        {
+            "team": "Hodspurs",
+            "points": 56
+        },
+        {
+            "team": "Squirrels",
+            "points": 51
+        },
+        {
+            "team": "Spice Boys",
+            "points": 49
+        },
+        {
+            "team": "Right Touch",
+            "points": 40
+        }
+    ],
+    "2021/22": [
+        {
+            "team": "Spice Boys",
+            "points": 72
+        },
+        {
+            "team": "CTU",
+            "points": 70
+        },
+        {
+            "team": "Squirrels",
+            "points": 57
+        },
+        {
+            "team": "Wizards",
+            "points": 55
+        },
+        {
+            "team": "Venk",
+            "points": 54
+        },
+        {
+            "team": "Right Touch",
+            "points": 54
+        },
+        {
+            "team": "O Torch",
+            "points": 46
+        },
+        {
+            "team": "Hodspurs",
+            "points": 46
+        }
+    ],
+    "2022/23": [
+        {
+            "team": "Squirrels",
+            "points": 70
+        },
+        {
+            "team": "CTU",
+            "points": 67
+        },
+        {
+            "team": "Wizards",
+            "points": 67
+        },
+        {
+            "team": "O Torch",
+            "points": 55
+        },
+        {
+            "team": "Venk",
+            "points": 54
+        },
+        {
+            "team": "Hodspurs",
+            "points": 53
+        },
+        {
+            "team": "Right Touch",
+            "points": 49
+        },
+        {
+            "team": "Spice Boys",
+            "points": 33
+        }
+    ],
+    "2023/24": [
+        {
+            "team": "Squirrels",
+            "points": 73
+        },
+        {
+            "team": "CTU",
+            "points": 69
+        },
+        {
+            "team": "Wizards",
+            "points": 64
+        },
+        {
+            "team": "Hodspurs",
+            "points": 63
+        },
+        {
+            "team": "Right Touch",
+            "points": 54
+        },
+        {
+            "team": "O Torch",
+            "points": 46
+        },
+        {
+            "team": "Spice Boys",
+            "points": 43
+        },
+        {
+            "team": "Venk",
+            "points": 42
+        }
+    ],
+    "2024/25": [
+        {
+            "team": "CTU",
+            "points": 75
+        },
+        {
+            "team": "Right Touch",
+            "points": 73
+        },
+        {
+            "team": "Wizards",
+            "points": 66
+        },
+        {
+            "team": "O Torch",
+            "points": 54
+        },
+        {
+            "team": "Spice Boys",
+            "points": 51
+        },
+        {
+            "team": "Hodspurs",
+            "points": 46
+        },
+        {
+            "team": "Squirrels",
+            "points": 45
+        },
+        {
+            "team": "Venk",
+            "points": 43
+        }
+    ]
+}
