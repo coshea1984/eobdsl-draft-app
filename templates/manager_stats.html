@@ -89,6 +89,45 @@
     </div>
 </div>
 
+<!-- Hall of Fame Table -->
+<div class="content-section">
+    <div class="section-header">🏆 All-Time Hall of Fame (Corrected)</div>
+    <div class="section-content">
+        <table class="cm-table">
+            <thead>
+                <tr>
+                    <th style="width: 40px;">Rank</th>
+                    <th>Team</th>
+                    <th style="width: 80px;">Seasons</th>
+                    <th style="width: 100px;">Total Points</th>
+                    <th style="width: 80px;">Avg Finish</th>
+                    <th style="width: 80px;">Best Finish</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for team in hall_of_fame %}
+                <tr>
+                    <td style="text-align: center; font-weight: bold;">
+                        {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}{{ loop.index }}{% endif %}
+                    </td>
+                    <td style="font-weight: bold;">{{ team.team }}</td>
+                    <td style="text-align: center;">{{ team.seasons }}</td>
+                    <td style="text-align: center; font-weight: bold; color: #dc2626;">{{ team.total_points }}</td>
+                    <td style="text-align: center;">{{ team.avg_finish }}</td>
+                    <td style="text-align: center;">
+                        {% if team.best_finish == 1 %}
+                        <span style="color: #dc2626;">🏆 {{ team.best_finish }}</span>
+                        {% else %}
+                        {{ team.best_finish }}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
 <!-- Season by Season Points History -->
 <div class="content-section">
     <div class="section-header">📈 Season by Season Points History</div>
@@ -220,41 +259,61 @@
 /* Season Points History Styling */
 .season-points-section {
     margin-bottom: 30px;
-    background: #1a2332;
-    border: 1px solid #2d4059;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
     border-radius: 6px;
     padding: 15px;
 }
 
 .season-title {
-    color: #ffa500;
+    color: #1e40af;
     font-size: 18px;
     font-weight: bold;
     margin: 0 0 15px 0;
     text-align: center;
-    text-shadow: 0 0 5px rgba(255, 165, 0, 0.5);
 }
 
 .points-table {
     margin: 0;
-    background: #0f1419;
+    background: #ffffff;
 }
 
 .points-table th {
-    background: #2d4059;
-    color: #ffa500;
+    background: #f1f5f9;
+    color: #334155;
     font-size: 11px;
     text-transform: uppercase;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.points-table td {
+    color: #334155;
+    background: #ffffff;
+}
+
+.points-table tr:hover {
+    background: #f1f5f9 !important;
+    cursor: pointer;
+    transform: translateY(-1px);
+    transition: all 0.2s ease;
 }
 
 .champion-row {
-    background: rgba(220, 38, 38, 0.1) !important;
+    background: rgba(220, 38, 38, 0.05) !important;
     border-left: 3px solid #dc2626;
 }
 
+.champion-row:hover {
+    background: rgba(220, 38, 38, 0.1) !important;
+}
+
 .podium-row {
-    background: rgba(234, 88, 12, 0.1) !important;
+    background: rgba(234, 88, 12, 0.05) !important;
     border-left: 3px solid #ea580c;
+}
+
+.podium-row:hover {
+    background: rgba(234, 88, 12, 0.1) !important;
 }
 </style>
 {% endblock %}

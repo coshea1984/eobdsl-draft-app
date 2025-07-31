@@ -968,9 +968,58 @@ def manager_stats():
     
     # Load season history from JSON file
     season_history = {}
+    hall_of_fame = []
+    
     try:
         with open('data/season_history.json', 'r') as f:
             season_history = json.load(f)
+        
+        # Team name mapping for consistency
+        team_name_mapping = {
+            'Wizards': 'Wizards of Woz',
+            'O Torch': 'Olympic Torch',
+            'Olympic Torch': 'Olympic Torch',
+            'Squirrels': 'FC Squirrel',
+            'Spice Boys': 'The Spice Boys'
+        }
+        
+        # Calculate Hall of Fame statistics
+        team_stats = {}
+        
+        for season, results in season_history.items():
+            for position, entry in enumerate(results, 1):
+                team_name = entry['team']
+                # Apply team name mapping
+                corrected_name = team_name_mapping.get(team_name, team_name)
+                points = entry['points']
+                
+                if corrected_name not in team_stats:
+                    team_stats[corrected_name] = {
+                        'seasons': 0,
+                        'total_points': 0,
+                        'positions': [],
+                        'best_finish': float('inf')
+                    }
+                
+                team_stats[corrected_name]['seasons'] += 1
+                team_stats[corrected_name]['total_points'] += points
+                team_stats[corrected_name]['positions'].append(position)
+                team_stats[corrected_name]['best_finish'] = min(team_stats[corrected_name]['best_finish'], position)
+        
+        # Create hall of fame list
+        for team, stats in team_stats.items():
+            avg_finish = sum(stats['positions']) / len(stats['positions'])
+            hall_of_fame.append({
+                'team': team,
+                'seasons': stats['seasons'],
+                'total_points': stats['total_points'],
+                'avg_finish': round(avg_finish, 1),
+                'best_finish': stats['best_finish']
+            })
+        
+        # Sort by total points descending
+        hall_of_fame.sort(key=lambda x: x['total_points'], reverse=True)
+        
     except Exception as e:
         logging.error(f"Error loading season history: {e}")
     
@@ -1140,7 +1189,8 @@ def manager_stats():
                          managers=eobdsl_managers,
                          season_results=season_results,
                          current_manager=current_manager,
-                         season_history=season_history)
+                         season_history=season_history,
+                         hall_of_fame=hall_of_fame)
 
 @app.route('/refresh_players', methods=['POST'])
 def refresh_players():
