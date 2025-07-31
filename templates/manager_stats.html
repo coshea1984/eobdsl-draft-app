@@ -57,7 +57,7 @@
                     <td style="text-align: center;">{{ manager.seasons }}</td>
                     <td style="text-align: center; font-weight: bold;">
                         {% if manager.championships > 0 %}
-                        <span style="color: #dc2626;">{{ manager.championships }}</span>
+                        <span style="color: #dc2626;">{{ manager.championships }}{% if manager.name == 'Ross Melville' %}<span style="font-size: 20px; color: #ff6b35; text-shadow: 2px 2px 4px rgba(255,107,53,0.5);">*</span>{% endif %}</span>
                         {% if manager.wins %}
                         <div style="font-size: 9px; color: #666;">{{ manager.wins|join(', ') }}</div>
                         {% endif %}
