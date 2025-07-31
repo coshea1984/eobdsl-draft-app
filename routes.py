@@ -1603,42 +1603,42 @@ def get_team_assets(team_name):
     """Get team headshot and badge URLs"""
     team_assets = {
         'Squirrels': {
-            'headshot': '/static/images/teams/squirrels_headshot.png',
+            'headshot': '/static/images/teams/placeholder.svg',
             'badge': '/static/images/teams/squirrels_badge.png'
         },
         'Venk': {
-            'headshot': '/static/images/teams/venk_headshot.png',
+            'headshot': '/static/images/teams/placeholder.svg',
             'badge': '/static/images/teams/venk_badge.png'
         },
         'Olympic Torch': {
-            'headshot': '/static/images/teams/torch_headshot.png',
+            'headshot': '/static/images/teams/placeholder.svg',
             'badge': '/static/images/teams/torch_badge.png'
         },
         'Spice Boys': {
-            'headshot': '/static/images/teams/spiceboys_headshot.png',
+            'headshot': '/static/images/teams/placeholder.svg',
             'badge': '/static/images/teams/spiceboys_badge.png'
         },
         'Hodspurs': {
-            'headshot': '/static/images/teams/hodspurs_headshot.png',
+            'headshot': '/static/images/teams/placeholder.svg',
             'badge': '/static/images/teams/hodspurs_badge.png'
         },
         'Wizards': {
-            'headshot': '/static/images/teams/wizards_headshot.png',
+            'headshot': '/static/images/teams/placeholder.svg',
             'badge': '/static/images/teams/wizards_badge.png'
         },
         'CTU': {
-            'headshot': '/static/images/teams/ctu_headshot.png',
+            'headshot': '/static/images/teams/placeholder.svg',
             'badge': '/static/images/teams/ctu_badge.png'
         },
         'Right Touch': {
-            'headshot': '/static/images/teams/righttouch_headshot.png',
+            'headshot': '/static/images/teams/placeholder.svg',
             'badge': '/static/images/teams/righttouch_badge.png'
         }
     }
     
     return team_assets.get(team_name, {
-        'headshot': '/static/images/default_headshot.png',
-        'badge': '/static/images/default_badge.png'
+        'headshot': '/static/images/teams/placeholder.svg',
+        'badge': '/static/images/teams/placeholder.svg'
     })
 
 def get_draft_participants_with_assets(room_id):
