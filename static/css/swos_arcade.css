@@ -452,3 +452,52 @@ html, body, div, span, p, h1, h2, h3, h4, h5, h6 {
 .draft-board {
     margin-top: 50px;
 }
+
+/* Championship Manager Style Buttons - Clean and Simple */
+.cm-button {
+    background: linear-gradient(to bottom, #e8e8e8 0%, #d0d0d0 50%, #b8b8b8 100%);
+    border: 2px solid #999999;
+    border-radius: 4px;
+    color: #333333;
+    font-family: 'Arial', sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 8px 16px;
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-block;
+    transition: all 0.2s ease;
+    box-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    min-width: 100px;
+    text-align: center;
+}
+
+.cm-button:hover {
+    background: linear-gradient(to bottom, #f0f0f0 0%, #e0e0e0 50%, #d0d0d0 100%);
+    border-color: #666666;
+    transform: translateY(-1px);
+    box-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+}
+
+.cm-button:active {
+    background: linear-gradient(to bottom, #c8c8c8 0%, #b0b0b0 50%, #a0a0a0 100%);
+    transform: translateY(1px);
+    box-shadow: inset 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+.cm-button.primary {
+    background: linear-gradient(to bottom, #4a90e2 0%, #357abd 50%, #2c6aa0 100%);
+    border: 2px solid #1e5a96;
+    color: white;
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+}
+
+.cm-button.primary:hover {
+    background: linear-gradient(to bottom, #5ba0f2 0%, #4085cd 50%, #3570b0 100%);
+    border-color: #1a4d82;
+}
+
+.cm-button.primary:active {
+    background: linear-gradient(to bottom, #2c6aa0 0%, #1e5a96 50%, #15437a 100%);
+}
