@@ -33,6 +33,12 @@ def eobdsl_login():
     """EOBDSL team login page"""
     return render_template('eobdsl_login.html')
 
+@app.route('/debug_teams')
+def debug_teams():
+    """Debug page to check team setup"""
+    teams = EOBDSLTeam.query.all()
+    return f"<h2>EOBDSL Teams ({len(teams)} total):</h2>" + "".join([f"<p><strong>{team.team_name}</strong> → keyword: '{team.login_keyword}'</p>" for team in teams])
+
 @app.route('/eobdsl_authenticate', methods=['POST'])
 def eobdsl_authenticate():
     """Authenticate EOBDSL team with keyword"""
