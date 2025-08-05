@@ -59,7 +59,7 @@ def eobdsl_authenticate():
 
 @app.route('/eobdsl_live_draft')
 def eobdsl_live_draft():
-    """Individual team branded draft room"""
+    """Centralized EOBDSL draft with personalized team views"""
     if 'eobdsl_team_id' not in session:
         flash('Please authenticate with your team keyword first.', 'error')
         return redirect(url_for('eobdsl_login'))
@@ -67,72 +67,76 @@ def eobdsl_live_draft():
     team_id = session['eobdsl_team_id']
     team = EOBDSLTeam.query.get(team_id)
     
-    # Check for existing live EOBDSL draft room
-    live_room = DraftRoom.query.filter_by(is_live_eobdsl=True, status='waiting').first()
+    # Get or create THE centralized live EOBDSL draft room
+    live_room = DraftRoom.query.filter_by(is_live_eobdsl=True).first()
     
     if not live_room:
-        # Create the live EOBDSL draft room
+        # Create the single centralized EOBDSL draft room
         live_room = DraftRoom(
-            name='🏆 EOBDSL Super League Official Draft',
+            name='🏆 EOBDSL Super League Official Draft 2025/26',
             creator_name='EOBDSL System',
             max_participants=8,
-            is_live_eobdsl=True
+            is_live_eobdsl=True,
+            status='waiting'
         )
         db.session.add(live_room)
         db.session.commit()
-    
-    # Check if this team is already in the draft
-    existing_participant = DraftParticipant.query.filter_by(
-        room_id=live_room.id,
-        name=team.team_name
-    ).first()
-    
-    if not existing_participant:
-        # Add team to draft
-        participant = DraftParticipant(
-            room_id=live_room.id,
-            name=team.team_name,
-            draft_position=live_room.current_participants + 1,
-            team_name=team.team_name
-        )
-        db.session.add(participant)
-        live_room.current_participants += 1
+        
+        # Initialize all 8 official EOBDSL teams as participants
+        eobdsl_teams = EOBDSLTeam.query.all()
+        for i, eobdsl_team in enumerate(eobdsl_teams):
+            participant = DraftParticipant(
+                room_id=live_room.id,
+                name=eobdsl_team.team_name,
+                draft_position=i + 1,
+                team_name=eobdsl_team.team_name,
+                is_current_turn=(i == 0)  # First team gets first turn
+            )
+            db.session.add(participant)
+        
+        live_room.current_participants = len(eobdsl_teams)
+        live_room.draft_order = json.dumps([team.team_name for team in eobdsl_teams])
         db.session.commit()
     
     session['current_room'] = live_room.id
     
-    # Get team assets and draft participants
+    # Get personalized team view data
     team_assets = get_team_assets(team.team_name)
-    participants = get_draft_participants_with_assets(live_room.id)
+    all_participants = get_draft_participants_with_assets(live_room.id)
     
-    # Determine current turn and draft status
+    # Current draft status - centralized for all teams
     current_turn_participant = DraftParticipant.query.filter_by(
         room_id=live_room.id,
         is_current_turn=True
     ).first()
     
-    current_turn_team = current_turn_participant.team_name if current_turn_participant else "No One"
+    current_turn_team = current_turn_participant.team_name if current_turn_participant else "Squirrels"  # Default first team
     is_my_turn = (current_turn_team == team.team_name)
     
-    # Get last pick
+    # Get last pick from the centralized draft
     last_pick = DraftPick.query.filter_by(room_id=live_room.id).order_by(DraftPick.pick_number.desc()).first()
     
-    # Count total picks
+    # Calculate draft progress
     total_picks = live_room.max_participants * 15  # 15 rounds for full squad
     current_pick_number = DraftPick.query.filter_by(room_id=live_room.id).count() + 1
     
+    # Commissioner privileges (only Wizards can start draft)
+    is_commissioner = (team.team_name == "Wizards")
+    
     return render_template('team_draft_room.html', 
                          team_name=team.team_name,
-                         team_badge_url=team_assets['badge'],
-                         team_headshot_url=team_assets['headshot'],
-                         draft_id=live_room.id,
-                         participants=participants,
+                         draft_room=live_room,
+                         current_draft_id=live_room.id,
+                         team_assets=team_assets,
+                         all_participants=all_participants,
                          current_turn_team=current_turn_team,
                          is_my_turn=is_my_turn,
+                         last_pick=last_pick,
                          current_pick_number=current_pick_number,
                          total_picks=total_picks,
-                         last_pick=last_pick,
-                         draft_room=live_room)
+                         is_commissioner=is_commissioner,
+                         team_badge_url=team_assets['badge'],
+                         team_headshot_url=team_assets['headshot'])
 
 @app.route('/eobdsl_logout')
 def eobdsl_logout():
@@ -1667,36 +1671,41 @@ def get_draft_participants_with_assets(room_id):
 # API routes for team draft rooms
 @app.route('/api/team-draft/start/<int:draft_id>', methods=['POST'])
 def api_start_team_draft(draft_id):
-    """Start the team draft"""
+    """Start the centralized EOBDSL draft - Commissioner only"""
     try:
         draft_room = DraftRoom.query.get_or_404(draft_id)
         
         if draft_room.status != 'waiting':
-            return jsonify({'success': False, 'error': 'Draft already started'})
+            return jsonify({'success': False, 'error': 'Draft already started or completed'})
         
-        # Set draft to active
+        # Only allow Wizards (commissioner) to start the draft
+        if session.get('eobdsl_team_name') != 'Wizards':
+            return jsonify({'success': False, 'error': 'Only the commissioner (Wizards) can start the draft'})
+        
+        # Activate the centralized draft
         draft_room.status = 'active'
         draft_room.current_pick = 1
         draft_room.current_round = 1
         
-        # Set first team's turn
+        # Set first team's turn (Squirrels - draft position 1)
         first_participant = DraftParticipant.query.filter_by(
             room_id=draft_id, 
             draft_position=1
         ).first()
         
         if first_participant:
-            # Reset all turns
-            DraftParticipant.query.filter_by(room_id=draft_id).update({
-                'is_current_turn': False
-            })
-            
-            # Set first participant's turn
+            # Reset all turns first
+            DraftParticipant.query.filter_by(room_id=draft_id).update({'is_current_turn': False})
+            # Set first team's turn
             first_participant.is_current_turn = True
         
         db.session.commit()
         
-        return jsonify({'success': True})
+        return jsonify({
+            'success': True, 
+            'message': 'EOBDSL Draft has begun! All teams can now participate.',
+            'current_turn': first_participant.team_name if first_participant else 'Unknown'
+        })
         
     except Exception as e:
         logging.error(f"Error starting draft: {e}")

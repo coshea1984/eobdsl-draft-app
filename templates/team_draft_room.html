@@ -2,7 +2,7 @@
 
 {% block title %}{{ team_name }} - Live EOBDSL Draft{% endblock %}
 
-{% block page_title %}{{ team_name }} Draft Room{% endblock %}
+{% block page_title %}{{ team_name }} - EOBDSL Centralized Draft{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/trophy_cabinets.css') }}">
@@ -308,14 +308,17 @@
             {% endif %}
         </div>
 
-        <!-- Draft Participants -->
+        <!-- Draft Participants (Centralized View) -->
         <div class="draft-participants" id="participants-grid">
-            {% for participant in participants %}
+            {% for participant in all_participants %}
             <div class="participant-card {% if participant.is_current_turn %}current-turn{% endif %} {% if participant.team_name == team_name %}my-team{% endif %}">
                 <div class="team-headshot" style="background-image: url('{{ participant.headshot_url }}'); background-size: cover; background-position: center; margin: 0 auto 10px;"></div>
                 <h4 style="color: white; margin: 0; font-size: 12px;">{{ participant.team_name }}</h4>
                 <div style="color: #cccccc; font-size: 10px; margin-top: 5px;">
                     {{ participant.picks_count }} picks
+                </div>
+                <div style="color: #ffd700; font-size: 9px; margin-top: 2px;">
+                    Position {{ participant.draft_position }}
                 </div>
             </div>
             {% endfor %}
@@ -399,6 +402,17 @@
     </div>
     {% endif %}
 
+    <!-- Centralized Draft Info -->
+    <div style="background: rgba(0,100,255,0.1); border: 2px solid #3b82f6; border-radius: 8px; padding: 15px; margin: 20px 0; text-align: center;">
+        <h4 style="color: #60a5fa; margin-bottom: 10px;">📡 Centralized Draft Status</h4>
+        <p style="color: white; margin: 5px 0; font-size: 14px;">
+            All teams participate in the same draft from their personalized rooms
+        </p>
+        <div style="color: #cccccc; font-size: 12px; margin-top: 10px;">
+            Draft Progress: {{ current_pick_number }}/{{ total_picks }} picks completed
+        </div>
+    </div>
+
     <!-- Team Controls -->
     <div style="text-align: center; margin-top: 30px;">
         <a href="{{ url_for('eobdsl_login') }}" class="cm-button" style="margin-right: 10px;">Switch Team</a>
@@ -434,8 +448,8 @@ document.addEventListener('click', function() {
 }, { once: true }); // Only play once per session
 {% endif %}
 
-// Real-time draft updates
-let currentDraftId = {{ draft_id }};
+// Real-time draft updates - Centralized Draft
+let currentDraftId = {{ current_draft_id }};
 let currentTeam = '{{ team_name }}';
 let isMyTurn = {{ 'true' if is_my_turn else 'false' }};
 
