@@ -205,21 +205,36 @@ function playQueenChampions() {
 
 // Initialize trophy cabinet for current team
 function initializeTrophyCabinet(teamName) {
-    const teamDraftRoom = document.querySelector('.team-draft-room') || document.body;
+    console.log('Creating trophy cabinet for team:', teamName);
+    
+    // Remove any existing trophy cabinet
+    const existingCabinet = document.querySelector('.trophy-cabinet-container');
+    if (existingCabinet) {
+        existingCabinet.remove();
+    }
     
     // Add trophy cabinet
     const cabinetHTML = createTrophyCabinet(teamName);
     if (cabinetHTML) {
         const cabinetDiv = document.createElement('div');
+        cabinetDiv.className = 'trophy-cabinet-container';
         cabinetDiv.innerHTML = cabinetHTML;
-        cabinetDiv.style.position = 'absolute';
+        cabinetDiv.style.position = 'fixed';
         cabinetDiv.style.top = '0';
         cabinetDiv.style.left = '0';
         cabinetDiv.style.width = '100%';
         cabinetDiv.style.height = '100%';
         cabinetDiv.style.pointerEvents = 'none';
         cabinetDiv.style.zIndex = '1';
-        teamDraftRoom.appendChild(cabinetDiv);
+        
+        // Make trophy display clickable
+        const trophyDisplay = cabinetDiv.querySelector('.trophy-display');
+        if (trophyDisplay) {
+            trophyDisplay.style.pointerEvents = 'auto';
+        }
+        
+        document.body.appendChild(cabinetDiv);
+        console.log('Trophy cabinet added to DOM');
     }
     
     // Special handling for current champion (CTU)
@@ -229,15 +244,15 @@ function initializeTrophyCabinet(teamName) {
         const banner = document.createElement('div');
         banner.innerHTML = createChampionBanner();
         banner.style.position = 'fixed';
-        banner.style.zIndex = '1000';
-        teamDraftRoom.appendChild(banner);
+        banner.style.zIndex = '1001';
+        document.body.appendChild(banner);
         
         // Add James Bond theme styling
         document.body.classList.add('james-bond-theme');
         
         // Create fireworks
         const fireworks = createFireworks();
-        teamDraftRoom.appendChild(fireworks);
+        document.body.appendChild(fireworks);
         
         // Play Queen's "We Are The Champions"
         setTimeout(() => {
@@ -246,8 +261,8 @@ function initializeTrophyCabinet(teamName) {
         
         // Remove fireworks after 10 seconds
         setTimeout(() => {
-            if (teamDraftRoom.contains(fireworks)) {
-                teamDraftRoom.removeChild(fireworks);
+            if (document.body.contains(fireworks)) {
+                document.body.removeChild(fireworks);
             }
         }, 10000);
     }
