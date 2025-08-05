@@ -98,43 +98,11 @@
 // Russian anthem for Right Touch (cider keyword)
 function playRussianAnthem() {
     try {
-        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        
-        // Russian anthem melody notes
-        const notes = [
-            { freq: 349.23, duration: 800 }, // F4
-            { freq: 391.99, duration: 400 }, // G4
-            { freq: 440.00, duration: 400 }, // A4
-            { freq: 466.16, duration: 800 }, // A#4
-            { freq: 440.00, duration: 400 }, // A4
-            { freq: 391.99, duration: 400 }, // G4
-            { freq: 349.23, duration: 800 }, // F4
-            { freq: 293.66, duration: 800 }, // D4
-        ];
-        
-        let currentTime = audioContext.currentTime;
-        
-        notes.forEach(note => {
-            const oscillator = audioContext.createOscillator();
-            const gainNode = audioContext.createGain();
-            
-            oscillator.connect(gainNode);
-            gainNode.connect(audioContext.destination);
-            
-            oscillator.frequency.setValueAtTime(note.freq, currentTime);
-            oscillator.type = 'triangle';
-            
-            gainNode.gain.setValueAtTime(0, currentTime);
-            gainNode.gain.linearRampToValueAtTime(0.4, currentTime + 0.05);
-            gainNode.gain.linearRampToValueAtTime(0, currentTime + note.duration / 1000);
-            
-            oscillator.start(currentTime);
-            oscillator.stop(currentTime + note.duration / 1000);
-            
-            currentTime += note.duration / 1000;
-        });
+        const audio = new Audio('{{ url_for("static", filename="audio/russian_anthem.mp3") }}');
+        audio.volume = 0.6; // Set to 60% volume
+        audio.play().catch(e => console.log('Audio playback requires user interaction'));
     } catch (e) {
-        console.log('Audio requires user interaction');
+        console.log('Audio playback failed:', e);
     }
 }
 
