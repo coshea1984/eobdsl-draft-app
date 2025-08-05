@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}{{ team_name }} - Choose Draft Mode{% endblock %}
+
+{% block page_title %}{{ team_name }} Draft Options{% endblock %}
+
+{% block extra_css %}
+<style>
+/* SWOS-inspired draft mode selection */
+.draft-mode-selection {
+    background: linear-gradient(135deg, #0a2f20 0%, #0f4a32 50%, #1a1a2e 100%);
+    min-height: 100vh;
+    padding: 40px 20px;
+    font-family: 'Courier New', monospace;
+}
+
+.team-header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding: 30px;
+    background: rgba(0,0,0,0.6);
+    border-radius: 12px;
+    border: 3px solid #ffd700;
+}
+
+.team-name {
+    color: #ffd700;
+    font-size: 36px;
+    font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    margin-bottom: 10px;
+}
+
+.mode-selection-container {
+    max-width: 800px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+.mode-card {
+    background: rgba(0,0,0,0.8);
+    border: 3px solid #666;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.mode-card:hover {
+    border-color: #ffd700;
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(255, 215, 0, 0.2);
+}
+
+.mode-card.mock {
+    border-color: #00ff88;
+}
+
+.mode-card.official {
+    border-color: #ff6b6b;
+}
+
+.mode-title {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+}
+
+.mode-card.mock .mode-title {
+    color: #00ff88;
+}
+
+.mode-card.official .mode-title {
+    color: #ff6b6b;
+}
+
+.mode-description {
+    color: #cccccc;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.mode-features {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+}
+
+.mode-features li {
+    color: #ffd700;
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+.mode-features li:before {
+    content: "⚡ ";
+    margin-right: 5px;
+}
+
+.select-button {
+    background: linear-gradient(45deg, #ffd700, #ffed4e);
+    color: #000;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    text-transform: uppercase;
+}
+
+.select-button:hover {
+    background: linear-gradient(45deg, #ffed4e, #ffd700);
+    transform: scale(1.05);
+}
+
+.back-link {
+    display: block;
+    text-align: center;
+    margin-top: 30px;
+    color: #888;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.back-link:hover {
+    color: #ffd700;
+}
+
+@media (max-width: 768px) {
+    .mode-selection-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="draft-mode-selection">
+    <div class="team-header">
+        <div class="team-name">{{ team_name }}</div>
+        <div style="color: #cccccc; font-size: 18px;">Choose Your Draft Experience</div>
+    </div>
+
+    <form method="POST" action="{{ url_for('eobdsl_join_mode') }}">
+        <div class="mode-selection-container">
+            <!-- Mock Draft Mode -->
+            <div class="mode-card mock" onclick="selectMode('mock')">
+                <div class="mode-title">🤖 Mock Draft</div>
+                <div class="mode-description">
+                    Practice your draft strategy against 7 AI opponents. Perfect for testing lineups and learning player values.
+                </div>
+                <ul class="mode-features">
+                    <li>You vs 7 AI teams</li>
+                    <li>Start draft immediately</li>
+                    <li>No waiting for other players</li>
+                    <li>Practice mode - results don't count</li>
+                    <li>Full 15-round snake draft</li>
+                </ul>
+                <button type="button" class="select-button" onclick="selectMode('mock')">
+                    Start Mock Draft
+                </button>
+            </div>
+
+            <!-- Official Draft Mode -->
+            <div class="mode-card official" onclick="selectMode('official')">
+                <div class="mode-title">🏆 Official Draft</div>
+                <div class="mode-description">
+                    Join the live EOBDSL draft room with all 8 teams. Commissioner (Wizards) controls when draft starts.
+                </div>
+                <ul class="mode-features">
+                    <li>All 8 EOBDSL teams</li>
+                    <li>Wait for commissioner to start</li>
+                    <li>Real competitive draft</li>
+                    <li>Results count for league</li>
+                    <li>Trophy cabinet updates</li>
+                </ul>
+                <button type="button" class="select-button" onclick="selectMode('official')">
+                    Join Official Draft
+                </button>
+            </div>
+        </div>
+
+        <input type="hidden" name="mode" id="selected-mode" value="">
+    </form>
+
+    <a href="{{ url_for('eobdsl_login') }}" class="back-link">← Switch Teams</a>
+</div>
+
+<script>
+function selectMode(mode) {
+    document.getElementById('selected-mode').value = mode;
+    document.querySelector('form').submit();
+}
+</script>
+{% endblock %}

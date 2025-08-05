@@ -44,18 +44,110 @@ def eobdsl_authenticate():
     """Authenticate EOBDSL team with keyword"""
     keyword = request.form.get('keyword', '').strip().lower()
     
-    # Check if keyword matches any team
-    team = EOBDSLTeam.query.filter_by(login_keyword=keyword).first()
+    # Team keyword mapping
+    team_keywords = {
+        'nuts': 'Squirrels',
+        'steak': 'Venk', 
+        'boat': 'O Torch',
+        'spencer': 'Spice Boys',
+        'oj': 'Hodspurs',
+        'bridesmaid': 'Wizards',
+        'snake': 'CTU',
+        'cider': 'Right Touch'
+    }
     
-    if team:
-        session['eobdsl_team_id'] = team.id
-        session['eobdsl_team_name'] = team.team_name
-        session['manager_name'] = team.team_name
-        flash(f'Welcome, {team.team_name}!', 'success')
-        return redirect(url_for('eobdsl_live_draft'))
+    team_name = team_keywords.get(keyword)
+    if team_name:
+        session['eobdsl_team_name'] = team_name
+        session['eobdsl_authenticated'] = True
+        session['manager_name'] = team_name
+        flash(f'Welcome, {team_name}!', 'success')
+        return redirect(url_for('eobdsl_draft_mode_selection'))
     else:
         flash('Invalid team keyword. Please check with your league administrator.', 'error')
         return redirect(url_for('eobdsl_login'))
+
+@app.route('/eobdsl_draft_mode')
+def eobdsl_draft_mode_selection():
+    """Let team choose between mock draft or official draft"""
+    if not session.get('eobdsl_authenticated'):
+        return redirect(url_for('eobdsl_login'))
+    
+    team_name = session.get('eobdsl_team_name')
+    return render_template('eobdsl_draft_mode_selection.html', team_name=team_name)
+
+@app.route('/eobdsl_join_mode', methods=['POST'])
+def eobdsl_join_mode():
+    """Handle draft mode selection"""
+    if not session.get('eobdsl_authenticated'):
+        return redirect(url_for('eobdsl_login'))
+    
+    mode = request.form.get('mode')
+    team_name = session.get('eobdsl_team_name')
+    
+    if mode == 'mock':
+        # Create mock draft with AI bots
+        draft_room = DraftRoom(
+            name=f"{team_name} Mock Draft",
+            max_participants=8,
+            rounds=15,
+            status='waiting',
+            is_live_eobdsl=False
+        )
+        db.session.add(draft_room)
+        db.session.commit()
+        
+        # Add human team and 7 AI bots
+        teams = ['Squirrels', 'Venk', 'O Torch', 'Spice Boys', 'Hodspurs', 'Wizards', 'CTU', 'Right Touch']
+        # Put human team first, then AI bots
+        human_first_teams = [team_name] + [t for t in teams if t != team_name]
+        
+        for i, team in enumerate(human_first_teams):
+            participant = DraftParticipant(
+                room_id=draft_room.id,
+                team_name=team,
+                draft_position=i + 1,
+                is_current_turn=(i == 0),
+                is_ai_bot=(team != team_name)
+            )
+            db.session.add(participant)
+        db.session.commit()
+        
+        return redirect(url_for('eobdsl_team_draft_room', draft_id=draft_room.id))
+        
+    elif mode == 'official':
+        # Get or create the live EOBDSL draft room
+        draft_room = DraftRoom.query.filter_by(is_live_eobdsl=True).first()
+        if not draft_room:
+            # Create the live EOBDSL draft room
+            draft_room = DraftRoom(
+                name="Live EOBDSL Draft 2025",
+                max_participants=8,
+                rounds=15,
+                status='waiting',
+                is_live_eobdsl=True
+            )
+            db.session.add(draft_room)
+            db.session.commit()
+            
+            # Add all 8 teams as participants
+            teams = ['Squirrels', 'Venk', 'O Torch', 'Spice Boys', 'Hodspurs', 'Wizards', 'CTU', 'Right Touch']
+            for i, team in enumerate(teams):
+                participant = DraftParticipant(
+                    room_id=draft_room.id,
+                    team_name=team,
+                    draft_position=i + 1,
+                    is_current_turn=(i == 0),
+                    is_ai_bot=False
+                )
+                db.session.add(participant)
+            db.session.commit()
+        
+        return redirect(url_for('eobdsl_team_draft_room', draft_id=draft_room.id))
+    
+    else:
+        flash('Invalid mode selection', 'error')
+        return redirect(url_for('eobdsl_draft_mode_selection'))
 
 @app.route('/eobdsl_live_draft')
 def eobdsl_live_draft():

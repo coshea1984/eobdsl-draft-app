@@ -272,13 +272,18 @@
     <div class="draft-controls" style="text-align: center; margin: 20px 0;">
         <div style="background: rgba(0,100,255,0.1); border: 2px solid #3b82f6; border-radius: 8px; padding: 20px;">
             <h3 style="color: #60a5fa; margin-bottom: 10px;">📢 Ready to Draft</h3>
-            {% if team_name == 'Wizards' %}
-            <p style="color: white; margin-bottom: 15px;">As commissioner, you can start the draft for all teams!</p>
-            <button onclick="startDraft()" class="cm-button primary" style="font-size: 18px; padding: 12px 24px;">
-                🚀 START DRAFT
-            </button>
+            {% if (team_name == 'Wizards' and draft_room.is_live_eobdsl) or (not draft_room.is_live_eobdsl) %}
+                {% if draft_room.is_live_eobdsl %}
+                <p style="color: white; margin-bottom: 15px;">As commissioner, you can start the official draft for all teams!</p>
+                {% else %}
+                <p style="color: white; margin-bottom: 15px;">This is your mock draft - start when ready!</p>
+                {% endif %}
+                <button onclick="startDraft()" class="cm-button primary" style="font-size: 18px; padding: 12px 24px;">
+                    🚀 START DRAFT
+                    {% if draft_room.is_live_eobdsl %} (Commissioner){% endif %}
+                </button>
             {% else %}
-            <p style="color: white; margin-bottom: 15px;">Waiting for commissioner (Wizards) to start the draft...</p>
+            <p style="color: white; margin-bottom: 15px;">Waiting for commissioner (Wizards) to start the official draft...</p>
             <div style="color: #cccccc; font-style: italic;">All teams have joined. Ready to begin!</div>
             {% endif %}
         </div>
