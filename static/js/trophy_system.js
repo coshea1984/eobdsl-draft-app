@@ -242,8 +242,8 @@ function initializeTrophyCabinet(teamName) {
     }
     
     // Get team trophy data
-    const trophies = TEAM_TROPHIES[teamName];
-    if (!trophies) {
+    const trophyData = TEAM_TROPHIES[teamName];
+    if (!trophyData) {
         console.log('No trophy data found for:', teamName);
         console.log('Available teams:', Object.keys(TEAM_TROPHIES));
         return;
@@ -253,12 +253,12 @@ function initializeTrophyCabinet(teamName) {
     let trophyHTML = '';
     
     // Add league trophies
-    trophies.leagues.forEach(trophy => {
+    trophyData.leagues.forEach(trophy => {
         trophyHTML += createLeagueShield(trophy.season, trophy.asterisk);
     });
     
     // Add cup trophies
-    trophies.cups.forEach(trophy => {
+    trophyData.cups.forEach(trophy => {
         trophyHTML += createCupTrophy(trophy.season);
     });
     
@@ -279,7 +279,7 @@ function initializeTrophyCabinet(teamName) {
     }
     
     // Handle empty cabinet
-    if (trophies.leagues.length === 0 && trophies.cups.length === 0 && (!shameYears || shameYears.length === 0)) {
+    if (trophyData.leagues.length === 0 && trophyData.cups.length === 0 && (!shameYears || shameYears.length === 0)) {
         trophyHTML = '<div style="color: #888; text-align: center; font-style: italic;">🕸️ Awaiting first trophy... 🕸️</div>';
     }
     
@@ -288,8 +288,7 @@ function initializeTrophyCabinet(teamName) {
     console.log('Trophy cabinet populated for:', teamName);
     
     // Special handling for current champion (CTU)
-    const trophies = TEAM_TROPHIES[teamName];
-    if (trophies && trophies.is_champion) {
+    if (trophyData && trophyData.is_champion) {
         // Add champion banner
         const banner = document.createElement('div');
         banner.innerHTML = createChampionBanner();
