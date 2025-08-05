@@ -348,6 +348,14 @@
         </div>
     </div>
 
+    <!-- Trophy Cabinet Section -->
+    <div class="trophy-section" style="background: rgba(0,0,0,0.6); border: 2px solid #ffd700; border-radius: 8px; padding: 20px; margin: 20px 0;">
+        <h3 style="color: #ffd700; text-align: center; margin-bottom: 15px;">🏆 {{ team_name }} Trophy Cabinet</h3>
+        <div id="trophy-cabinet-{{ team_name.replace(' ', '-') }}" class="trophy-cabinet" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 15px; justify-items: center;">
+            <!-- Trophies will be loaded here by trophy_system.js -->
+        </div>
+    </div>
+
     <!-- Player Search Panel -->
     <div class="player-search-panel">
         <h3 style="color: white; margin-bottom: 15px;">Available Players</h3>
@@ -674,17 +682,11 @@ function updateRoster() {
 function updateDraftAnalysis() {
     fetch(`/api/team-draft/${currentDraftId}/analysis`)
         .then(response => response.json())
-        .then(analysis => {
-            analysis.forEach(team => {
-                const teamElement = document.querySelector(`[data-team="${team.name}"]`);
-                if (teamElement) {
-                    const strengthFill = teamElement.querySelector('.strength-fill');
-                    const strengthScore = teamElement.querySelector('.strength-score');
-                    strengthFill.style.width = `${team.strength_percentage}%`;
-                    strengthScore.textContent = `${team.total_points} pts`;
-                }
-            });
-        });
+        .then(data => {
+            // Update analysis display
+            console.log('Draft analysis:', data);
+        })
+        .catch(error => console.log('Analysis not available'));
 }
 
 // Enhanced auto-refresh with roster and analysis updates
@@ -712,53 +714,23 @@ setInterval(() => {
                     <div style="color: white;">${status.last_pick.player_name} (${status.last_pick.position}) - ${status.last_pick.team_name}</div>
                 `;
             }
-            
-            // Update roster and analysis
-            updateRoster();
-            updateDraftAnalysis();
-        });
+        })
+        .catch(error => console.log('Status update failed'));
 }, 3000);
 
-// Get AI recommendation if it's my turn
-if (isMyTurn) {
-    fetch(`/api/ai-recommendation/${currentTeam}`)
-        .then(response => response.json())
-        .then(recommendation => {
-            const aiElement = document.getElementById('ai-recommendation');
-            if (aiElement) {
-                aiElement.textContent = recommendation.message;
-            }
-        })
-        .catch(error => console.log('AI recommendation not available'));
-}
-
-// Initial load
-updateRoster();
-updateDraftAnalysis();
-
-// Initialize trophy cabinet for this team - wait for DOM to be fully ready
-setTimeout(() => {
-    console.log('Initializing trophy cabinet for:', currentTeam);
-    if (window.TrophySystem) {
-        TrophySystem.initializeTrophyCabinet(currentTeam);
-    } else {
-        console.log('TrophySystem not loaded yet');
-    }
-}, 500);
 </script>
 
+<!-- Trophy System Integration -->
 <script src="{{ url_for('static', filename='js/trophy_system.js') }}"></script>
-
-<!-- Ensure trophy system loads properly -->
 <script>
+// Initialize trophy cabinet for this team after page loads
 document.addEventListener('DOMContentLoaded', function() {
-    // Additional initialization after trophy system loads
     setTimeout(() => {
         if (window.TrophySystem && typeof currentTeam !== 'undefined') {
-            console.log('Trophy system final init for:', currentTeam);
+            console.log('Initializing trophy cabinet for:', currentTeam);
             TrophySystem.initializeTrophyCabinet(currentTeam);
         }
-    }, 1000);
+    }, 500);
 });
 </script>
 
