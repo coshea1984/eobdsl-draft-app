@@ -1665,6 +1665,140 @@ def get_draft_participants_with_assets(room_id):
     return participants_with_assets
 
 # API routes for team draft rooms
+@app.route('/api/team-draft/start/<int:draft_id>', methods=['POST'])
+def api_start_team_draft(draft_id):
+    """Start the team draft"""
+    try:
+        draft_room = DraftRoom.query.get_or_404(draft_id)
+        
+        if draft_room.status != 'waiting':
+            return jsonify({'success': False, 'error': 'Draft already started'})
+        
+        # Set draft to active
+        draft_room.status = 'active'
+        draft_room.current_pick = 1
+        draft_room.current_round = 1
+        
+        # Set first team's turn
+        first_participant = DraftParticipant.query.filter_by(
+            room_id=draft_id, 
+            draft_position=1
+        ).first()
+        
+        if first_participant:
+            # Reset all turns
+            DraftParticipant.query.filter_by(room_id=draft_id).update({
+                'is_current_turn': False
+            })
+            
+            # Set first participant's turn
+            first_participant.is_current_turn = True
+        
+        db.session.commit()
+        
+        return jsonify({'success': True})
+        
+    except Exception as e:
+        logging.error(f"Error starting draft: {e}")
+        return jsonify({'success': False, 'error': str(e)})
+
+@app.route('/api/team-draft/pick/<int:draft_id>', methods=['POST'])
+def api_make_team_draft_pick(draft_id):
+    """Make a draft pick"""
+    try:
+        data = request.get_json()
+        player_id = data.get('player_id')
+        team_name = data.get('team_name')
+        
+        draft_room = DraftRoom.query.get_or_404(draft_id)
+        
+        if draft_room.status != 'active':
+            return jsonify({'success': False, 'error': 'Draft not active'})
+        
+        # Get current participant
+        current_participant = DraftParticipant.query.filter_by(
+            room_id=draft_id,
+            team_name=team_name,
+            is_current_turn=True
+        ).first()
+        
+        if not current_participant:
+            return jsonify({'success': False, 'error': 'Not your turn'})
+        
+        # Check if player already picked
+        existing_pick = DraftPick.query.filter_by(
+            room_id=draft_id,
+            player_id=player_id
+        ).first()
+        
+        if existing_pick:
+            return jsonify({'success': False, 'error': 'Player already picked'})
+        
+        # Get player info
+        player = Player.query.get_or_404(player_id)
+        
+        # Create the pick
+        new_pick = DraftPick(
+            room_id=draft_id,
+            participant_id=current_participant.id,
+            player_id=player_id,
+            player_name=player.name,
+            position=player.position,
+            team=player.team.name if player.team else 'Unknown',
+            round_picked=draft_room.current_round,
+            pick_number=draft_room.current_pick
+        )
+        db.session.add(new_pick)
+        
+        # Advance to next turn
+        advance_draft_turn(draft_room)
+        
+        db.session.commit()
+        
+        return jsonify({'success': True})
+        
+    except Exception as e:
+        logging.error(f"Error making draft pick: {e}")
+        return jsonify({'success': False, 'error': str(e)})
+
+def advance_draft_turn(draft_room):
+    """Advance the draft to the next turn (snake draft logic)"""
+    participants = DraftParticipant.query.filter_by(room_id=draft_room.id).order_by(
+        DraftParticipant.draft_position
+    ).all()
+    
+    total_participants = len(participants)
+    current_pick = draft_room.current_pick
+    current_round = draft_room.current_round
+    
+    # Reset all turns
+    for p in participants:
+        p.is_current_turn = False
+    
+    # Calculate next turn based on snake draft
+    if draft_room.snake_direction == 'forward':
+        next_position = (current_pick % total_participants) + 1
+        if next_position == 1:  # End of round
+            draft_room.current_round += 1
+            draft_room.snake_direction = 'reverse'
+            next_position = total_participants
+    else:  # reverse
+        next_position = total_participants - (current_pick % total_participants)
+        if next_position == total_participants:  # End of round
+            draft_room.current_round += 1
+            draft_room.snake_direction = 'forward'
+            next_position = 1
+    
+    draft_room.current_pick += 1
+    
+    # Set next participant's turn
+    next_participant = next(
+        (p for p in participants if p.draft_position == next_position), 
+        None
+    )
+    if next_participant:
+        next_participant.is_current_turn = True
+
 @app.route('/api/team-draft/available-players')
 def api_team_available_players():
     """Get available players for team draft"""

@@ -266,24 +266,40 @@
         <div class="team-headshot" style="background-image: url('{{ team_headshot_url }}'); background-size: cover; background-position: center; margin: 15px auto 0;"></div>
     </div>
 
-    <!-- Draft Controls -->
-    {% if draft_room.status == 'waiting' and is_my_turn %}
+    <!-- Draft Status -->
+    {% if draft_room.status == 'waiting' %}
     <div class="draft-controls" style="text-align: center; margin: 20px 0;">
-        <button onclick="startDraft()" class="cm-button primary" id="start-draft-btn" style="font-size: 16px; padding: 12px 24px; background: #dc2626; animation: pulse 2s infinite;">
-            🚀 START DRAFT
-        </button>
+        <div style="background: rgba(0,100,255,0.1); border: 2px solid #3b82f6; border-radius: 8px; padding: 20px;">
+            <h3 style="color: #60a5fa; margin-bottom: 10px;">📢 Ready to Draft</h3>
+            <p style="color: white; margin-bottom: 15px;">All teams have joined. Start the draft!</p>
+            <button onclick="startDraft()" class="cm-button primary" style="font-size: 18px; padding: 12px 24px;">
+                🚀 START DRAFT
+            </button>
+        </div>
     </div>
     {% endif %}
 
     <!-- Draft Table (Blackjack Style) -->
     <div class="draft-table">
         <div class="current-turn">
-            <div class="turn-indicator" id="current-turn-display" class="{% if is_my_turn %}my-turn-highlight{% endif %}">
-                {{ current_turn_team }}'s Turn
-            </div>
-            <div style="color: #ffffff; font-size: 14px;">
-                Pick {{ current_pick_number }} of {{ total_picks }}
-            </div>
+            {% if draft_room.status == 'active' %}
+                {% if is_my_turn %}
+                    <div class="turn-indicator my-turn-highlight">
+                        🎯 YOUR TURN - Pick a player!
+                    </div>
+                {% else %}
+                    <div class="turn-indicator">
+                        ⏳ {{ current_turn_team }}'s Turn
+                    </div>
+                {% endif %}
+                <div style="color: #ffd700; font-size: 14px; margin-top: 5px;">
+                    Round {{ draft_room.current_round }} - Pick {{ draft_room.current_pick }}
+                </div>
+            {% else %}
+                <div class="turn-indicator">
+                    Draft Ready - Waiting to Start
+                </div>
+            {% endif %}
         </div>
 
         <!-- Draft Participants -->
@@ -407,6 +423,62 @@ let currentDraftId = {{ draft_id }};
 let currentTeam = '{{ team_name }}';
 let isMyTurn = {{ 'true' if is_my_turn else 'false' }};
 
+// Start the draft
+function startDraft() {
+    fetch(`/api/team-draft/start/${currentDraftId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload(); // Refresh to show active draft state
+        } else {
+            alert('Failed to start draft: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error starting draft:', error);
+        alert('Error starting draft');
+    });
+}
+
+// Pick a player
+function pickPlayer(playerId, playerName) {
+    if (!isMyTurn) {
+        alert('It\'s not your turn!');
+        return;
+    }
+    
+    fetch(`/api/team-draft/pick/${currentDraftId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            player_id: playerId,
+            team_name: currentTeam
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update UI immediately
+            loadAvailablePlayers();
+            loadMyRoster();
+            updateDraftStatus();
+        } else {
+            alert('Failed to pick player: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error picking player:', error);
+        alert('Error picking player');
+    });
+}
+
 // Load available players
 function loadAvailablePlayers(position = 'ALL') {
     fetch(`/api/team-draft/available-players?position=${position}`)
@@ -418,78 +490,126 @@ function loadAvailablePlayers(position = 'ALL') {
             players.forEach(player => {
                 const card = document.createElement('div');
                 card.className = 'player-card';
+                card.onclick = () => {
+                    if (isMyTurn) {
+                        pickPlayer(player.id, player.name);
+                    } else {
+                        showPlayerProfile(player.id);
+                    }
+                };
                 card.innerHTML = `
                     <h4 style="color: white; margin: 0 0 5px 0; font-size: 12px;">${player.name}</h4>
                     <div style="color: #ffd700; font-size: 10px;">${player.position} - ${player.team}</div>
                     <div style="color: #cccccc; font-size: 9px; margin-top: 5px;">
-                        £${player.price}m | Form: ${player.form_rating}
+                        £${player.price}m | Form: ${player.form_rating || 'N/A'}
                     </div>
+                    ${isMyTurn ? '<div style="color: #00ff88; font-size: 8px; margin-top: 3px;">Click to pick!</div>' : ''}
                 `;
-                
-                card.onclick = () => showPlayerProfile(player.id);
                 grid.appendChild(card);
             });
+        })
+        .catch(error => {
+            console.error('Error loading players:', error);
         });
 }
 
-// Position filtering
-document.querySelectorAll('.position-btn').forEach(btn => {
-    btn.onclick = () => {
-        document.querySelectorAll('.position-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        loadAvailablePlayers(btn.dataset.position);
-    };
-});
-
-// Player search
-document.getElementById('player-search').oninput = (e) => {
-    const searchTerm = e.target.value.toLowerCase();
-    document.querySelectorAll('.player-card').forEach(card => {
-        const playerName = card.querySelector('h4').textContent.toLowerCase();
-        card.style.display = playerName.includes(searchTerm) ? 'block' : 'none';
-    });
-};
-
-// Show player profile modal
-function showPlayerProfile(playerId) {
-    // This will integrate with the existing player profile modal system
-    fetch(`/api/player/${playerId}`)
+// Load my roster
+function loadMyRoster() {
+    fetch(`/api/team-draft/roster/${currentDraftId}?team=${encodeURIComponent(currentTeam)}`)
         .then(response => response.json())
-        .then(player => {
-            // Show detailed player modal with pick option if it's my turn
-            console.log('Player profile:', player);
+        .then(picks => {
+            // Clear all position groups
+            ['gk', 'def', 'mid', 'fwd'].forEach(pos => {
+                document.getElementById(`roster-${pos}`).innerHTML = '';
+            });
+            
+            picks.forEach(pick => {
+                const positionDiv = document.getElementById(`roster-${pick.position.toLowerCase()}`);
+                const playerCard = document.createElement('div');
+                playerCard.className = 'roster-player';
+                playerCard.innerHTML = `
+                    <div style="background: rgba(0,255,136,0.1); border: 1px solid #00ff88; border-radius: 4px; padding: 8px; margin: 5px 0;">
+                        <div style="color: white; font-size: 11px; font-weight: bold;">${pick.player_name}</div>
+                        <div style="color: #ffd700; font-size: 9px;">${pick.position} - ${pick.team}</div>
+                        <div style="color: #cccccc; font-size: 8px;">Round ${pick.round_picked}</div>
+                    </div>
+                `;
+                positionDiv.appendChild(playerCard);
+            });
+        })
+        .catch(error => {
+            console.error('Error loading roster:', error);
         });
 }
 
-// Pick player function
-function pickPlayer(playerId) {
-    if (!isMyTurn) {
-        alert('It\'s not your turn to pick!');
-        return;
+// Update draft status
+function updateDraftStatus() {
+    fetch(`/api/team-draft/status/${currentDraftId}`)
+        .then(response => response.json())
+        .then(data => {
+            // Update turn indicator
+            const turnDisplay = document.getElementById('current-turn-display');
+            if (turnDisplay) {
+                turnDisplay.textContent = data.current_turn_team + "'s Turn";
+                turnDisplay.className = data.is_my_turn ? 'turn-indicator my-turn-highlight' : 'turn-indicator';
+            }
+            
+            // Update global state
+            isMyTurn = data.is_my_turn;
+            
+            // Update last pick display
+            const lastPickDisplay = document.getElementById('last-pick-display');
+            if (lastPickDisplay && data.last_pick) {
+                lastPickDisplay.innerHTML = `
+                    <div style="color: #ffd700; font-weight: bold; margin-bottom: 5px;">Last Pick:</div>
+                    <div style="color: white;">${data.last_pick.player_name} (${data.last_pick.position}) - ${data.last_pick.team_name}</div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error updating draft status:', error);
+        });
+}
+
+// Initialize the draft interface
+document.addEventListener('DOMContentLoaded', function() {
+    // Position filter buttons
+    document.querySelectorAll('.position-btn').forEach(btn => {
+        btn.onclick = () => {
+            document.querySelectorAll('.position-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            loadAvailablePlayers(btn.dataset.position);
+        };
+    });
+    
+    // Player search
+    const searchInput = document.getElementById('player-search');
+    if (searchInput) {
+        searchInput.oninput = (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            document.querySelectorAll('.player-card').forEach(card => {
+                const playerName = card.querySelector('h4').textContent.toLowerCase();
+                card.style.display = playerName.includes(searchTerm) ? 'block' : 'none';
+            });
+        };
     }
     
-    fetch(`/api/team-draft/${currentDraftId}/pick`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            player_id: playerId,
-            team_name: currentTeam
-        })
-    })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success) {
-            location.reload(); // Refresh to show updated draft state
-        } else {
-            alert('Pick failed: ' + result.error);
-        }
-    });
-}
-
-// Auto-refresh draft status every 5 seconds
-setInterval(() => {
+    // Load initial data
+    if ({{ 'true' if draft_room.status == 'active' else 'false' }}) {
+        loadAvailablePlayers();
+        loadMyRoster();
+        updateDraftStatus();
+        
+        // Auto-refresh every 5 seconds for active draft
+        setInterval(() => {
+            updateDraftStatus();
+            loadMyRoster();
+        }, 5000);
+    } else {
+        // Load players for preview even when draft hasn't started
+        loadAvailablePlayers();
+    }
+});
     fetch(`/api/team-draft/${currentDraftId}/status`)
         .then(response => response.json())
         .then(status => {
