@@ -137,17 +137,19 @@ function createTrophyCabinet(teamName) {
         trophyHTML += createCupTrophy(trophy.season);
     });
     
-    // Handle empty cabinet (Hodspurs)
+    // Handle empty cabinet (Hodspurs) - special case handled in CSS
     if (trophies.dusty && trophies.leagues.length === 0 && trophies.cups.length === 0) {
-        trophyHTML = '<div style="color: #666; font-style: italic; text-align: center; padding: 20px;">Awaiting first trophy...</div>';
+        trophyHTML = ''; // Empty for CSS styling
     }
     
     return `
-        <div class="trophy-cabinet ${trophies.cabinet_class}"></div>
-        <div class="trophy-display">
-            <h4>🏆 Trophy Cabinet</h4>
-            <div class="trophies-grid">
-                ${trophyHTML}
+        <div class="trophy-cabinet-wallpaper ${trophies.cabinet_class}"></div>
+        <div class="trophy-cabinet-static ${trophies.cabinet_class}">
+            <div class="trophy-display">
+                <h4>🏆 ${teamName} Honours</h4>
+                <div class="trophies-grid">
+                    ${trophyHTML}
+                </div>
             </div>
         </div>
     `;
@@ -213,28 +215,25 @@ function initializeTrophyCabinet(teamName) {
         existingCabinet.remove();
     }
     
-    // Add trophy cabinet
+    // Add trophy cabinet as part of the room background
     const cabinetHTML = createTrophyCabinet(teamName);
     if (cabinetHTML) {
-        const cabinetDiv = document.createElement('div');
-        cabinetDiv.className = 'trophy-cabinet-container';
-        cabinetDiv.innerHTML = cabinetHTML;
-        cabinetDiv.style.position = 'fixed';
-        cabinetDiv.style.top = '0';
-        cabinetDiv.style.left = '0';
-        cabinetDiv.style.width = '100%';
-        cabinetDiv.style.height = '100%';
-        cabinetDiv.style.pointerEvents = 'none';
-        cabinetDiv.style.zIndex = '1';
-        
-        // Make trophy display clickable
-        const trophyDisplay = cabinetDiv.querySelector('.trophy-display');
-        if (trophyDisplay) {
-            trophyDisplay.style.pointerEvents = 'auto';
+        const teamDraftRoom = document.querySelector('.team-draft-room');
+        if (teamDraftRoom) {
+            const cabinetDiv = document.createElement('div');
+            cabinetDiv.className = 'trophy-cabinet-container';
+            cabinetDiv.innerHTML = cabinetHTML;
+            cabinetDiv.style.position = 'absolute';
+            cabinetDiv.style.top = '0';
+            cabinetDiv.style.left = '0';
+            cabinetDiv.style.width = '100%';
+            cabinetDiv.style.height = '100%';
+            cabinetDiv.style.pointerEvents = 'none';
+            cabinetDiv.style.zIndex = '1';
+            
+            teamDraftRoom.appendChild(cabinetDiv);
+            console.log('Trophy cabinet integrated into room background');
         }
-        
-        document.body.appendChild(cabinetDiv);
-        console.log('Trophy cabinet added to DOM');
     }
     
     // Special handling for current champion (CTU)
