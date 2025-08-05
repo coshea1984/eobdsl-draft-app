@@ -5,6 +5,7 @@
 {% block page_title %}{{ team_name }} Draft Room{% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/trophy_cabinets.css') }}">
 <style>
 /* Team-specific branded styling */
 .team-draft-room {
@@ -614,7 +615,14 @@ if (isMyTurn) {
 // Initial load
 updateRoster();
 updateDraftAnalysis();
+
+// Initialize trophy cabinet for this team
+if (window.TrophySystem) {
+    TrophySystem.initializeTrophyCabinet(currentTeam);
+}
 </script>
+
+<script src="{{ url_for('static', filename='js/trophy_system.js') }}"></script>
 
 <!-- Draft Live Indicator -->
 {% if draft_room.status == 'active' %}
@@ -670,6 +678,43 @@ updateDraftAnalysis();
     margin: 2px 0;
     font-size: 12px;
     color: white;
+}
+
+/* James Bond Theme for Current Champion (CTU) */
+.james-bond-theme {
+    background: linear-gradient(135deg, #000000 0%, #1a1a1a 25%, #2d2d2d 50%, #1a1a1a 75%, #000000 100%) !important;
+    animation: bond-background 10s ease-in-out infinite alternate;
+}
+
+@keyframes bond-background {
+    0% { 
+        background: linear-gradient(135deg, #000000 0%, #1a1a1a 25%, #2d2d2d 50%, #1a1a1a 75%, #000000 100%);
+    }
+    100% { 
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 25%, #000000 50%, #2d2d2d 75%, #1a1a1a 100%);
+    }
+}
+
+.james-bond-theme .team-draft-room {
+    background: transparent !important;
+}
+
+.james-bond-theme .draft-table {
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(0, 0, 0, 0.8) 50%, rgba(255, 215, 0, 0.1) 100%) !important;
+    border: 3px solid #ffd700 !important;
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.3) !important;
+}
+
+.james-bond-theme .cm-button {
+    background: linear-gradient(135deg, #ffd700 0%, #ffed4a 100%) !important;
+    color: #000 !important;
+    border: 2px solid #d97706 !important;
+    font-weight: bold !important;
+}
+
+.james-bond-theme .cm-button:hover {
+    background: linear-gradient(135deg, #ffed4a 0%, #ffd700 100%) !important;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.6) !important;
 }
 </style>
 
