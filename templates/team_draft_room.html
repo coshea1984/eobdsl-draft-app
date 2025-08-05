@@ -351,8 +351,8 @@
     <!-- Trophy Cabinet Section -->
     <div class="trophy-section" style="background: rgba(0,0,0,0.6); border: 2px solid #ffd700; border-radius: 8px; padding: 20px; margin: 20px 0;">
         <h3 style="color: #ffd700; text-align: center; margin-bottom: 15px;">🏆 {{ team_name }} Trophy Cabinet</h3>
-        <div id="trophy-cabinet-{{ team_name.replace(' ', '-') }}" class="trophy-cabinet" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 15px; justify-items: center;">
-            <!-- Trophies will be loaded here by trophy_system.js -->
+        <div id="trophy-cabinet-{{ team_name.replace(' ', '-') }}" class="trophy-cabinet" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 15px; justify-items: center; min-height: 100px; border: 1px dashed #666;">
+            <div style="color: #888; text-align: center; grid-column: 1 / -1;">Loading trophies...</div>
         </div>
     </div>
 
@@ -729,8 +729,19 @@ document.addEventListener('DOMContentLoaded', function() {
         if (window.TrophySystem && typeof currentTeam !== 'undefined') {
             console.log('Initializing trophy cabinet for:', currentTeam);
             TrophySystem.initializeTrophyCabinet(currentTeam);
+        } else {
+            console.log('TrophySystem or currentTeam not available', {
+                TrophySystem: !!window.TrophySystem,
+                currentTeam: typeof currentTeam !== 'undefined' ? currentTeam : 'undefined'
+            });
+            // Manual test - try to populate with test data
+            const testCabinet = document.querySelector('[id^="trophy-cabinet-"]');
+            if (testCabinet) {
+                testCabinet.innerHTML = '<div style="color: #ffd700; text-align: center;">🏆 Test Trophy 2024/25</div>';
+                console.log('Manual test trophy added');
+            }
         }
-    }, 500);
+    }, 1000);
 });
 </script>
 

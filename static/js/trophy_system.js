@@ -17,6 +17,14 @@ const TEAM_TROPHIES = {
         cups: [],
         cabinet_class: 'cabinet-squirrels'
     },
+    'FC Squirrel': {
+        leagues: [
+            { season: '2022/23', type: 'league' },
+            { season: '2023/24', type: 'league' }
+        ],
+        cups: [],
+        cabinet_class: 'cabinet-squirrels'
+    },
     'CTU': {
         leagues: [
             { season: '2024/25', type: 'league' }
@@ -42,6 +50,15 @@ const TEAM_TROPHIES = {
         cabinet_class: 'cabinet-venk'
     },
     'Olympique Torch': {
+        leagues: [
+            { season: '2020/21', type: 'league', asterisk: true }
+        ],
+        cups: [
+            { season: '2022/23', type: 'cup' }
+        ],
+        cabinet_class: 'cabinet-torch'
+    },
+    'O Torch': {
         leagues: [
             { season: '2020/21', type: 'league', asterisk: true }
         ],
@@ -203,14 +220,32 @@ function initializeTrophyCabinet(teamName) {
     const cabinetContainer = document.getElementById(cabinetId);
     
     if (!cabinetContainer) {
-        console.log('Trophy cabinet container not found for:', teamName);
-        return;
+        console.log('Trophy cabinet container not found for:', teamName, 'Expected ID:', cabinetId);
+        // Try alternative IDs
+        const altIds = [
+            `trophy-cabinet-${teamName}`,
+            `trophy-cabinet-${teamName.toLowerCase().replace(/\s+/g, '-')}`,
+            `trophy-cabinet-${teamName.replace(/\s+/g, '_')}`
+        ];
+        for (const altId of altIds) {
+            const altContainer = document.getElementById(altId);
+            if (altContainer) {
+                console.log('Found alternative container:', altId);
+                cabinetContainer = altContainer;
+                break;
+            }
+        }
+        if (!cabinetContainer) {
+            console.log('No trophy cabinet container found for any ID variation');
+            return;
+        }
     }
     
     // Get team trophy data
     const trophies = TEAM_TROPHIES[teamName];
     if (!trophies) {
         console.log('No trophy data found for:', teamName);
+        console.log('Available teams:', Object.keys(TEAM_TROPHIES));
         return;
     }
     
