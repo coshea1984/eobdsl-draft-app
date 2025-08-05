@@ -16,24 +16,17 @@
     <div class="section-content">
         
         <!-- Main Menu Grid - Championship Manager Style -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin: 20px 0;">
             
-            <!-- Quick Start Game -->
-            <div style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://pixabay.com/get/g503c93907b096e67f44b7a31226821fdb459b5d8a7d419118425da3bac78c5a3d2b6185d21f7a707bf4ada5cb697e081f871f8e95e30c3d0cbcbc0041371b7f0_1280.jpg'); background-size: cover; background-position: center; border: 2px solid #8b9dc3; border-radius: 4px; padding: 40px; text-align: center;">
-                <h3 style="color: white; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">Quick Draft</h3>
-                <form method="POST" action="{{ url_for('create_draft') }}" style="display: inline;">
-                    <input type="hidden" name="room_name" value="Quick Draft {{ range(1000, 9999) | random }}">
-                    <input type="hidden" name="manager_name" value="Manager {{ range(100, 999) | random }}">
-                    <input type="hidden" name="max_participants" value="8">
-                    <button type="submit" class="cm-button primary" style="font-size: 12px; padding: 8px 16px;">Start Now</button>
-                </form>
-            </div>
+
             
             <!-- LIVE EOBDSL DRAFT -->
             <div style="background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), #0f4a32; border: 2px solid #ffd700; border-radius: 4px; padding: 40px; text-align: center; position: relative;">
                 <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.2; font-size: 60px; color: white;">🏆</div>
                 <h3 style="color: #ffd700; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); position: relative; z-index: 2;">🏆 Live EOBDSL Draft</h3>
-                <a href="{{ url_for('eobdsl_login') }}" class="cm-button primary" style="font-size: 12px; padding: 8px 16px; position: relative; z-index: 2;">Official Live Draft</a>
+                <a href="{{ url_for('eobdsl_login') }}" style="position: relative; z-index: 2; text-decoration: none;">
+                    <img src="{{ url_for('static', filename='images/eobdsl_logo.png') }}" alt="EOBDSL App" style="height: 60px; width: auto; border: 2px solid #ffd700; border-radius: 8px; background: rgba(255,255,255,0.1); padding: 8px;">
+                </a>
             </div>
             
             <!-- Player Search -->

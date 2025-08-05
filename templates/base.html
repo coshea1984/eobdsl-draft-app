@@ -25,8 +25,8 @@
                     <span class="nav-icon">⚽</span> Main Menu
                 </a></li>
                 
-                <li><a href="{{ url_for('draft_lobby') }}" class="nav-link {% if request.endpoint == 'draft_lobby' %}active{% endif %}">
-                    <span class="nav-icon">📋</span> Draft Lobby
+                <li><a href="{{ url_for('eobdsl_login') }}" class="nav-link {% if request.endpoint == 'eobdsl_login' %}active{% endif %}">
+                    <span class="nav-icon">🏆</span> EOBDSL Live Draft
                 </a></li>
                 
                 {% if session.get('current_room') %}

@@ -96,6 +96,20 @@ Preferred communication style: Simple, everyday language.
 - **Hot Reload**: Automatic server restart on file changes
 - **Local Database**: SQLite fallback for easy local development
 
+## Recent Updates (August 5, 2025)
+
+### UI/UX Improvements (August 5, 2025)
+- **Removed Quick Draft Mode**: Eliminated "Quick Draft" button and game mode entirely as requested
+- **Logo Integration**: Replaced "Official EOBDSL draft" text button with clean app logo image
+- **Navigation Streamlining**: Updated sidebar to focus on EOBDSL Live Draft as primary feature
+- **Grid Layout Adjustment**: Changed main menu from 2-column to 3-column grid for better visual balance
+- **Header Logo Enhancement**: Added app logo to EOBDSL login page header for consistent branding
+
+### JavaScript Debug Enhancements (August 5, 2025)
+- **Player Loading Debug**: Added comprehensive console logging to track player data loading issues
+- **Trophy Cabinet Fixes**: Included trophy system script and added team name mapping for "Olympique O Torch" and "Squirrels"
+- **Error Handling**: Enhanced error messages and loading state feedback for better user experience
+
 ## Recent Updates (July 31, 2025)
 
 ### Team-Based Live EOBDSL Draft System Complete (5:20 PM)

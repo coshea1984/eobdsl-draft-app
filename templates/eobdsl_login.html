@@ -2,7 +2,12 @@
 
 {% block title %}EOBDSL Team Login{% endblock %}
 
-{% block page_title %}Official EOBDSL Live Draft{% endblock %}
+{% block page_title %}
+<div style="display: flex; align-items: center; justify-content: center; gap: 15px;">
+    <img src="{{ url_for('static', filename='images/eobdsl_logo.png') }}" alt="EOBDSL App Logo" style="height: 40px; width: auto;">
+    <span>EOBDSL Live Draft</span>
+</div>
+{% endblock %}
 
 {% block content %}
 <!-- EOBDSL Premium Login Interface -->
