@@ -89,9 +89,8 @@ def eobdsl_join_mode():
         # Create mock draft with AI bots
         draft_room = DraftRoom(
             name=f"{team_name} Mock Draft",
+            creator_name=team_name,
             max_participants=8,
-            rounds=15,
-            status='waiting',
             is_live_eobdsl=False
         )
         db.session.add(draft_room)
@@ -105,15 +104,21 @@ def eobdsl_join_mode():
         for i, team in enumerate(human_first_teams):
             participant = DraftParticipant(
                 room_id=draft_room.id,
-                team_name=team,
+                name=team,
                 draft_position=i + 1,
-                is_current_turn=(i == 0),
-                is_ai_bot=(team != team_name)
+                is_bot=(team != team_name),
+                team_name=team
             )
+            if i == 0:  # First participant (human) starts
+                participant.is_current_turn = True
             db.session.add(participant)
+        
+        draft_room.current_participants = len(human_first_teams)
         db.session.commit()
         
-        return redirect(url_for('eobdsl_team_draft_room', draft_id=draft_room.id))
+        # Store in session and redirect to existing draft room route
+        session['current_room'] = draft_room.id
+        return redirect(url_for('draft_room', room_id=draft_room.id))
         
     elif mode == 'official':
         # Get or create the live EOBDSL draft room
@@ -122,9 +127,8 @@ def eobdsl_join_mode():
             # Create the live EOBDSL draft room
             draft_room = DraftRoom(
                 name="Live EOBDSL Draft 2025",
+                creator_name="EOBDSL System",
                 max_participants=8,
-                rounds=15,
-                status='waiting',
                 is_live_eobdsl=True
             )
             db.session.add(draft_room)
@@ -135,15 +139,19 @@ def eobdsl_join_mode():
             for i, team in enumerate(teams):
                 participant = DraftParticipant(
                     room_id=draft_room.id,
-                    team_name=team,
-                    draft_position=i + 1,
-                    is_current_turn=(i == 0),
-                    is_ai_bot=False
+                    name=team,
+                    draft_position=i + 1
                 )
+                if i == 0:  # First team starts
+                    participant.is_current_turn = True
                 db.session.add(participant)
+            
+            draft_room.current_participants = len(teams)
             db.session.commit()
         
-        return redirect(url_for('eobdsl_team_draft_room', draft_id=draft_room.id))
+        # Store in session and redirect to existing draft room route
+        session['current_room'] = draft_room.id
+        return redirect(url_for('draft_room', room_id=draft_room.id))
     
     else:
         flash('Invalid mode selection', 'error')
