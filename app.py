@@ -26,8 +26,8 @@ app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
 }
 
 # Session and cookie configuration for Replit hosted environment
-app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
-app.config['SESSION_COOKIE_SECURE'] = False
+app.config['SESSION_COOKIE_SAMESITE'] = 'None'
+app.config['SESSION_COOKIE_SECURE'] = True  # Required for SameSite=None
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_PERMANENT'] = False
 

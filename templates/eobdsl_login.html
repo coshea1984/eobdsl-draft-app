@@ -29,7 +29,7 @@
         
         <!-- Team Login Form -->
         <div style="max-width: 500px; margin: 0 auto; background: linear-gradient(135deg, #0f4a32 0%, #0a2f20 100%); padding: 30px; border-radius: 8px; border: 2px solid #8b9dc3;">
-            <form method="POST" action="{{ url_for('eobdsl_authenticate') }}">
+            <form method="POST" action="{{ url_for('eobdsl_authenticate') }}" id="team-login-form">
                 <div style="margin-bottom: 20px;">
                     <label style="display: block; color: #ffd700; font-weight: bold; margin-bottom: 8px; font-size: 14px;">
                         Team Keyword:
@@ -46,6 +46,13 @@
                     </button>
                 </div>
             </form>
+            
+            <!-- Debug info -->
+            <div id="debug-info" style="margin-top: 20px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 4px; font-size: 12px; color: #ccc; display: none;">
+                <div>Form action: {{ url_for('eobdsl_authenticate') }}</div>
+                <div>Current URL: <span id="current-url"></span></div>
+                <div>User agent: <span id="user-agent"></span></div>
+            </div>
         </div>
         
         <!-- Official Teams List -->
@@ -106,8 +113,29 @@ function playRussianAnthem() {
     }
 }
 
-// Check for Right Touch keyword and play anthem
+// Debug info and anthem functionality
 document.addEventListener('DOMContentLoaded', function() {
+    // Show debug info if URL contains debug=1
+    if (window.location.search.includes('debug=1')) {
+        document.getElementById('debug-info').style.display = 'block';
+        document.getElementById('current-url').textContent = window.location.href;
+        document.getElementById('user-agent').textContent = navigator.userAgent.substring(0, 50) + '...';
+    }
+    
+    // Form submission debugging
+    const form = document.getElementById('team-login-form');
+    form.addEventListener('submit', function(e) {
+        console.log('Form submitted with action:', form.action);
+        console.log('Keyword value:', document.getElementById('keyword-input').value);
+        
+        // Add a small delay to ensure form processes
+        const keyword = document.getElementById('keyword-input').value.toLowerCase();
+        if (keyword === 'cider') {
+            playRussianAnthem();
+        }
+    });
+    
+    // Check for Right Touch keyword and play anthem
     const keywordInput = document.getElementById('keyword-input');
     if (keywordInput) {
         keywordInput.addEventListener('input', function(e) {
