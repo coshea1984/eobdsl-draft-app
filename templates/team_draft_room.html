@@ -271,10 +271,15 @@
     <div class="draft-controls" style="text-align: center; margin: 20px 0;">
         <div style="background: rgba(0,100,255,0.1); border: 2px solid #3b82f6; border-radius: 8px; padding: 20px;">
             <h3 style="color: #60a5fa; margin-bottom: 10px;">📢 Ready to Draft</h3>
-            <p style="color: white; margin-bottom: 15px;">All teams have joined. Start the draft!</p>
+            {% if team_name == 'Wizards' %}
+            <p style="color: white; margin-bottom: 15px;">As commissioner, you can start the draft for all teams!</p>
             <button onclick="startDraft()" class="cm-button primary" style="font-size: 18px; padding: 12px 24px;">
                 🚀 START DRAFT
             </button>
+            {% else %}
+            <p style="color: white; margin-bottom: 15px;">Waiting for commissioner (Wizards) to start the draft...</p>
+            <div style="color: #cccccc; font-style: italic;">All teams have joined. Ready to begin!</div>
+            {% endif %}
         </div>
     </div>
     {% endif %}
@@ -490,9 +495,10 @@ function pickPlayer(playerId, playerName) {
 
 // Load available players
 function loadAvailablePlayers(position = 'ALL') {
-    fetch(`/api/team-draft/available-players?position=${position}`)
+    fetch(`/api/players_by_position/${position}`)
         .then(response => response.json())
-        .then(players => {
+        .then(data => {
+            const players = data.players || [];
             const grid = document.getElementById('players-grid');
             grid.innerHTML = '';
             
@@ -508,9 +514,9 @@ function loadAvailablePlayers(position = 'ALL') {
                 };
                 card.innerHTML = `
                     <h4 style="color: white; margin: 0 0 5px 0; font-size: 12px;">${player.name}</h4>
-                    <div style="color: #ffd700; font-size: 10px;">${player.position} - ${player.team}</div>
+                    <div style="color: #ffd700; font-size: 10px;">${player.position} - ${player.team_name || 'Unknown'}</div>
                     <div style="color: #cccccc; font-size: 9px; margin-top: 5px;">
-                        £${player.price}m | Form: ${player.form_rating || 'N/A'}
+                        £${player.fpl_price || 'N/A'}m | ${player.total_points || 0} pts
                     </div>
                     ${isMyTurn ? '<div style="color: #00ff88; font-size: 8px; margin-top: 3px;">Click to pick!</div>' : ''}
                 `;
@@ -556,11 +562,22 @@ function updateDraftStatus() {
     fetch(`/api/team-draft/status/${currentDraftId}`)
         .then(response => response.json())
         .then(data => {
-            // Update turn indicator
-            const turnDisplay = document.getElementById('current-turn-display');
-            if (turnDisplay) {
-                turnDisplay.textContent = data.current_turn_team + "'s Turn";
-                turnDisplay.className = data.is_my_turn ? 'turn-indicator my-turn-highlight' : 'turn-indicator';
+            // Update turn indicator in center of table
+            const currentTurnDiv = document.querySelector('.current-turn .turn-indicator');
+            if (currentTurnDiv) {
+                if (data.is_my_turn) {
+                    currentTurnDiv.innerHTML = '🎯 YOUR TURN - Pick a player!';
+                    currentTurnDiv.className = 'turn-indicator my-turn-highlight';
+                } else {
+                    currentTurnDiv.innerHTML = `⏳ ${data.current_turn_team}'s Turn`;
+                    currentTurnDiv.className = 'turn-indicator';
+                }
+            }
+            
+            // Update round/pick display
+            const roundDisplay = document.querySelector('.current-turn div[style*="color: #ffd700"]');
+            if (roundDisplay) {
+                roundDisplay.textContent = `Round ${data.current_round} - Pick ${data.current_pick}`;
             }
             
             // Update global state

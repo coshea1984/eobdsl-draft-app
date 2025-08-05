@@ -2097,6 +2097,8 @@ def api_team_make_pick(draft_id):
         db.session.rollback()
         return jsonify({'success': False, 'error': str(e)})
 
+
+
 @app.route('/api/ai-recommendation/<team_name>')
 def api_ai_recommendation(team_name):
     """Get AI recommendation for team"""
