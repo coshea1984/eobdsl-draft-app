@@ -53,8 +53,7 @@ const TEAM_TROPHIES = {
     'Hodspurs': {
         leagues: [],
         cups: [],
-        cabinet_class: 'cabinet-hodspurs',
-        dusty: true
+        cabinet_class: 'cabinet-hodspurs'
     },
     'Spice Boys': {
         leagues: [
@@ -162,9 +161,9 @@ function createTrophyCabinet(teamName) {
         trophyHTML += '</div>';
     }
     
-    // Handle empty cabinet (Hodspurs) - special case handled in CSS
-    if (trophies.dusty && trophies.leagues.length === 0 && trophies.cups.length === 0) {
-        trophyHTML = ''; // Empty for CSS styling
+    // Handle empty cabinet - show waiting message for teams with no trophies
+    if (trophies.leagues.length === 0 && trophies.cups.length === 0 && (!shameYears || shameYears.length === 0)) {
+        trophyHTML = '<div class="no-trophies">🕸️ Awaiting first trophy... 🕸️</div>';
     }
     
     return `

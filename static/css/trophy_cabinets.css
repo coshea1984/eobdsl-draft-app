@@ -224,9 +224,8 @@
     gap: 5px;
 }
 
-/* Dusty/cobweb effect for Hodspurs - but keep standard cabinet structure */
-.cabinet-hodspurs .trophy-display::after {
-    content: "🕸️ Awaiting first trophy... 🕸️";
+/* No trophies message styling */
+.no-trophies {
     position: absolute;
     top: 50%;
     left: 50%;
