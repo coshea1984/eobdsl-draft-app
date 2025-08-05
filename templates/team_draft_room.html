@@ -162,6 +162,96 @@
     color: #000;
     border-color: #ffd700;
 }
+
+/* Communist theme for Right Touch */
+{% if team_name == 'Right Touch' %}
+.team-draft-room {
+    background: linear-gradient(135deg, #cc0000 0%, #8b0000 50%, #cc0000 100%) !important;
+    color: #ffd700 !important;
+}
+
+.team-header {
+    background: linear-gradient(90deg, #8b0000, #cc0000, #8b0000) !important;
+    border: 3px solid #ffd700 !important;
+}
+
+.draft-table {
+    background: linear-gradient(45deg, #8b0000, #660000) !important;
+    border: 3px solid #ffd700 !important;
+}
+
+.participant-seat {
+    background: linear-gradient(135deg, #cc0000, #8b0000) !important;
+    border: 2px solid #ffd700 !important;
+    color: #ffd700 !important;
+}
+
+.participant-seat.current-turn {
+    background: linear-gradient(135deg, #ffd700, #ffaa00) !important;
+    color: #8b0000 !important;
+    box-shadow: 0 0 20px #ffd700 !important;
+}
+
+.sidebar {
+    background: linear-gradient(180deg, #8b0000, #660000) !important;
+    border: 2px solid #ffd700 !important;
+}
+
+.position-filter .btn {
+    background: linear-gradient(135deg, #cc0000, #8b0000) !important;
+    border: 2px solid #ffd700 !important;
+    color: #ffd700 !important;
+}
+
+.position-filter .btn:hover, .position-filter .btn.active {
+    background: linear-gradient(135deg, #ffd700, #ffaa00) !important;
+    color: #8b0000 !important;
+}
+
+/* Add hammer and sickle symbols */
+.team-header::before {
+    content: "☭ ";
+    font-size: 32px;
+    color: #ffd700;
+    margin-right: 15px;
+}
+
+.team-header::after {
+    content: " ☭";
+    font-size: 32px;
+    color: #ffd700;
+    margin-left: 15px;
+}
+
+/* Soviet star decorations */
+.team-name::after {
+    content: " ★";
+    color: #ffd700;
+    font-size: 24px;
+}
+
+.draft-analysis-bar {
+    background: linear-gradient(90deg, #8b0000, #cc0000) !important;
+    border: 2px solid #ffd700 !important;
+}
+
+.draft-analysis-item {
+    color: #ffd700 !important;
+}
+
+/* Red and gold theme for buttons */
+.btn-start-draft, .cm-button {
+    background: linear-gradient(135deg, #cc0000, #8b0000) !important;
+    border: 2px solid #ffd700 !important;
+    color: #ffd700 !important;
+}
+
+.btn-start-draft:hover, .cm-button:hover {
+    background: linear-gradient(135deg, #ffd700, #ffaa00) !important;
+    color: #8b0000 !important;
+}
+{% endif %}
+
 </style>
 {% endblock %}
 
@@ -284,6 +374,74 @@
 </div>
 
 <script>
+// Communist anthem for Right Touch
+{% if team_name == 'Right Touch' %}
+// Play Russian anthem when Right Touch enters
+function playRussianAnthem() {
+    // Create audio context for Russian anthem melody
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    
+    // Russian anthem frequencies (simplified melody)
+    const notes = [
+        { freq: 349.23, duration: 800 }, // F4
+        { freq: 391.99, duration: 400 }, // G4
+        { freq: 440.00, duration: 400 }, // A4
+        { freq: 466.16, duration: 800 }, // A#4
+        { freq: 440.00, duration: 400 }, // A4
+        { freq: 391.99, duration: 400 }, // G4
+        { freq: 349.23, duration: 800 }, // F4
+        { freq: 293.66, duration: 800 }, // D4
+        { freq: 329.63, duration: 400 }, // E4
+        { freq: 349.23, duration: 400 }, // F4
+        { freq: 391.99, duration: 800 }, // G4
+        { freq: 349.23, duration: 800 }, // F4
+    ];
+    
+    let currentTime = audioContext.currentTime;
+    
+    notes.forEach(note => {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.setValueAtTime(note.freq, currentTime);
+        oscillator.type = 'triangle'; // Warmer sound
+        
+        gainNode.gain.setValueAtTime(0, currentTime);
+        gainNode.gain.linearRampToValueAtTime(0.3, currentTime + 0.05);
+        gainNode.gain.linearRampToValueAtTime(0, currentTime + note.duration / 1000);
+        
+        oscillator.start(currentTime);
+        oscillator.stop(currentTime + note.duration / 1000);
+        
+        currentTime += note.duration / 1000;
+    });
+}
+
+// Play anthem on page load for Right Touch
+document.addEventListener('DOMContentLoaded', function() {
+    // Add a small delay to ensure page is ready
+    setTimeout(() => {
+        try {
+            playRussianAnthem();
+        } catch (e) {
+            console.log('Audio playback requires user interaction');
+        }
+    }, 1000);
+});
+
+// Also play on user interaction (click anywhere)
+document.addEventListener('click', function() {
+    try {
+        playRussianAnthem();
+    } catch (e) {
+        // Fallback - do nothing
+    }
+}, { once: true }); // Only play once per session
+{% endif %}
+
 // Real-time draft updates
 let currentDraftId = {{ draft_id }};
 let currentTeam = '{{ team_name }}';

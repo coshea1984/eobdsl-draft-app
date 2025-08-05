@@ -34,7 +34,7 @@
                     <label style="display: block; color: #ffd700; font-weight: bold; margin-bottom: 8px; font-size: 14px;">
                         Team Keyword:
                     </label>
-                    <input type="password" name="keyword" required 
+                    <input type="password" name="keyword" id="keyword-input" required 
                            style="width: 100%; padding: 12px; border: 2px solid #8b9dc3; border-radius: 4px; 
                                   background: #ffffff; color: #333333; font-size: 16px; font-family: 'Courier New', monospace;"
                            placeholder="Enter your team's secret keyword">
@@ -93,4 +93,63 @@
         
     </div>
 </div>
+
+<script>
+// Russian anthem for Right Touch (cider keyword)
+function playRussianAnthem() {
+    try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        // Russian anthem melody notes
+        const notes = [
+            { freq: 349.23, duration: 800 }, // F4
+            { freq: 391.99, duration: 400 }, // G4
+            { freq: 440.00, duration: 400 }, // A4
+            { freq: 466.16, duration: 800 }, // A#4
+            { freq: 440.00, duration: 400 }, // A4
+            { freq: 391.99, duration: 400 }, // G4
+            { freq: 349.23, duration: 800 }, // F4
+            { freq: 293.66, duration: 800 }, // D4
+        ];
+        
+        let currentTime = audioContext.currentTime;
+        
+        notes.forEach(note => {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(note.freq, currentTime);
+            oscillator.type = 'triangle';
+            
+            gainNode.gain.setValueAtTime(0, currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.4, currentTime + 0.05);
+            gainNode.gain.linearRampToValueAtTime(0, currentTime + note.duration / 1000);
+            
+            oscillator.start(currentTime);
+            oscillator.stop(currentTime + note.duration / 1000);
+            
+            currentTime += note.duration / 1000;
+        });
+    } catch (e) {
+        console.log('Audio requires user interaction');
+    }
+}
+
+// Check for Right Touch keyword and play anthem
+document.addEventListener('DOMContentLoaded', function() {
+    const keywordInput = document.getElementById('keyword-input');
+    if (keywordInput) {
+        keywordInput.addEventListener('input', function(e) {
+            if (e.target.value.toLowerCase() === 'cider') {
+                setTimeout(() => {
+                    playRussianAnthem();
+                }, 500);
+            }
+        });
+    }
+});
+</script>
 {% endblock %}

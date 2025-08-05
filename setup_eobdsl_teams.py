@@ -25,7 +25,7 @@ def setup_eobdsl_teams():
             {'team_name': 'Hodspurs', 'login_keyword': 'oj'},
             {'team_name': 'Wizards', 'login_keyword': 'bridesmaid'},
             {'team_name': 'CTU', 'login_keyword': 'snake'},
-            {'team_name': 'Right Touch', 'login_keyword': 'righttouch'}
+            {'team_name': 'Right Touch', 'login_keyword': 'cider'}
         ]
         
         # Add teams to database
