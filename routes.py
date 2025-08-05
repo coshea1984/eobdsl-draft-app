@@ -192,26 +192,7 @@ def api_ai_recommendations(room_id):
     
     return jsonify({'recommendations': recommendations})
 
-@app.route('/api/players_by_position/<position>')
-def api_players_by_position(position):
-    """Get players by position"""
-    query = Player.query
-    
-    if position != 'ALL':
-        query = query.filter_by(position=position)
-    
-    players = query.filter(Player.fpl_price.isnot(None)).order_by(Player.fpl_price.desc()).limit(50).all()
-    
-    return jsonify({
-        'players': [{
-            'id': p.id,
-            'name': p.name,
-            'position': p.position,
-            'team_name': p.team_name,
-            'fpl_price': p.fpl_price,
-            'total_points': p.total_points
-        } for p in players]
-    })
+
 
 @app.route('/api/search_players')
 def api_search_players():
@@ -1106,7 +1087,7 @@ def api_players():
     """API endpoint for player data"""
     # For AJAX requests in draft room
     position = request.args.get('position', '')
-    limit = request.args.get('limit', 20, type=int)
+    limit = request.args.get('limit', 50, type=int)
     
     query = Player.query
     if position:
@@ -1120,17 +1101,72 @@ def api_players():
             'id': player.id,
             'name': player.name,
             'position': player.position,
-            'team': player.team.name if player.team else 'Unknown',
+            'team_name': player.team.name if player.team else 'Unknown',
             'fpl_price': player.fpl_price or 0.0,
             'total_points': player.total_points or 0,
+            'goals_scored': getattr(player, 'goals_scored', 0),
+            'assists': getattr(player, 'assists', 0),
             'points_per_game': getattr(player, 'points_per_game', 0.0),
             'form': player.form or 0.0,
             'selected_by_percent': player.selected_by_percent or 0.0,
-            'defensive_points': player.potential_defensive_points or 0,
-            'injury_status': getattr(player, 'injury_status', 'Available')  # Add missing attribute
+            'injury_status': getattr(player, 'injury_status', 'Available')
         })
     
     return jsonify(players_data)
+
+@app.route('/api/players_by_position/<position>')
+def api_players_by_position(position):
+    """API endpoint for Fantasy Premier League players filtered by position"""
+    try:
+        limit = request.args.get('limit', 100, type=int)
+        
+        query = Player.query
+        
+        # Filter by position if not ALL
+        if position != 'ALL':
+            query = query.filter(Player.position == position)
+        
+        # Only include players with valid FPL data 
+        query = query.filter(Player.fpl_price.isnot(None))
+        
+        # Order by total points descending to show best players first
+        players = query.order_by(Player.total_points.desc()).limit(limit).all()
+        
+        players_data = []
+        for player in players:
+            players_data.append({
+                'id': player.id,
+                'name': player.name,
+                'position': player.position,
+                'team_name': player.team.name if player.team else 'Unknown',
+                'fpl_price': player.fpl_price or 0.0,
+                'total_points': player.total_points or 0,
+                'goals_scored': getattr(player, 'goals_scored', 0),
+                'assists': getattr(player, 'assists', 0),
+                'appearances': getattr(player, 'starts', 0) or getattr(player, 'appearances', 0),
+                'minutes': getattr(player, 'minutes', 0),
+                'points_per_game': getattr(player, 'points_per_game', 0.0),
+                'form': player.form or 0.0,
+                'selected_by_percent': player.selected_by_percent or 0.0,
+                'injury_status': getattr(player, 'injury_status', 'Available'),
+                'expected_goals': getattr(player, 'expected_goals', 0),
+                'expected_assists': getattr(player, 'expected_assists', 0)
+            })
+        
+        return jsonify({
+            'success': True,
+            'players': players_data,
+            'position': position,
+            'count': len(players_data)
+        })
+        
+    except Exception as e:
+        logging.error(f"Error getting players by position {position}: {e}")
+        return jsonify({
+            'success': False,
+            'error': str(e),
+            'players': []
+        })
 
 @app.route('/api/room_status/<int:room_id>')
 def room_status(room_id):
