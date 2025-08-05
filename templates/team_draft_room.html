@@ -6,6 +6,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/trophy_cabinets.css') }}">
+<script src="{{ url_for('static', filename='js/trophy_system_fixed.js') }}"></script>
 <style>
 /* Team-specific branded styling */
 .team-draft-room {
@@ -386,30 +387,7 @@
         </div>
     </div>
 
-    <!-- Player Search Panel -->
-    <div class="player-search-panel">
-        <h3 style="color: white; margin-bottom: 15px;">Available Players</h3>
-        
-        <!-- Position Filters -->
-        <div class="position-filters">
-            <button class="position-btn active" data-position="ALL">ALL</button>
-            <button class="position-btn" data-position="GK">GK</button>
-            <button class="position-btn" data-position="DEF">DEF</button>
-            <button class="position-btn" data-position="MID">MID</button>
-            <button class="position-btn" data-position="FWD">FWD</button>
-        </div>
 
-        <!-- Search Input -->
-        <div style="text-align: center; margin-bottom: 15px;">
-            <input type="text" id="player-search" placeholder="Search players..." 
-                   style="background: rgba(0,0,0,0.3); border: 1px solid #8b9dc3; color: white; padding: 8px 12px; border-radius: 4px; width: 300px;">
-        </div>
-
-        <!-- Players Grid -->
-        <div class="players-grid" id="players-grid">
-            <!-- Players will be loaded via JavaScript -->
-        </div>
-    </div>
 
     <!-- AI Advisor -->
     {% if is_my_turn %}
@@ -519,6 +497,7 @@ function pickPlayer(playerId, playerName) {
 
 // Load available players
 function loadAvailablePlayers(position = 'ALL') {
+    console.log('Loading players for position:', position);
     fetch(`/api/players_by_position/${position}`)
         .then(response => response.json())
         .then(data => {
@@ -654,11 +633,14 @@ function updateDraftStatus() {
         });
 }
 
-// Initialize the draft interface
+// Initialize everything when page loads
 document.addEventListener('DOMContentLoaded', function() {
+    console.log('Initializing draft interface...');
+    
     // Position filter buttons
     document.querySelectorAll('.position-btn').forEach(btn => {
         btn.onclick = () => {
+            console.log('Position filter clicked:', btn.dataset.position);
             // Update button styling
             document.querySelectorAll('.position-btn').forEach(b => {
                 b.style.background = '#333';
@@ -684,7 +666,16 @@ document.addEventListener('DOMContentLoaded', function() {
         };
     }
     
-    // Load initial data - Always show players
+    // Load trophies
+    console.log('Loading trophies for team:', '{{ team_name }}');
+    if (typeof loadTrophyData === 'function') {
+        loadTrophyData('{{ team_name }}');
+    } else {
+        console.error('Trophy loading function not found');
+    }
+    
+    // Load initial players data
+    console.log('Loading initial players...');
     loadAvailablePlayers();
     
     if ({{ 'true' if draft_room.status == 'active' else 'false' }}) {
