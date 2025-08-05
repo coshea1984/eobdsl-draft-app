@@ -25,6 +25,14 @@ const TEAM_TROPHIES = {
         cups: [],
         cabinet_class: 'cabinet-squirrels'
     },
+    'Squirrels': {
+        leagues: [
+            { season: '2022/23', type: 'league' },
+            { season: '2023/24', type: 'league' }
+        ],
+        cups: [],
+        cabinet_class: 'cabinet-squirrels'
+    },
     'CTU': {
         leagues: [
             { season: '2024/25', type: 'league' }
@@ -59,6 +67,15 @@ const TEAM_TROPHIES = {
         cabinet_class: 'cabinet-torch'
     },
     'O Torch': {
+        leagues: [
+            { season: '2020/21', type: 'league', asterisk: true }
+        ],
+        cups: [
+            { season: '2022/23', type: 'cup' }
+        ],
+        cabinet_class: 'cabinet-torch'
+    },
+    'Olympique O Torch': {
         leagues: [
             { season: '2020/21', type: 'league', asterisk: true }
         ],
