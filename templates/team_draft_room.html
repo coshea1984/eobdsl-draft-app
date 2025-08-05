@@ -616,13 +616,31 @@ if (isMyTurn) {
 updateRoster();
 updateDraftAnalysis();
 
-// Initialize trophy cabinet for this team
-if (window.TrophySystem) {
-    TrophySystem.initializeTrophyCabinet(currentTeam);
-}
+// Initialize trophy cabinet for this team - wait for DOM to be fully ready
+setTimeout(() => {
+    console.log('Initializing trophy cabinet for:', currentTeam);
+    if (window.TrophySystem) {
+        TrophySystem.initializeTrophyCabinet(currentTeam);
+    } else {
+        console.log('TrophySystem not loaded yet');
+    }
+}, 500);
 </script>
 
 <script src="{{ url_for('static', filename='js/trophy_system.js') }}"></script>
+
+<!-- Ensure trophy system loads properly -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Additional initialization after trophy system loads
+    setTimeout(() => {
+        if (window.TrophySystem && typeof currentTeam !== 'undefined') {
+            console.log('Trophy system final init for:', currentTeam);
+            TrophySystem.initializeTrophyCabinet(currentTeam);
+        }
+    }, 1000);
+});
+</script>
 
 <!-- Draft Live Indicator -->
 {% if draft_room.status == 'active' %}

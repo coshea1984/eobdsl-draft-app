@@ -205,15 +205,21 @@ function playQueenChampions() {
 
 // Initialize trophy cabinet for current team
 function initializeTrophyCabinet(teamName) {
-    const mainContent = document.querySelector('.main-content') || document.body;
+    const teamDraftRoom = document.querySelector('.team-draft-room') || document.body;
     
     // Add trophy cabinet
     const cabinetHTML = createTrophyCabinet(teamName);
     if (cabinetHTML) {
         const cabinetDiv = document.createElement('div');
         cabinetDiv.innerHTML = cabinetHTML;
-        cabinetDiv.style.position = 'relative';
-        mainContent.appendChild(cabinetDiv);
+        cabinetDiv.style.position = 'absolute';
+        cabinetDiv.style.top = '0';
+        cabinetDiv.style.left = '0';
+        cabinetDiv.style.width = '100%';
+        cabinetDiv.style.height = '100%';
+        cabinetDiv.style.pointerEvents = 'none';
+        cabinetDiv.style.zIndex = '1';
+        teamDraftRoom.appendChild(cabinetDiv);
     }
     
     // Special handling for current champion (CTU)
@@ -222,15 +228,16 @@ function initializeTrophyCabinet(teamName) {
         // Add champion banner
         const banner = document.createElement('div');
         banner.innerHTML = createChampionBanner();
-        mainContent.appendChild(banner);
+        banner.style.position = 'fixed';
+        banner.style.zIndex = '1000';
+        teamDraftRoom.appendChild(banner);
         
         // Add James Bond theme styling
-        document.body.style.background = 'linear-gradient(135deg, #000000 0%, #1a1a1a 50%, #000000 100%)';
         document.body.classList.add('james-bond-theme');
         
         // Create fireworks
         const fireworks = createFireworks();
-        mainContent.appendChild(fireworks);
+        teamDraftRoom.appendChild(fireworks);
         
         // Play Queen's "We Are The Champions"
         setTimeout(() => {
@@ -239,8 +246,8 @@ function initializeTrophyCabinet(teamName) {
         
         // Remove fireworks after 10 seconds
         setTimeout(() => {
-            if (mainContent.contains(fireworks)) {
-                mainContent.removeChild(fireworks);
+            if (teamDraftRoom.contains(fireworks)) {
+                teamDraftRoom.removeChild(fireworks);
             }
         }, 10000);
     }
