@@ -1,5 +1,12 @@
 // Trophy System JavaScript
 
+// Last place shame markers (steak emoji)
+const LAST_PLACE_SHAME = {
+    'Hodspurs': ['21/22'],
+    'Spice Boys': ['22/23'],
+    'Venk': ['23/24', '24/25']
+};
+
 // Trophy data for each team
 const TEAM_TROPHIES = {
     'LA Squirrels': {
@@ -114,7 +121,7 @@ function createCupTrophy(season) {
                 <!-- Cup details -->
                 <text x="30" y="30" text-anchor="middle" fill="#8b4513" font-family="Arial" font-size="6">CUP</text>
                 <text x="30" y="40" text-anchor="middle" fill="#8b4513" font-family="Arial" font-size="8">🏆</text>
-                <text x="30" y="68" text-anchor="middle" fill="#8b4513" font-family="Arial" font-size="5">${season}</text>
+                <text x="30" y="70" text-anchor="middle" fill="#8b4513" font-family="Arial" font-size="6" font-weight="bold">${season}</text>
             </svg>
         </div>
     `;
@@ -136,6 +143,24 @@ function createTrophyCabinet(teamName) {
     trophies.cups.forEach(trophy => {
         trophyHTML += createCupTrophy(trophy.season);
     });
+    
+    // Add shame markers for last place finishers
+    const shameYears = LAST_PLACE_SHAME[teamName];
+    if (shameYears && shameYears.length > 0) {
+        trophyHTML += '<div class="shame-section">';
+        shameYears.forEach(year => {
+            trophyHTML += `
+                <div class="shame-marker">
+                    <img src="/static/images/steak_emoji.png" alt="Last Place" style="width: 40px; height: 40px; opacity: 0.8;">
+                    <div class="shame-year">${year}</div>
+                </div>
+            `;
+        });
+        if (shameYears.length > 1) {
+            trophyHTML += '<div class="shame-text">Back to back steaks!</div>';
+        }
+        trophyHTML += '</div>';
+    }
     
     // Handle empty cabinet (Hodspurs) - special case handled in CSS
     if (trophies.dusty && trophies.leagues.length === 0 && trophies.cups.length === 0) {
