@@ -855,6 +855,7 @@ document.addEventListener('DOMContentLoaded', function() {
     loadAvailablePlayers();
     
     if ({{ 'true' if draft_room.status == 'active' else 'false' }}) {
+        // Only enable these functions when draft is actually active
         loadMyRoster();
         updateDraftStatus();
         
@@ -863,6 +864,8 @@ document.addEventListener('DOMContentLoaded', function() {
             updateDraftStatus();
             loadMyRoster();
         }, 5000);
+    } else {
+        console.log('Draft is not active yet - waiting for commissioner to start');
     }
 });
 
@@ -926,41 +929,36 @@ function updateDraftAnalysis() {
         .catch(error => console.log('Analysis not available'));
 }
 
-// Enhanced auto-refresh with roster and analysis updates
-setInterval(() => {
-    fetch(`/api/team-draft/${currentDraftId}/status`)
-        .then(response => response.json())
-        .then(status => {
-            // Update turn indicator
-            const turnDisplay = document.getElementById('current-turn-display');
-            turnDisplay.textContent = status.current_turn + "'s Turn";
-            
-            // Highlight if it's my turn
-            if (status.current_turn === currentTeam) {
-                turnDisplay.classList.add('my-turn-highlight');
-                isMyTurn = true;
-            } else {
-                turnDisplay.classList.remove('my-turn-highlight');
-                isMyTurn = false;
-            }
-            
-            // Update last pick
-            if (status.last_pick) {
-                document.getElementById('last-pick-display').innerHTML = `
-                    <div style="color: #ffd700; font-weight: bold; margin-bottom: 5px;">Last Pick:</div>
-                    <div style="color: white;">${status.last_pick.player_name} (${status.last_pick.position}) - ${status.last_pick.team_name}</div>
-                `;
-            }
-        })
-        .catch(error => {
-            // Silently handle status update failures for inactive drafts
-            if (error.toString().includes('404') || error.toString().includes('500')) {
-                // Draft not active yet, normal behavior
-                return;
-            }
-            console.log('Status update failed:', error);
-        });
-}, 3000);
+// Enhanced auto-refresh with roster and analysis updates (only when draft is active)
+if ({{ 'true' if draft_room.status == 'active' else 'false' }}) {
+    setInterval(() => {
+        fetch(`/api/team-draft/${currentDraftId}/status`)
+            .then(response => response.json())
+            .then(status => {
+                // Update turn indicator
+                const turnDisplay = document.getElementById('current-turn-display');
+                turnDisplay.textContent = status.current_turn + "'s Turn";
+                
+                // Highlight if it's my turn
+                if (status.current_turn === currentTeam) {
+                    turnDisplay.classList.add('my-turn-highlight');
+                    isMyTurn = true;
+                } else {
+                    turnDisplay.classList.remove('my-turn-highlight');
+                    isMyTurn = false;
+                }
+                
+                // Update last pick
+                if (status.last_pick) {
+                    document.getElementById('last-pick-display').innerHTML = `
+                        <div style="color: #ffd700; font-weight: bold; margin-bottom: 5px;">Last Pick:</div>
+                        <div style="color: white;">${status.last_pick.player_name} (${status.last_pick.position}) - ${status.last_pick.team_name}</div>
+                    `;
+                }
+            })
+            .catch(error => console.log('Status update failed'));
+    }, 3000);
+}
 
 </script>
 
