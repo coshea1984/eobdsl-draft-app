@@ -1787,11 +1787,8 @@ def api_make_team_draft_pick(draft_id):
             room_id=draft_id,
             participant_id=current_participant.id,
             player_id=player_id,
-            player_name=player.name,
-            position=player.position,
-            team=player.team.name if player.team else 'Unknown',
-            round_picked=draft_room.current_round,
-            pick_number=draft_room.current_pick
+            pick_number=draft_room.current_pick,
+            round_number=draft_room.current_round
         )
         db.session.add(new_pick)
         
