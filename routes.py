@@ -1902,7 +1902,7 @@ def api_team_draft_status(draft_id):
         'last_pick': None
     }
     
-    if last_pick:
+    if last_pick and last_pick.player:
         status['last_pick'] = {
             'player_name': last_pick.player.name,
             'position': last_pick.player.position,
@@ -2471,7 +2471,7 @@ def get_draft_status(room_id):
         # Get last pick
         last_pick_data = None
         last_pick = DraftPick.query.filter_by(room_id=room_id).order_by(DraftPick.pick_number.desc()).first()
-        if last_pick:
+        if last_pick and last_pick.player:
             last_pick_data = {
                 "player_name": last_pick.player.name,
                 "position": last_pick.player.position,
