@@ -905,26 +905,23 @@ function updateDraftStatus() {
     fetch(`/api/team-draft/${currentDraftId}/status`)
         .then(response => response.json())
         .then(data => {
+            // Check if it's my turn
+            const myTurn = (data.current_turn === currentTeam);
+            
             // Update turn indicator in center of table
             const currentTurnDiv = document.querySelector('.current-turn .turn-indicator');
             if (currentTurnDiv) {
-                if (data.is_my_turn) {
+                if (myTurn) {
                     currentTurnDiv.innerHTML = '🎯 YOUR TURN - Pick a player!';
                     currentTurnDiv.className = 'turn-indicator my-turn-highlight';
                 } else {
-                    currentTurnDiv.innerHTML = `⏳ ${data.current_turn_team}'s Turn`;
+                    currentTurnDiv.innerHTML = `⏳ ${data.current_turn}'s Turn`;
                     currentTurnDiv.className = 'turn-indicator';
                 }
             }
             
-            // Update round/pick display
-            const roundDisplay = document.querySelector('.current-turn div[style*="color: #ffd700"]');
-            if (roundDisplay) {
-                roundDisplay.textContent = `Round ${data.current_round} - Pick ${data.current_pick}`;
-            }
-            
             // Update global state
-            isMyTurn = data.is_my_turn;
+            isMyTurn = myTurn;
             
             // Update last pick display
             const lastPickDisplay = document.getElementById('last-pick-display');
@@ -937,6 +934,7 @@ function updateDraftStatus() {
         })
         .catch(error => {
             console.error('Error updating draft status:', error);
+            console.log('Status update failed');
         });
 }
 
