@@ -668,7 +668,7 @@ function selectPlayer(player) {
     if (confirm(`Draft ${player.name} (${player.position}) from ${player.team_name}?`)) {
         console.log(`Attempting to draft player:`, player);
         
-        fetch(`/api/team-draft/${currentDraftId}/pick`, {
+        fetch(`/api/team-draft/pick/${currentDraftId}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -902,7 +902,7 @@ function loadMyRoster() {
 
 // Update draft status
 function updateDraftStatus() {
-    fetch(`/api/team-draft/status/${currentDraftId}`)
+    fetch(`/api/team-draft/${currentDraftId}/status`)
         .then(response => response.json())
         .then(data => {
             // Update turn indicator in center of table
