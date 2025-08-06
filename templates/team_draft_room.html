@@ -909,13 +909,13 @@ function loadMyRoster() {
 
 // Update draft status
 function updateDraftStatus() {
-    fetch(`/api/team-draft/${currentDraftId}/status`)
+    fetch(`/api/room_status/${currentDraftId}`)
         .then(response => response.json())
         .then(data => {
             console.log('Status update received:', data);
             
             // Check if it's my turn - handle name variations
-            const normalizedCurrentTurn = data.current_turn;
+            const normalizedCurrentTurn = data.current_participant;
             const normalizedTeamName = currentTeam;
             const myTurn = (normalizedCurrentTurn === normalizedTeamName) || 
                           (normalizedCurrentTurn === 'O Torch' && normalizedTeamName === 'Olympic Torch') ||
