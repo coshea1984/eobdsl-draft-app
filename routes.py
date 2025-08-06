@@ -2317,6 +2317,35 @@ def get_player_count(room_id):
         logging.error(f"Error getting player count: {e}")
         return jsonify({"error": str(e)}), 500
 
+@app.route("/api/team-draft/<int:room_id>/start", methods=["POST"])
+def start_team_draft_api(room_id):
+    """Start the EOBDSL draft automatically when all players joined"""
+    try:
+        draft_room = DraftRoom.query.get_or_404(room_id)
+        
+        if draft_room.status != "waiting":
+            return jsonify({"success": False, "error": "Draft has already started"}), 400
+        
+        # Start the draft
+        draft_room.status = "active"
+        draft_room.current_pick = 1
+        draft_room.current_round = 1
+        
+        db.session.commit()
+        
+        logging.info(f"EOBDSL Draft started automatically")
+        
+        return jsonify({
+            "success": True,
+            "message": "Draft started successfully",
+            "current_turn": "Squirrels"
+        })
+        
+    except Exception as e:
+        logging.error(f"Error starting draft: {e}")
+        db.session.rollback()
+        return jsonify({"success": False, "error": str(e)}), 500
+
 @app.route("/api/team-draft/<int:room_id>/force-start", methods=["POST"])
 def force_start_with_bots(room_id):
     """Force start draft with AI bots replacing missing players"""
