@@ -481,6 +481,13 @@ let currentDraftId = {{ current_draft_id }};
 let currentTeam = '{{ team_name }}';
 let isMyTurn = {{ 'true' if is_my_turn else 'false' }};
 
+// Debug logging
+console.log('Draft variables initialized:', {
+    currentDraftId: currentDraftId,
+    currentTeam: currentTeam,
+    isMyTurn: isMyTurn
+});
+
 // Start the draft
 function startDraft() {
     fetch(`/api/team-draft/start/${currentDraftId}`, {
@@ -560,7 +567,7 @@ function loadAvailablePlayers(position = 'ALL') {
     
     currentPositionFilter = position;
     
-    fetch(`/api/players_by_position/${position}`)
+    fetch(`/api/players_by_position/${position}?room_id=${currentDraftId}`)
         .then(response => response.json())
         .then(data => {
             if (data.success === false) {
@@ -935,6 +942,11 @@ function updateDraftStatus() {
         .catch(error => {
             console.error('Error updating draft status:', error);
             console.log('Status update failed');
+            // Set a default value so interface doesn't break
+            const currentTurnDiv = document.querySelector('.current-turn .turn-indicator');
+            if (currentTurnDiv && !currentTurnDiv.innerHTML.includes('Turn')) {
+                currentTurnDiv.innerHTML = `⏳ Loading turn info...`;
+            }
         });
 }
 

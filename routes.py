@@ -1119,6 +1119,7 @@ def api_players_by_position(position):
     """API endpoint for Fantasy Premier League players filtered by position"""
     try:
         limit = request.args.get('limit', 100, type=int)
+        room_id = request.args.get('room_id', 48, type=int)  # Default to EOBDSL room
         
         query = Player.query
         
@@ -1128,6 +1129,12 @@ def api_players_by_position(position):
         
         # Only include players with valid FPL data 
         query = query.filter(Player.fpl_price.isnot(None))
+        
+        # Exclude already drafted players from the room
+        drafted_player_ids = db.session.query(DraftPick.player_id).filter_by(room_id=room_id).all()
+        drafted_ids = [pick[0] for pick in drafted_player_ids]
+        if drafted_ids:
+            query = query.filter(~Player.id.in_(drafted_ids))
         
         # Order by total points descending to show best players first
         players = query.order_by(Player.total_points.desc()).limit(limit).all()
