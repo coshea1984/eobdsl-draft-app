@@ -354,7 +354,7 @@
         
         <!-- Players Grid -->
         <div id="players-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; max-height: 400px; overflow-y: auto;">
-            <div style="color: #888; text-align: center; grid-column: 1 / -1;">Loading FPL players...</div>
+            <div style="color: #888; text-align: center; grid-column: 1 / -1;">Loading Fantasy Premier League players...</div>
         </div>
     </div>
 
@@ -576,6 +576,42 @@ function loadAvailablePlayers(position = 'ALL') {
         });
 }
 
+// Simple player display function for debugging
+function displayPlayersSimple(players) {
+    const grid = document.getElementById('players-grid');
+    
+    if (!players || players.length === 0) {
+        grid.innerHTML = '<div style="color: #888; text-align: center; grid-column: 1 / -1;">No Fantasy Premier League players found</div>';
+        return;
+    }
+    
+    grid.innerHTML = '';
+    
+    // Show first 20 players for testing
+    players.slice(0, 20).forEach(player => {
+        const card = document.createElement('div');
+        card.style.cssText = `
+            background: rgba(0,0,0,0.8);
+            border: 1px solid #666;
+            border-radius: 6px;
+            padding: 12px;
+            color: white;
+            text-align: center;
+            cursor: pointer;
+        `;
+        
+        card.innerHTML = `
+            <div style="font-weight: bold; color: #ffd700; margin-bottom: 5px;">${player.name || 'Unknown'}</div>
+            <div style="font-size: 12px; color: #ccc;">${player.position || 'N/A'} - ${player.team_name || 'Unknown Team'}</div>
+            <div style="font-size: 11px; color: #999;">£${player.fpl_price || '0'}m</div>
+        `;
+        
+        grid.appendChild(card);
+    });
+    
+    console.log(`Displayed ${Math.min(20, players.length)} players out of ${players.length} total`);
+}
+
 // Display players in the grid
 function displayPlayers(players) {
     const grid = document.getElementById('players-grid');
@@ -793,7 +829,29 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Load initial players data
-    console.log('Loading initial players...');
+    console.log('Loading initial FPL players...');
+    
+    // Simple direct load without complex functions first
+    fetch('/api/players_by_position/ALL')
+        .then(response => {
+            console.log('API Response status:', response.status);
+            return response.json();
+        })
+        .then(data => {
+            console.log('Player data received:', data);
+            if (data.success && data.players) {
+                console.log(`Found ${data.players.length} players`);
+                displayPlayersSimple(data.players);
+            } else {
+                console.error('No players found in response');
+            }
+        })
+        .catch(error => {
+            console.error('Failed to load players:', error);
+            document.getElementById('players-grid').innerHTML = 
+                '<div style="color: #ff6b6b; text-align: center; grid-column: 1 / -1;">Failed to load players: ' + error + '</div>';
+        });
+    
     loadAvailablePlayers();
     
     if ({{ 'true' if draft_room.status == 'active' else 'false' }}) {
@@ -807,27 +865,17 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 5000);
     }
 });
-    fetch(`/api/team-draft/${currentDraftId}/status`)
-        .then(response => response.json())
-        .then(status => {
-            // Update turn indicator
-            document.getElementById('current-turn-display').textContent = status.current_turn + "'s Turn";
-            
-            // Update last pick
-            if (status.last_pick) {
-                document.getElementById('last-pick-display').innerHTML = `
-                    <div style="color: #ffd700; font-weight: bold; margin-bottom: 5px;">Last Pick:</div>
-                    <div style="color: white;">${status.last_pick.player_name} (${status.last_pick.position}) - ${status.last_pick.team_name}</div>
-                `;
-            }
-            
-            // Update if it's my turn
-            isMyTurn = (status.current_turn === currentTeam);
-        });
-}, 5000);
 
-// Load initial players
-loadAvailablePlayers();
+// Test the API endpoint
+console.log('Testing API endpoint...');
+fetch('/api/players_by_position/ALL')
+    .then(response => response.json())
+    .then(data => {
+        console.log('API test successful:', data);
+    })
+    .catch(error => {
+        console.error('API test failed:', error);
+    });
 
 // Start draft function
 function startDraft() {

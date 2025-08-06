@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Player Loading</title>
+</head>
+<body>
+    <h1>Testing FPL Player API</h1>
+    <button onclick="testAPI()">Test API</button>
+    <div id="results"></div>
+
+    <script>
+    function testAPI() {
+        console.log('Testing /api/players_by_position/ALL');
+        
+        fetch('/api/players_by_position/ALL')
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('API Response:', data);
+                document.getElementById('results').innerHTML = 
+                    '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            })
+            .catch(error => {
+                console.error('API Error:', error);
+                document.getElementById('results').innerHTML = 'Error: ' + error;
+            });
+    }
+    
+    // Auto-test on load
+    testAPI();
+    </script>
+</body>
+</html>

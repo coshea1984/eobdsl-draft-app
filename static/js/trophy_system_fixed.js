@@ -1,11 +1,13 @@
 // Trophy System JavaScript - Fixed Version
 
-// Last place shame markers (steak emoji)
-const LAST_PLACE_SHAME = {
-    'Hodspurs': ['21/22'],
-    'Spice Boys': ['22/23'],
-    'Venk': ['23/24', '24/25']
-};
+// Last place shame markers (steak emoji) - check if already defined
+if (typeof LAST_PLACE_SHAME === 'undefined') {
+    var LAST_PLACE_SHAME = {
+        'Hodspurs': ['21/22'],
+        'Spice Boys': ['22/23'],
+        'Venk': ['23/24', '24/25']
+    };
+}
 
 // Trophy data for each team
 const TEAM_TROPHIES = {
