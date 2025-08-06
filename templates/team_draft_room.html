@@ -952,7 +952,14 @@ setInterval(() => {
                 `;
             }
         })
-        .catch(error => console.log('Status update failed'));
+        .catch(error => {
+            // Silently handle status update failures for inactive drafts
+            if (error.toString().includes('404') || error.toString().includes('500')) {
+                // Draft not active yet, normal behavior
+                return;
+            }
+            console.log('Status update failed:', error);
+        });
 }, 3000);
 
 </script>

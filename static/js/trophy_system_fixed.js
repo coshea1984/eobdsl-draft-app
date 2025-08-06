@@ -9,8 +9,9 @@ if (typeof LAST_PLACE_SHAME === 'undefined') {
     };
 }
 
-// Trophy data for each team
-const TEAM_TROPHIES = {
+// Trophy data for each team - check if already defined
+if (typeof TEAM_TROPHIES === 'undefined') {
+    var TEAM_TROPHIES = {
     'LA Squirrels': {
         leagues: [
             { season: '2022/23', type: 'league' },
@@ -105,7 +106,8 @@ const TEAM_TROPHIES = {
         ],
         cabinet_class: 'cabinet-right-touch'
     }
-};
+    };
+}
 
 // League Shield (Silver/Shiny)
 function createLeagueShield(season, hasAsterisk = false) {
@@ -284,7 +286,9 @@ function initializeTrophyCabinet(teamName) {
 }
 
 // Export for use in templates
-window.TrophySystem = {
-    initializeTrophyCabinet,
-    TEAM_TROPHIES
-};
+if (typeof window !== 'undefined') {
+    window.TrophySystem = {
+        initializeTrophyCabinet: initializeTrophyCabinet,
+        TEAM_TROPHIES: TEAM_TROPHIES
+    };
+}
