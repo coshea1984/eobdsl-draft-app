@@ -2290,3 +2290,92 @@ def get_draft_status_api(room_id):
         logging.error(f"Error getting room status: {e}")
         return jsonify({"error": str(e)}), 500
 
+
+# Player count and auto-start API routes
+@app.route("/api/team-draft/<int:room_id>/player-count")
+def get_player_count(room_id):
+    """Get current player count and check if draft can start"""
+    try:
+        draft_room = DraftRoom.query.get_or_404(room_id)
+        
+        # Count human participants who have accessed the room recently
+        participants = DraftParticipant.query.filter_by(room_id=room_id).all()
+        human_participants = [p for p in participants if not p.is_bot]
+        
+        # In a real system, youd track login sessions. For now, assume all participants are joined
+        joined_count = len(human_participants)
+        can_start = joined_count >= 8 and draft_room.status == "waiting"
+        
+        return jsonify({
+            "joined_count": joined_count,
+            "total_needed": 8,
+            "can_start": can_start,
+            "human_players": [p.name for p in human_participants],
+            "draft_status": draft_room.status
+        })
+    except Exception as e:
+        logging.error(f"Error getting player count: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/team-draft/<int:room_id>/force-start", methods=["POST"])
+def force_start_with_bots(room_id):
+    """Force start draft with AI bots replacing missing players"""
+    try:
+        data = request.get_json()
+        with_bots = data.get("with_bots", False)
+        
+        draft_room = DraftRoom.query.get_or_404(room_id)
+        
+        if draft_room.status != "waiting":
+            return jsonify({"success": False, "error": "Draft has already started"}), 400
+        
+        # Get current participants
+        existing_participants = DraftParticipant.query.filter_by(room_id=room_id).all()
+        existing_names = {p.name for p in existing_participants}
+        
+        # Define all 8 EOBDSL teams
+        all_teams = ["Squirrels", "Venk", "Olympique O Torch", "Spice Boys", 
+                    "Hodspurs", "Wizards", "CTU", "Right Touch"]
+        
+        # Create AI bots for missing teams
+        snake_positions = {
+            "Squirrels": 1, "Venk": 2, "Olympique O Torch": 3, "Spice Boys": 4,
+            "Hodspurs": 5, "Wizards": 6, "CTU": 7, "Right Touch": 8
+        }
+        
+        bots_created = 0
+        for team_name in all_teams:
+            if team_name not in existing_names:
+                # Create AI bot for missing team
+                bot_participant = DraftParticipant(
+                    room_id=room_id,
+                    name=team_name,
+                    team_name=team_name,
+                    draft_position=snake_positions[team_name],
+                    is_bot=True,
+                    is_current_turn=False
+                )
+                db.session.add(bot_participant)
+                bots_created += 1
+        
+        # Start the draft
+        draft_room.status = "active"
+        draft_room.current_pick = 1
+        draft_room.current_round = 1
+        
+        db.session.commit()
+        
+        logging.info(f"Draft force-started with {bots_created} AI bots")
+        
+        return jsonify({
+            "success": True,
+            "message": f"Draft started with {bots_created} AI bots",
+            "bots_created": bots_created,
+            "current_turn": "Squirrels"
+        })
+        
+    except Exception as e:
+        logging.error(f"Error force starting draft: {e}")
+        db.session.rollback()
+        return jsonify({"success": False, "error": str(e)}), 500
+

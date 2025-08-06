@@ -270,16 +270,19 @@
     <!-- Draft Status -->
     {% if draft_room.status == 'waiting' %}
     <div class="draft-controls" style="text-align: center; margin: 20px 0;">
-        <div style="background: rgba(0,100,255,0.1); border: 2px solid #3b82f6; border-radius: 8px; padding: 20px;">
-            <h3 style="color: #60a5fa; margin-bottom: 10px;">📢 Ready to Draft</h3>
+        <div id="draft-waiting-status" style="background: rgba(0,100,255,0.1); border: 2px solid #3b82f6; border-radius: 8px; padding: 20px;">
+            <h3 style="color: #60a5fa; margin-bottom: 15px;">⏳ Waiting for Players</h3>
+            <div id="player-count-display" style="color: white; font-size: 18px; margin-bottom: 15px;">
+                <span id="joined-count">{{ joined_players }}</span> / 8 players joined
+            </div>
+            <div style="color: #ccc; font-size: 14px; margin-bottom: 15px;">
+                Draft will start automatically when all 8 players join
+            </div>
             {% if team_name == 'Wizards' %}
-            <p style="color: white; margin-bottom: 15px;">As commissioner, you can start the draft for all teams!</p>
-            <button onclick="startDraft()" id="start-draft-btn" class="cm-button primary" style="font-size: 18px; padding: 12px 24px;">
-                🚀 START DRAFT
+            <button onclick="forceStartWithBots()" id="force-start-btn" class="cm-button secondary" style="font-size: 14px; padding: 8px 16px; background: #666;">
+                🤖 START WITH AI BOTS
             </button>
-            {% else %}
-            <p style="color: white; margin-bottom: 15px;">Waiting for commissioner (Wizards) to start the draft...</p>
-            <div style="color: #cccccc; font-style: italic;">All teams have joined. Ready to begin!</div>
+            <div style="color: #888; font-size: 12px; margin-top: 8px;">Missing players will be replaced by AI</div>
             {% endif %}
         </div>
     </div>
@@ -1030,51 +1033,102 @@ fetch('/api/players_by_position/ALL')
         console.error('API test failed:', error);
     });
 
-// Start draft function
-function startDraft() {
-    if (confirm('Start the EOBDSL draft? This cannot be undone!')) {
-        const startBtn = document.getElementById('start-draft-btn');
-        startBtn.textContent = 'Starting draft...';
-        startBtn.disabled = true;
+// Auto-check for draft start conditions
+function checkDraftStart() {
+    fetch(`/api/team-draft/${currentDraftId}/player-count`)
+        .then(response => response.json())
+        .then(data => {
+            const joinedCount = data.joined_count;
+            const totalNeeded = 8;
+            
+            // Update display
+            const countDisplay = document.getElementById('joined-count');
+            if (countDisplay) {
+                countDisplay.textContent = joinedCount;
+            }
+            
+            // Auto-start if all 8 players joined
+            if (joinedCount >= totalNeeded && data.can_start) {
+                console.log('All players joined - starting draft automatically!');
+                startDraftAutomatically();
+            }
+        })
+        .catch(error => console.log('Player count check failed:', error));
+}
+
+// Force start with AI bots (commissioner only)
+function forceStartWithBots() {
+    if (confirm('Start the draft now? Missing players will be replaced by AI bots. This cannot be undone!')) {
+        const forceBtn = document.getElementById('force-start-btn');
+        if (forceBtn) {
+            forceBtn.textContent = 'Creating AI bots...';
+            forceBtn.disabled = true;
+        }
         
-        fetch(`/api/team-draft/${currentDraftId}/start`, {
-            method: 'POST'
+        fetch(`/api/team-draft/${currentDraftId}/force-start`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ with_bots: true })
         })
         .then(response => response.json())
         .then(result => {
             if (result.success) {
-                // Replace start button with draft active notice
-                const statusContainer = startBtn.parentElement;
-                statusContainer.innerHTML = `
-                    <div id="draft-active-notice" style="background: rgba(0,255,136,0.2); padding: 15px; border-radius: 8px; border: 1px solid #00ff88;">
-                        <div style="color: #00ff88; font-size: 18px;">🔴 DRAFT ACTIVE</div>
-                        <div id="current-turn-display" style="color: white; margin-top: 5px;">Squirrels' Turn (Pick 1)</div>
-                        <div id="draft-progress" style="color: #ccc; font-size: 14px; margin-top: 5px;">Pick 1 of 120</div>
-                        <div id="last-pick-display" style="color: #ccc; font-size: 12px; margin-top: 10px; border-top: 1px solid #666; padding-top: 10px;">
-                            Draft just started - no picks yet
-                        </div>
-                    </div>
-                `;
-                
-                // Enable draft functionality
+                console.log('Draft started with AI bots!');
+                showDraftActiveState();
                 enableDraftMode();
-                
-                // Highlight current player if it's their turn
-                highlightCurrentPlayer();
-                
-                console.log('Draft started successfully!');
             } else {
                 alert('Failed to start draft: ' + result.error);
-                startBtn.textContent = '🚀 START EOBDSL DRAFT';
-                startBtn.disabled = false;
+                if (forceBtn) {
+                    forceBtn.textContent = '🤖 START WITH AI BOTS';
+                    forceBtn.disabled = false;
+                }
             }
         })
         .catch(error => {
-            console.error('Error starting draft:', error);
+            console.error('Error starting draft with bots:', error);
             alert('Error starting draft. Please try again.');
-            startBtn.textContent = '🚀 START EOBDSL DRAFT';
-            startBtn.disabled = false;
+            if (forceBtn) {
+                forceBtn.textContent = '🤖 START WITH AI BOTS';
+                forceBtn.disabled = false;
+            }
         });
+    }
+}
+
+// Start draft automatically when conditions are met
+function startDraftAutomatically() {
+    fetch(`/api/team-draft/${currentDraftId}/start`, {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            console.log('Draft started automatically!');
+            showDraftActiveState();
+            enableDraftMode();
+        } else {
+            console.error('Auto-start failed:', result.error);
+        }
+    })
+    .catch(error => {
+        console.error('Auto-start error:', error);
+    });
+}
+
+// Show draft active state
+function showDraftActiveState() {
+    const statusContainer = document.getElementById('draft-waiting-status');
+    if (statusContainer) {
+        statusContainer.innerHTML = `
+            <div id="draft-active-notice" style="background: rgba(0,255,136,0.2); padding: 15px; border-radius: 8px; border: 1px solid #00ff88;">
+                <div style="color: #00ff88; font-size: 18px;">🔴 DRAFT ACTIVE</div>
+                <div id="current-turn-display" style="color: white; margin-top: 5px;">Squirrels' Turn (Pick 1)</div>
+                <div id="draft-progress" style="color: #ccc; font-size: 14px; margin-top: 5px;">Pick 1 of 120</div>
+                <div id="last-pick-display" style="color: #ccc; font-size: 12px; margin-top: 10px; border-top: 1px solid #666; padding-top: 10px;">
+                    Draft just started - no picks yet
+                </div>
+            </div>
+        `;
     }
 }
 
