@@ -2160,3 +2160,133 @@ def api_ai_recommendation(team_name):
     
     return jsonify({'message': recommendation})
 
+
+
+# Additional API routes for draft functionality
+@app.route("/api/team-draft/<int:room_id>/pick", methods=["POST"])
+def make_draft_pick_api(room_id):
+    """Make a draft pick in the centralized EOBDSL draft"""
+    try:
+        data = request.get_json()
+        player_id = data.get("player_id")
+        team_name = data.get("team_name")
+        
+        if not player_id or not team_name:
+            return jsonify({"success": False, "error": "Missing player_id or team_name"}), 400
+        
+        # Get draft room and verify its active
+        draft_room = DraftRoom.query.get_or_404(room_id)
+        if draft_room.status != "active":
+            return jsonify({"success": False, "error": "Draft is not active"}), 400
+        
+        # Get team participant
+        participant = DraftParticipant.query.filter_by(
+            room_id=room_id,
+            name=team_name
+        ).first()
+        
+        if not participant:
+            return jsonify({"success": False, "error": "Team not found in draft"}), 404
+        
+        # Verify its this teams turn using snake draft order
+        snake_order = ["Squirrels", "Venk", "Olympique O Torch", "Spice Boys", "Hodspurs", "Wizards", "CTU", "Right Touch"]
+        current_turn_index = (draft_room.current_pick - 1) % len(snake_order)
+        current_turn_team = snake_order[current_turn_index]
+        
+        if current_turn_team != team_name:
+            return jsonify({"success": False, "error": f"It is not {team_name}s turn. Current turn: {current_turn_team}"}), 400
+        
+        # Check if player is already drafted
+        existing_pick = DraftPick.query.filter_by(
+            room_id=room_id,
+            player_id=player_id
+        ).first()
+        
+        if existing_pick:
+            return jsonify({"success": False, "error": "Player has already been drafted"}), 400
+        
+        # Verify player exists
+        player = Player.query.get(player_id)
+        if not player:
+            return jsonify({"success": False, "error": "Player not found"}), 404
+        
+        # Create the pick
+        new_pick = DraftPick(
+            room_id=room_id,
+            participant_id=participant.id,
+            player_id=player_id,
+            pick_number=draft_room.current_pick,
+            round_number=draft_room.current_round
+        )
+        
+        db.session.add(new_pick)
+        
+        # Advance draft
+        draft_room.current_pick += 1
+        if (draft_room.current_pick - 1) % len(snake_order) == 0 and draft_room.current_pick > 1:
+            draft_room.current_round += 1
+        
+        db.session.commit()
+        
+        # Get next turn
+        next_turn_index = (draft_room.current_pick - 1) % len(snake_order)
+        next_turn_team = snake_order[next_turn_index] if draft_room.current_pick <= len(snake_order) * 15 else None
+        
+        logging.info(f"Player {player.name} drafted by {team_name} (Pick #{new_pick.pick_number})")
+        
+        return jsonify({
+            "success": True,
+            "message": f"{player.name} drafted successfully",
+            "pick": {
+                "player_name": player.name,
+                "player_position": player.position,
+                "team_name": team_name,
+                "pick_number": new_pick.pick_number
+            },
+            "next_turn": next_turn_team,
+            "draft_status": {
+                "current_pick": draft_room.current_pick,
+                "current_round": draft_room.current_round
+            }
+        })
+    
+    except Exception as e:
+        logging.error(f"Error making draft pick: {e}")
+        db.session.rollback()
+        return jsonify({"success": False, "error": str(e)}), 500
+
+@app.route("/api/team-draft/<int:room_id>/status")
+def get_draft_status_api(room_id):
+    """Get current draft status for real-time updates"""
+    try:
+        room = DraftRoom.query.get_or_404(room_id)
+        
+        if room.status != "active":
+            return jsonify({"error": "Draft not active"}), 404
+        
+        # Get current turn using snake order
+        snake_order = ["Squirrels", "Venk", "Olympique O Torch", "Spice Boys", "Hodspurs", "Wizards", "CTU", "Right Touch"]
+        current_turn_index = (room.current_pick - 1) % len(snake_order)
+        current_turn_team = snake_order[current_turn_index]
+        
+        # Get last pick
+        last_pick = DraftPick.query.filter_by(room_id=room_id).order_by(DraftPick.pick_number.desc()).first()
+        last_pick_info = None
+        if last_pick:
+            last_pick_info = {
+                "player_name": last_pick.player.name,
+                "position": last_pick.player.position,
+                "team_name": last_pick.participant.name
+            }
+        
+        return jsonify({
+            "status": room.status,
+            "current_pick": room.current_pick,
+            "current_round": room.current_round,
+            "current_turn": current_turn_team,
+            "last_pick": last_pick_info
+        })
+    except Exception as e:
+        logging.error(f"Error getting room status: {e}")
+        return jsonify({"error": str(e)}), 500
+
