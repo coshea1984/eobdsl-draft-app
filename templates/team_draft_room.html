@@ -912,8 +912,20 @@ function updateDraftStatus() {
     fetch(`/api/team-draft/${currentDraftId}/status`)
         .then(response => response.json())
         .then(data => {
-            // Check if it's my turn
-            const myTurn = (data.current_turn === currentTeam);
+            console.log('Status update received:', data);
+            
+            // Check if it's my turn - handle name variations
+            const normalizedCurrentTurn = data.current_turn;
+            const normalizedTeamName = currentTeam;
+            const myTurn = (normalizedCurrentTurn === normalizedTeamName) || 
+                          (normalizedCurrentTurn === 'O Torch' && normalizedTeamName === 'Olympic Torch') ||
+                          (normalizedCurrentTurn === 'Olympic Torch' && normalizedTeamName === 'O Torch');
+            
+            console.log('Turn check:', {
+                apiTurn: normalizedCurrentTurn,
+                myTeam: normalizedTeamName,
+                isMyTurn: myTurn
+            });
             
             // Update turn indicator in center of table
             const currentTurnDiv = document.querySelector('.current-turn .turn-indicator');
@@ -922,7 +934,7 @@ function updateDraftStatus() {
                     currentTurnDiv.innerHTML = '🎯 YOUR TURN - Pick a player!';
                     currentTurnDiv.className = 'turn-indicator my-turn-highlight';
                 } else {
-                    currentTurnDiv.innerHTML = `⏳ ${data.current_turn}'s Turn`;
+                    currentTurnDiv.innerHTML = `⏳ ${normalizedCurrentTurn}'s Turn`;
                     currentTurnDiv.className = 'turn-indicator';
                 }
             }
