@@ -1797,7 +1797,15 @@ def api_make_team_draft_pick(draft_id):
         
         db.session.commit()
         
-        return jsonify({'success': True})
+        return jsonify({
+            'success': True,
+            'pick': {
+                'player_name': player.name,
+                'position': player.position,
+                'team_name': team_name,
+                'pick_number': new_pick.pick_number
+            }
+        })
         
     except Exception as e:
         logging.error(f"Error making draft pick: {e}")
@@ -2404,4 +2412,83 @@ def force_start_with_bots(room_id):
         logging.error(f"Error force starting draft: {e}")
         db.session.rollback()
         return jsonify({"success": False, "error": str(e)}), 500
+
+@app.route("/api/team-draft/roster/<int:room_id>")
+def get_team_roster(room_id):
+    """Get roster (picks) for a specific team in the draft"""
+    try:
+        team_name = request.args.get('team')
+        if not team_name:
+            return jsonify({"error": "Team name required"}), 400
+        
+        # Get team participant
+        participant = DraftParticipant.query.filter_by(
+            room_id=room_id,
+            name=team_name
+        ).first()
+        
+        if not participant:
+            return jsonify([])  # Empty roster if team not found
+        
+        # Get all picks for this team
+        picks = DraftPick.query.filter_by(
+            room_id=room_id,
+            participant_id=participant.id
+        ).order_by(DraftPick.pick_number).all()
+        
+        roster = []
+        for pick in picks:
+            roster.append({
+                "player_name": pick.player.name,
+                "position": pick.player.position,
+                "team": pick.player.team_name or "Unknown",
+                "round_picked": pick.round_number,
+                "pick_number": pick.pick_number,
+                "fpl_price": pick.player.fpl_price
+            })
+        
+        return jsonify(roster)
+        
+    except Exception as e:
+        logging.error(f"Error getting team roster: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/team-draft/<int:room_id>/status")
+def get_draft_status(room_id):
+    """Get current draft status"""
+    try:
+        room = DraftRoom.query.get_or_404(room_id)
+        
+        # Get current participant
+        current_participant = None
+        if room.current_pick > 0:
+            # Find participant by draft position
+            current_participant = DraftParticipant.query.filter_by(
+                room_id=room_id,
+                draft_position=room.current_pick
+            ).first()
+        
+        # Get last pick
+        last_pick_data = None
+        last_pick = DraftPick.query.filter_by(room_id=room_id).order_by(DraftPick.pick_number.desc()).first()
+        if last_pick:
+            last_pick_data = {
+                "player_name": last_pick.player.name,
+                "position": last_pick.player.position,
+                "team_name": last_pick.player.team_name,
+                "participant_name": last_pick.participant.name
+            }
+        
+        return jsonify({
+            "status": room.status,
+            "current_round": room.current_round,
+            "current_pick": room.current_pick,
+            "current_turn": current_participant.name if current_participant else "Unknown",
+            "total_picks": DraftPick.query.filter_by(room_id=room_id).count(),
+            "last_pick": last_pick_data
+        })
+        
+    except Exception as e:
+        logging.error(f"Error getting draft status: {e}")
+        return jsonify({"error": str(e)}), 500
 
