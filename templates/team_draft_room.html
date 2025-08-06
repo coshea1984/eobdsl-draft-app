@@ -606,10 +606,160 @@ function displayPlayersSimple(players) {
             <div style="font-size: 11px; color: #999;">£${player.fpl_price || '0'}m</div>
         `;
         
+        // Add click handler for player selection
+        card.onclick = () => selectPlayer(player);
+        card.setAttribute('data-player-id', player.id);
+        
         grid.appendChild(card);
     });
     
     console.log(`Displayed ${Math.min(20, players.length)} players out of ${players.length} total`);
+}
+
+// Enable draft mode functionality
+function enableDraftMode() {
+    console.log('Enabling draft mode functionality...');
+    isDraftActive = true;
+    
+    // Start auto-refresh for draft status
+    if (draftStatusInterval) clearInterval(draftStatusInterval);
+    draftStatusInterval = setInterval(() => {
+        updateDraftStatus();
+    }, 3000);
+    
+    // Reload players with draft-enabled cards
+    loadAvailablePlayers();
+}
+
+// Highlight current player's turn
+function highlightCurrentPlayer() {
+    const snake_order = ['Squirrels', 'Venk', 'Olympique O Torch', 'Spice Boys', 'Hodspurs', 'Wizards', 'CTU', 'Right Touch'];
+    
+    // Remove previous highlights
+    document.querySelectorAll('.participant-card').forEach(card => {
+        card.classList.remove('current-turn');
+    });
+    
+    // Highlight current turn (Squirrels goes first)
+    if (currentTeam === 'Squirrels') {
+        document.querySelectorAll('.participant-card').forEach(card => {
+            if (card.textContent.includes('Squirrels')) {
+                card.classList.add('current-turn');
+            }
+        });
+    }
+}
+
+// Select a player during draft
+function selectPlayer(player) {
+    if (!isDraftActive) {
+        alert('Draft is not active yet. Wait for the commissioner to start the draft.');
+        return;
+    }
+    
+    if (!isMyTurn) {
+        alert('It\'s not your turn! Wait for your turn to pick.');
+        return;
+    }
+    
+    if (confirm(`Draft ${player.name} (${player.position}) from ${player.team_name}?`)) {
+        console.log(`Attempting to draft player:`, player);
+        
+        fetch(`/api/team-draft/${currentDraftId}/pick`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                player_id: player.id,
+                team_name: currentTeam
+            })
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                console.log('Player drafted successfully!');
+                
+                // Remove player from available list
+                const playerCard = document.querySelector(`[data-player-id="${player.id}"]`);
+                if (playerCard) {
+                    playerCard.style.transition = 'all 0.5s ease';
+                    playerCard.style.opacity = '0';
+                    playerCard.style.transform = 'scale(0.8)';
+                    setTimeout(() => playerCard.remove(), 500);
+                }
+                
+                // Add to my roster
+                addPlayerToRoster(player);
+                
+                // Update draft status
+                updateDraftStatus();
+                
+                // Show success notification
+                showNotification(`✅ Drafted ${player.name}!`, 'success');
+                
+            } else {
+                alert('Failed to draft player: ' + result.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error drafting player:', error);
+            alert('Error drafting player. Please try again.');
+        });
+    }
+}
+
+// Add player to roster display
+function addPlayerToRoster(player) {
+    const position = player.position.toLowerCase();
+    const rosterContainer = document.getElementById(`roster-${position}`);
+    
+    if (rosterContainer) {
+        const playerElement = document.createElement('div');
+        playerElement.className = 'roster-player';
+        playerElement.style.cssText = `
+            background: rgba(0,255,136,0.2);
+            border: 1px solid #00ff88;
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 4px;
+            color: white;
+            font-size: 12px;
+        `;
+        playerElement.innerHTML = `
+            <div style="font-weight: bold;">${player.name}</div>
+            <div style="color: #ccc; font-size: 10px;">${player.team_name} - £${player.fpl_price}m</div>
+        `;
+        
+        rosterContainer.appendChild(playerElement);
+        console.log(`Added ${player.name} to ${position} roster`);
+    }
+}
+
+// Show notification
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${type === 'success' ? '#00ff88' : '#ff6b6b'};
+        color: ${type === 'success' ? '#000' : '#fff'};
+        padding: 12px 20px;
+        border-radius: 6px;
+        font-weight: bold;
+        z-index: 1000;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    `;
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.transition = 'opacity 0.5s ease';
+        setTimeout(() => document.body.removeChild(notification), 500);
+    }, 3000);
 }
 
 // Display players in the grid
@@ -883,17 +1033,47 @@ fetch('/api/players_by_position/ALL')
 // Start draft function
 function startDraft() {
     if (confirm('Start the EOBDSL draft? This cannot be undone!')) {
+        const startBtn = document.getElementById('start-draft-btn');
+        startBtn.textContent = 'Starting draft...';
+        startBtn.disabled = true;
+        
         fetch(`/api/team-draft/${currentDraftId}/start`, {
             method: 'POST'
         })
         .then(response => response.json())
         .then(result => {
             if (result.success) {
-                document.getElementById('start-draft-btn').style.display = 'none';
-                location.reload();
+                // Replace start button with draft active notice
+                const statusContainer = startBtn.parentElement;
+                statusContainer.innerHTML = `
+                    <div id="draft-active-notice" style="background: rgba(0,255,136,0.2); padding: 15px; border-radius: 8px; border: 1px solid #00ff88;">
+                        <div style="color: #00ff88; font-size: 18px;">🔴 DRAFT ACTIVE</div>
+                        <div id="current-turn-display" style="color: white; margin-top: 5px;">Squirrels' Turn (Pick 1)</div>
+                        <div id="draft-progress" style="color: #ccc; font-size: 14px; margin-top: 5px;">Pick 1 of 120</div>
+                        <div id="last-pick-display" style="color: #ccc; font-size: 12px; margin-top: 10px; border-top: 1px solid #666; padding-top: 10px;">
+                            Draft just started - no picks yet
+                        </div>
+                    </div>
+                `;
+                
+                // Enable draft functionality
+                enableDraftMode();
+                
+                // Highlight current player if it's their turn
+                highlightCurrentPlayer();
+                
+                console.log('Draft started successfully!');
             } else {
                 alert('Failed to start draft: ' + result.error);
+                startBtn.textContent = '🚀 START EOBDSL DRAFT';
+                startBtn.disabled = false;
             }
+        })
+        .catch(error => {
+            console.error('Error starting draft:', error);
+            alert('Error starting draft. Please try again.');
+            startBtn.textContent = '🚀 START EOBDSL DRAFT';
+            startBtn.disabled = false;
         });
     }
 }
