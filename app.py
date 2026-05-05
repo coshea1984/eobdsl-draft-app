@@ -18,8 +18,21 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SESSION_SECRET", "championship_manager_2002_secret_key")
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 
-# Configure the database
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///championship_draft.db")
+# Configure the database - test connection and fall back to SQLite if needed
+def get_database_url():
+    db_url = os.environ.get("DATABASE_URL", "")
+    if db_url:
+        try:
+            import psycopg2
+            conn = psycopg2.connect(db_url, connect_timeout=3)
+            conn.close()
+            logging.info("PostgreSQL connection successful")
+            return db_url
+        except Exception as e:
+            logging.warning(f"PostgreSQL connection failed, falling back to SQLite: {e}")
+    return "sqlite:///championship_draft.db"
+
+app.config["SQLALCHEMY_DATABASE_URI"] = get_database_url()
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     "pool_recycle": 300,
     "pool_pre_ping": True,
